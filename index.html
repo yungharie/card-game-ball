@@ -316,13 +316,14 @@
   .hidden{display:none !important}
   .scoreboard{
     background:linear-gradient(120deg,#0d1526,#1a2c4f);color:#fff;border-radius:16px;
-    padding:12px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+    padding:12px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;
     box-shadow:var(--shadow);position:relative;overflow:hidden;
   }
-  .sb-team{font-weight:900;font-size:15px}
+  .sb-team{font-weight:900;font-size:15px;min-width:0}
+  .sb-team>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .sb-team small{display:block;color:#9db4d8;font-weight:700;font-size:11px;letter-spacing:.14em}
   .sb-right{text-align:right}
-  .sb-score{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(38px,8vw,56px);line-height:1;text-align:center}
+  .sb-score{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(42px,9vw,64px);line-height:1;text-align:center}
   .sb-score .dash{color:#5f7aa8;margin:0 6px}
   .sb-mid{text-align:center}
   .sb-clock{font-weight:900;font-size:13px;color:#ffb25e;letter-spacing:.08em}
@@ -336,75 +337,82 @@
     margin-top:12px;border-radius:18px;position:relative;overflow:hidden;color:#fff;
     background:
       radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255,190,110,.28), transparent 60%),
-      linear-gradient(180deg,#0a1222 0%,#12203c 52%,#3a2413 52.2%,#6b4423 100%);
-    min-height:330px;box-shadow:var(--shadow);
+      linear-gradient(180deg,#0a1222 0%,#12203c 70%,#1a2c4f 100%);
+    box-shadow:var(--shadow);padding:14px;
   }
-  .stage .floor{
-    position:absolute;left:-10%;right:-10%;bottom:-46%;height:78%;
-    background:
-      repeating-linear-gradient(90deg, rgba(0,0,0,.13) 0 2px, transparent 2px 74px),
-      linear-gradient(180deg,#8a5a30,#5f3c1d);
-    transform:perspective(420px) rotateX(58deg);transform-origin:top;
-    border-top:3px solid rgba(255,255,255,.55);
-  }
-  .stage .circle{
-    position:absolute;left:50%;bottom:6%;width:190px;height:190px;border:3px solid rgba(255,255,255,.5);
-    border-radius:50%;transform:translateX(-50%) scaleY(.42);
-  }
-  .hoop{position:absolute;left:50%;top:26px;transform:translateX(-50%);z-index:3;text-align:center}
-  .hoop .board{width:86px;height:52px;border:3px solid rgba(255,255,255,.85);border-radius:4px;background:rgba(190,220,255,.16);margin:0 auto;position:relative}
-  .hoop .board::after{content:"";position:absolute;left:50%;bottom:6px;width:34px;height:24px;border:2.5px solid #ff7a1a;transform:translateX(-50%)}
-  .hoop .rim{width:40px;height:9px;border:3.5px solid #ff5d1a;border-radius:50%;margin:-4px auto 0;background:rgba(255,93,26,.15)}
-  .hoop .net{width:30px;height:30px;margin:0 auto;background:
-    repeating-linear-gradient(115deg,transparent 0 5px,rgba(255,255,255,.75) 5px 6.5px),
-    repeating-linear-gradient(-115deg,transparent 0 5px,rgba(255,255,255,.75) 5px 6.5px);
-    clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);}
-  .stagecards{
-    position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;
-    align-items:end;padding:118px 14px 20px;max-width:760px;margin:0 auto;
-  }
-  .stagecard{max-width:202px;width:100%;min-width:0}
-  .stagecard.right{justify-self:end}
+  .stagegrid{display:grid;grid-template-columns:158px minmax(0,1fr) 158px;gap:14px;align-items:start;max-width:1020px;margin:0 auto}
+  .stagecard{width:100%;min-width:0}
   .stagecard .pcard{aspect-ratio:5/6.1;cursor:pointer}
   .stagecard .pcard:hover{transform:none}
   .stagecard .vertname,.stagecard .rcshield{display:none}
-  .stagecard .ovr{font-size:27px;padding:4px 8px 3px}
+  .stagecard .ovr{font-size:26px;padding:4px 8px 3px}
   .stagecard .skill{display:none}
   .stagecard .yearbadge{font-size:13px}
-  .stagecard .costrow{font-size:11.5px;white-space:nowrap}
   .stagecard .en{font-size:10.5px}
   .stagecard .stats{display:none}
   .stagecard .role{
     text-align:center;font-weight:900;font-size:12px;letter-spacing:.14em;margin-bottom:6px;
     color:#ffd9ad;text-shadow:0 2px 6px rgba(0,0,0,.6);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   }
   .stagecard.atk .pcard{box-shadow:0 0 0 3px #ffb25e,0 14px 34px rgba(0,0,0,.5)}
   .stagecard.def .pcard{box-shadow:0 0 0 3px #5b8cff,0 14px 34px rgba(0,0,0,.5)}
-  .vsbadge{
-    align-self:center;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;
-    width:56px;height:56px;border-radius:50%;background:#e85d04;color:#fff;
-    display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);
-    border:3px solid rgba(255,255,255,.8);
+  /* ---------- 半場戰術板 ---------- */
+  .tacwrap{position:relative;border-radius:14px;overflow:hidden;border:2px solid rgba(255,255,255,.28);background:#a06a38;max-width:540px;width:100%;margin:0 auto;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+  .tacwrap svg{display:block;width:100%;height:auto}
+  .taclabel{
+    position:absolute;left:9px;top:8px;z-index:3;background:rgba(8,14,28,.82);color:#ffe9d6;
+    padding:5px 12px;border-radius:999px;font-weight:900;font-size:13px;letter-spacing:.03em;
+    max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;
   }
-  #ball{
-    position:absolute;z-index:6;width:28px;height:28px;border-radius:50%;left:24%;top:62%;
-    background:
-      linear-gradient(90deg,transparent 46%,rgba(60,25,0,.75) 46% 54%,transparent 54%),
-      linear-gradient(0deg,transparent 46%,rgba(60,25,0,.75) 46% 54%,transparent 54%),
-      radial-gradient(circle at 34% 30%,#ffb25e,#e85d04 62%,#b44402);
-    border:1.5px solid rgba(60,25,0,.7);box-shadow:0 6px 14px rgba(0,0,0,.45);
-    opacity:0;pointer-events:none;
+  .taclegend{
+    position:absolute;right:9px;top:8px;z-index:3;background:rgba(8,14,28,.72);color:#dbe7fa;
+    padding:5px 10px;border-radius:999px;font-weight:800;font-size:11.5px;pointer-events:none;
+    display:flex;gap:9px;align-items:center;
   }
+  .taclegend i{width:11px;height:11px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:-1px;border:1.5px solid #fff}
+  .taclegend .lg-p{background:#e85d04}
+  .taclegend .lg-c{background:#2563eb}
+  .tacexec{
+    position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:4;
+    background:var(--accent);color:#fff;border:2px solid rgba(255,255,255,.85);border-radius:999px;
+    font-weight:900;font-size:15px;padding:10px 22px;min-height:46px;white-space:nowrap;
+    box-shadow:0 10px 26px rgba(0,0,0,.5);
+  }
+  .tac-player{pointer-events:none}
+  .tac-player .dot{stroke:#fff;stroke-width:2.2}
+  .tac-player .ring{fill:none;stroke:#ffd166;stroke-width:2.6;stroke-dasharray:5 4;opacity:0}
+  .tac-player.handler .ring{opacity:1}
+  .tac-player .ppos{fill:#fff;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:12.5px;text-anchor:middle}
+  .tac-player .pnum{fill:rgba(255,255,255,.88);font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:10px;text-anchor:middle}
+  .tac-player .pname{fill:#fff;font-size:12px;font-weight:900;text-anchor:middle;paint-order:stroke;stroke:rgba(8,14,28,.85);stroke-width:3.5px;stroke-linejoin:round}
+  .tac-route{fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+  .tac-route.cut{stroke:#ffd166;stroke-width:3}
+  .tac-route.pass{stroke:#fff;stroke-width:2.6;stroke-dasharray:7 6}
+  .tac-route.screen{stroke:#ffd166;stroke-width:5}
+  .tac-route.arc{stroke:rgba(255,255,255,.75);stroke-width:2.4;stroke-dasharray:4 6}
   #splash{
-    position:absolute;z-index:7;left:0;right:0;top:38%;text-align:center;pointer-events:none;
-    font-weight:900;font-size:clamp(30px,7.5vw,54px);letter-spacing:.04em;color:#fff;
+    position:absolute;z-index:7;left:0;right:0;top:36%;text-align:center;pointer-events:none;
+    font-weight:900;font-size:clamp(32px,7.5vw,56px);letter-spacing:.04em;color:#fff;
     text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.65);opacity:0;
   }
-  #splash.show{animation:splash .95s ease forwards}
+  #splash.show{animation:splash .62s ease forwards}
   #splash.good{color:#ffd166}
   #splash.bad{color:#ff8fa3}
   @keyframes splash{0%{opacity:0;transform:scale(.6)}22%{opacity:1;transform:scale(1.12)}40%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.02) translateY(-8px)}}
   @media (prefers-reduced-motion: reduce){#splash.show{animation-duration:.01s}.scorepop{animation:none}}
+  @media(max-width:719px){
+    .stage{padding:10px}
+    .stagegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+    .tacwrap{grid-column:1/-1;order:3;max-width:none}
+    .stagecard .pcard{aspect-ratio:5/3.1}
+    .stagecard .badges,.stagecard .raritytag,.stagecard .posetag,.stagecard .seriesrow,.stagecard .en,.stagecard .salary{display:none}
+    .stagecard .ovr{font-size:21px}
+    .stagecard .nm{font-size:15px}
+    .stagecard .body{padding:5px 10px 6px}
+    .taclabel{font-size:12px;max-width:64%}
+    .taclegend{font-size:10.5px;padding:4px 8px}
+  }
 
   .turnpanel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
   .turnhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
@@ -422,6 +430,7 @@
   .mini .mpos{font-size:9.5px;font-weight:900;letter-spacing:.02em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini .mnm{font-weight:900;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mini .movr{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:14px;color:var(--muted)}
+  .mini .mstat{font-size:10.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
   .mini .mpts{position:absolute;top:5px;right:6px;background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:900;border-radius:99px;padding:1px 7px}
   .mini .stam{height:5px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
   .mini .stam i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .3s ease}
@@ -429,12 +438,13 @@
   .mini.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 1px var(--accent)}
   .mini:disabled{opacity:.85;cursor:default}
   .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:12px}
-  @media(min-width:720px){.actions{grid-template-columns:repeat(4,1fr)}}
+  @media(min-width:720px){.actions{grid-template-columns:repeat(3,1fr)}}
   .act{
     text-align:left;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
     border-radius:14px;padding:12px 13px;min-height:88px;transition:transform .12s ease,border-color .12s ease;
   }
   .act:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent)}
+  .act.armed{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px var(--accent)}
   .act .at{font-weight:900;font-size:16.5px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
   .act .pct{font-family:"Barlow Condensed",sans-serif;font-size:23px;color:var(--accent);font-weight:800;white-space:nowrap}
   .act .ad{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;font-weight:600}
@@ -490,9 +500,6 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
   @media(max-width:560px){
-    .stage{min-height:300px}
-    .stagecards{padding:104px 8px 16px;gap:4px}
-    .vsbadge{width:42px;height:42px;font-size:22px}
     .pcard .nm{font-size:14.5px}
     .mini .mnm{font-size:11.5px}
     .slot .snm{font-size:11.5px}
@@ -915,9 +922,9 @@
   <section id="screen-draft">
     <div class="hero">
       <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
-      <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>，不用每回合手動操作；到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防方式。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
+      <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>（每節 24 次進攻、總分是 NBA 真實量級的 100 分上下），不用每回合手動操作；每個回合都在<b>半場戰術板</b>上演出跑位、傳球、出手、籃板與火鍋。到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防戰術，選之前還能先預覽戰術跑位。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>關鍵時刻手動操作</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -947,8 +954,8 @@
       <div class="ctl" id="lenCtl">
         <label>賽制</label>
         <div class="seg" id="lenSeg" role="group" aria-label="賽制">
-          <button type="button" data-len="2">快速賽<small>2 節</small></button>
-          <button type="button" data-len="4" class="on">標準賽<small>4 節</small></button>
+          <button type="button" data-len="2">快速賽<small>2 節 · 約 55 分</small></button>
+          <button type="button" data-len="4" class="on">標準賽<small>4 節 · 約 110 分</small></button>
         </div>
       </div>
       <div class="ctl">
@@ -984,7 +991,7 @@
   <section id="screen-campaign" class="hidden">
     <div class="hero">
       <h1>攻略地圖：<span class="hl">攻克全 NBA 30 隊</span></h1>
-      <p>像單機解任務一樣，從西岸出發一隊一隊打過去：贏下該隊就標記<b>攻克</b>並解鎖下一隊，路線依地理分章推進（西岸巡禮 → 山區與德州 → 中部平原 → 東岸遠征 → 冠軍決戰），對手陣容一關比一關強。每關先用你擁有的卡隨機選秀組隊（開局 13 張起始卡，抽卡擴充收藏），比賽自動模擬、關鍵時刻由你手動操作；每場都有金幣，首次攻克還有額外首通獎勵。全部 30 隊攻克有完成標記與大獎。點地圖上的球隊或下方卡片查看關卡。</p>
+      <p>像單機解任務一樣，從西岸出發一隊一隊打過去：贏下該隊就標記<b>攻克</b>並解鎖下一隊，路線依地理分章推進（西岸巡禮 → 山區與德州 → 中部平原 → 東岸遠征 → 冠軍決戰），對手陣容一關比一關強。每關先用你擁有的卡隨機選秀組隊（開局 13 張起始卡，抽卡擴充收藏），比賽自動模擬（每節 24 次進攻、總分約 100 分量級，戰術板即時演出跑位與攻防）、關鍵時刻由你手動操作；每場都有金幣，首次攻克還有額外首通獎勵。全部 30 隊攻克有完成標記與大獎。點地圖上的球隊或下方卡片查看關卡。</p>
       <div class="rules">
         <span>30 隊線性攻略</span><span>贏了才解鎖下一隊</span><span>難度逐關遞增</span><span>首通金幣獎勵</span><span>已攻克可重打賺金幣</span>
       </div>
@@ -1083,7 +1090,7 @@
   <section id="screen-online" class="hidden">
     <div class="hero">
       <h1>即時對戰：<span class="hl">自動配對</span>，或開房間邀朋友</h1>
-      <p>按「自動配對」就會進入配對佇列，和另一位也在配對的玩家自動連線；也可以開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線走訊息中繼伺服器，不受雙方網路（NAT、路由器、手機行動網路）影響，兩個人保持頁面開啟即可。</p>
+      <p>按「自動配對」就會進入配對佇列，和另一位也在配對的玩家自動連線；也可以開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>（每節 21 次進攻，總分也是 90 分以上的 NBA 量級）：進攻方選出手球員與進攻戰術，防守方選防守者與防守策略，點戰術先在戰術板預覽跑位、再點一次送出；兩邊都送出後立刻揭曉，戰術板演出跑位、傳球、出手、籃板與火鍋，比分、體力、氣勢即時同步。連線走訊息中繼伺服器，不受雙方網路（NAT、路由器、手機行動網路）影響，兩個人保持頁面開啟即可。</p>
       <div class="rules">
         <span>1. 自動配對或開房間</span><span>2. 配對成功自動進大廳</span><span>3. 各自隨機選秀按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
       </div>
@@ -1127,8 +1134,8 @@
         <div class="ctl">
           <label>賽制（房主決定）</label>
           <div class="seg" id="netLenSeg" role="group" aria-label="即時對戰賽制">
-            <button type="button" data-netlen="2">快速賽<small>2 節</small></button>
-            <button type="button" data-netlen="4" class="on">標準賽<small>4 節</small></button>
+            <button type="button" data-netlen="2">快速賽<small>2 節 · 約 45 分</small></button>
+            <button type="button" data-netlen="4" class="on">標準賽<small>4 節 · 約 95 分</small></button>
           </div>
         </div>
 
@@ -1174,14 +1181,51 @@
     </div>
 
     <div class="stage" id="stage">
-      <div class="floor"></div>
-      <div class="circle"></div>
-      <div class="hoop"><div class="board"></div><div class="rim"></div><div class="net"></div></div>
-      <div id="ball"></div>
       <div id="splash"></div>
-      <div class="stagecards">
+      <div class="stagegrid">
         <div class="stagecard" id="stageLeft"></div>
-        <div class="vsbadge">VS</div>
+        <div class="tacwrap" id="tacWrap">
+          <div class="taclabel" id="tacLabel">戰術板</div>
+          <button type="button" class="tacexec hidden" id="tacExecBtn">執行</button>
+          <div class="taclegend"><span><i class="lg-p"></i><span id="tacLegendP">你</span></span><span><i class="lg-c"></i><span id="tacLegendC">對手</span></span></div>
+          <svg id="tacSvg" viewBox="0 0 500 400" role="img" aria-label="半場戰術板：雙方球員跑位、傳球與出手動畫">
+            <defs>
+              <linearGradient id="courtWood" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#c08a4e"/><stop offset=".55" stop-color="#a8743c"/><stop offset="1" stop-color="#8f5f30"/>
+              </linearGradient>
+              <pattern id="planks" width="46" height="400" patternUnits="userSpaceOnUse">
+                <rect width="46" height="400" fill="none"/>
+                <line x1="0" y1="0" x2="0" y2="400" stroke="rgba(90,50,15,.28)" stroke-width="2"/>
+              </pattern>
+              <marker id="arrCut" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#ffd166"/>
+              </marker>
+              <marker id="arrPass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M0,0 L10,5 L0,10 z" fill="#ffffff"/>
+              </marker>
+            </defs>
+            <rect x="0" y="0" width="500" height="400" fill="url(#courtWood)"/>
+            <rect x="0" y="0" width="500" height="400" fill="url(#planks)"/>
+            <rect x="172" y="18" width="156" height="162" fill="rgba(29,78,216,.34)"/>
+            <g fill="none" stroke="rgba(255,255,255,.88)" stroke-width="2.6">
+              <rect x="18" y="18" width="464" height="382"/>
+              <rect x="172" y="18" width="156" height="162"/>
+              <circle cx="250" cy="180" r="54"/>
+              <path d="M42,18 L42,140 A222,222 0 0 0 458,140 L458,18"/>
+              <path d="M214,62 A36,36 0 0 0 286,62"/>
+              <circle cx="250" cy="400" r="58"/>
+            </g>
+            <line x1="214" y1="44" x2="286" y2="44" stroke="#fff" stroke-width="4.5"/>
+            <circle cx="250" cy="62" r="11" fill="none" stroke="#e85d04" stroke-width="3.6"/>
+            <path d="M240,70 L246,92 M260,70 L254,92 M240,70 L260,70 M243,81 L257,81" stroke="rgba(255,255,255,.85)" stroke-width="1.8" fill="none"/>
+            <g id="tacRoutes"></g>
+            <g id="tacPlayers"></g>
+            <g id="tacBall" opacity="0">
+              <circle r="9.5" fill="#e85d04" stroke="rgba(60,25,0,.75)" stroke-width="1.6"/>
+              <path d="M-9.5,0 L9.5,0 M0,-9.5 L0,9.5" stroke="rgba(60,25,0,.65)" stroke-width="1.4" fill="none"/>
+            </g>
+          </svg>
+        </div>
         <div class="stagecard right" id="stageRight"></div>
       </div>
     </div>
@@ -1644,21 +1688,24 @@ var POS_ORDER={PG:1,SG:2,SF:3,PF:4,C:5};
 var CAP=130;
 function capLimit(){return CAP}
 var MOVES={
-  drive:{label:"突破上籃",pts:2,base:.585,stam:13,foul:.15,to:.05,desc:"殺進禁區終結，容易製造犯規，但怕護框高手。"},
-  mid:{label:"中距離",pts:2,base:.465,stam:8,foul:.06,to:.035,desc:"穩定的跳投選擇，體力消耗最低。"},
-  three:{label:"三分出手",pts:3,base:.375,stam:9,foul:.035,to:.03,desc:"高報酬高風險，射手專屬武器。"},
-  pnr:{label:"擋拆傳導",pts:2,base:.53,stam:10,foul:.07,to:.09,desc:"組織進攻，幫隊友創造空檔出手。"}
+  drive:{label:"單打切入",pts:2,base:.535,stam:5,foul:.10,to:.075,desc:"持球單打殺進禁區終結，容易製造犯規，但怕護框高手送火鍋。"},
+  three:{label:"三分出手",pts:3,base:.365,stam:3,foul:.025,to:.045,desc:"繞掩護或後撤步的外線開火，高報酬高風險，射手專屬武器。"},
+  pnr:{label:"擋拆傳導",pts:2,base:.51,stam:4,foul:.055,to:.105,desc:"大個子上去掩護後順下或外彈，持球者傳給空檔隊友終結。"},
+  cut:{label:"傳切配合",pts:2,base:.525,stam:4,foul:.06,to:.095,desc:"持球者吸引防守，隊友空切籃下接球上籃，考驗組織與默契。"},
+  post:{label:"低位單打",pts:2,base:.49,stam:4,foul:.11,to:.08,desc:"把球吊進低位背框單打，內線與籃板強的球員最適合，容易製造犯規。"},
+  mid:{label:"中距離",pts:2,base:.45,stam:3,foul:.04,to:.05,desc:"急停跳投，穩定的兩分選擇，體力消耗最低。"}
 };
 var SCHEMES={
-  man:{label:"貼身盯防",desc:"均衡防守，各種進攻都稍微受限，但較容易犯規。",mod:{drive:-.02,mid:-.02,three:-.02,pnr:-.02},foul:.03},
-  perimeter:{label:"外線封鎖",desc:"撲防三分與中投，但禁區會出現空檔。",mod:{drive:.05,mid:-.04,three:-.09,pnr:.02},foul:0},
-  paint:{label:"收縮禁區",desc:"守住籃下與擋拆，外線會被放投。",mod:{drive:-.09,mid:.03,three:.06,pnr:-.05},foul:0},
-  double:{label:"包夾王牌",desc:"兩人夾擊持球者大幅壓低命中，但可能被傳出空檔。",mod:{drive:-.13,mid:-.13,three:-.13,pnr:-.08},foul:.02}
+  man:{label:"人盯人",desc:"貼身盯防，均衡限制各種進攻，但較容易犯規。",mod:{drive:-.02,mid:-.02,three:-.02,pnr:-.02,cut:-.02,post:-.02},foul:.025},
+  perimeter:{label:"外線封鎖",desc:"撲防三分與中投、放切不放投，但禁區會出現空檔。",mod:{drive:.05,mid:-.04,three:-.09,pnr:.02,cut:.04,post:.03},foul:0},
+  paint:{label:"收縮禁區",desc:"放投守切：全隊收縮護框守籃下與擋拆，外線會被放投，防守籃板也更穩。",mod:{drive:-.09,mid:.03,three:.06,pnr:-.05,cut:-.07,post:-.04},foul:0},
+  zone:{label:"聯防",desc:"2-3 聯防站位守區域，擋切與低位都難打，但底角三分與進攻籃板是罩門。",mod:{drive:-.06,mid:.02,three:.045,pnr:-.04,cut:-.05,post:-.07},foul:.01},
+  double:{label:"包夾王牌",desc:"兩人夾擊持球者大幅壓低命中，但可能被傳出空檔。",mod:{drive:-.13,mid:-.13,three:-.13,pnr:-.08,cut:-.06,post:-.1},foul:.02}
 };
 var DIFF={
-  rookie:{label:"新秀",cpuCost:-14,cpuShot:-.035,playerShot:.01,smart:.25},
+  rookie:{label:"新秀",cpuCost:-14,cpuShot:-.02,playerShot:.005,smart:.3},
   starter:{label:"先發",cpuCost:0,cpuShot:0,playerShot:0,smart:.6},
-  allstar:{label:"全明星",cpuCost:10,cpuShot:.03,playerShot:-.01,smart:.9}
+  allstar:{label:"全明星",cpuCost:10,cpuShot:.018,playerShot:-.005,smart:.9}
 };
 
 /* ===================== helpers ===================== */
@@ -2413,8 +2460,8 @@ function campaignRepeatReward(idx){return 100+idx*5}
 function campaignDiff(idx){
   return {
     label:"攻略第 "+(idx+1)+" 關",
-    cpuShot:-0.03+idx*0.0022,
-    playerShot:idx>=21?-0.01:0,
+    cpuShot:-0.02+idx*0.0015,
+    playerShot:idx>=21?-0.005:0,
     smart:0.3+idx*0.022
   };
 }
@@ -2583,9 +2630,9 @@ function freshStats(team){
   return m;
 }
 var AUTO_SPEEDS={
-  slow:{label:"慢",factor:0.75,gap:750},
-  normal:{label:"正常",factor:1.7,gap:340},
-  fast:{label:"快",factor:3.4,gap:70}
+  slow:{label:"慢",factor:0.8,gap:420},
+  normal:{label:"正常",factor:1.6,gap:90},
+  fast:{label:"快",factor:3.2,gap:30}
 };
 var autoSpeed="normal";
 function startGame(playerTeam,cpuTeamFixed,opts){
@@ -2596,11 +2643,11 @@ function startGame(playerTeam,cpuTeamFixed,opts){
     pTeam:playerTeam,cTeam:cpuTeam,
     pSyn:synergies(playerTeam),cSyn:synergies(cpuTeam),
     score:{p:0,c:0},mom:{p:0,c:0},
-    quarter:1,totalQuarters:gameLen,poss:0,attacksPerQ:4,ot:false,
+    quarter:1,totalQuarters:gameLen,poss:0,attacksPerQ:opts.online?21:24,ot:false,
     phase:"attack",selShooter:null,selDefender:null,
     cpuAttacker:null,cpuMove:null,aceArmed:false,
     stamina:{},stats:Object.assign(freshStats(playerTeam),freshStats(cpuTeam)),
-    usage:{},moveCounts:{drive:0,mid:0,three:0,pnr:0},
+    usage:{},moveCounts:{drive:0,mid:0,three:0,pnr:0,cut:0,post:0},lastEventSide:"",qScores:[],
     diff:opts.online?{playerShot:0,cpuShot:0,smart:0}:(opts.diffOverride||DIFF[difficulty]),
     online:!!opts.online,myCanon:opts.myCanon||"p",
     myName:opts.myName||"你",oppName:opts.oppName||"電腦",
@@ -2621,6 +2668,8 @@ function startGame(playerTeam,cpuTeamFixed,opts){
   $("sbNameC").textContent=G.online?G.oppName:(G.campaign!=null?G.oppName:"電腦隊");
   $("sbTagC").textContent=G.online?"對手":(opts.oppTag||"CPU");
   $("oppTitle").textContent=G.online?G.oppName+" 的陣容":(G.campaign!=null?G.oppName+" 陣容":"電腦陣容");
+  $("tacLegendP").textContent=G.online?G.myName:"你";
+  $("tacLegendC").textContent=G.oppLabel;
   $("quitBtn").textContent=G.online?"離開對戰":(G.campaign!=null?"回攻略地圖":"重新選秀");
   $("autoBar").classList.toggle("hidden",!G.auto);
   $("pauseBtn").textContent="暫停";
@@ -2663,16 +2712,19 @@ function moveRating(p,move){
   if(move==="drive")return p.off;
   if(move==="mid")return (p.off+p.tpt)/2+1;
   if(move==="three")return p.tpt;
+  if(move==="post")return p.off*0.68+p.reb*0.32;
+  if(move==="cut")return p.ply*0.7+p.off*0.3;
   return p.ply;
 }
 function hasSyn(syn,key){return syn.some(function(s){return s.key===key})}
 function shotProb(side,attacker,move,defender,schemeKey,ace){
   var m=MOVES[move];
   var atkR=moveRating(attacker,move);
-  var prob=m.base+(atkR-defender.def)*0.0075;
+  var prob=m.base+(atkR-defender.def)*0.006;
   prob+=SCHEMES[schemeKey].mod[move];
   var posDiff=POS_ORDER[defender.pos]-POS_ORDER[attacker.pos];
-  if(move==="drive")prob-=posDiff*0.018;
+  if(move==="drive"||move==="cut")prob-=posDiff*0.018;
+  if(move==="post")prob-=posDiff*0.02;
   if(move==="three")prob+=posDiff*0.012;
   if(move==="mid")prob+=posDiff*0.006;
   if(Math.abs(posDiff)>=2)prob+=0.03; /* severe size/speed mismatch */
@@ -2683,12 +2735,12 @@ function shotProb(side,attacker,move,defender,schemeKey,ace){
   var oppSyn=side==="p"?G.cSyn:G.pSyn;
   if(hasSyn(syn,"pos"))prob+=0.015;
   if(move==="three"&&hasSyn(syn,"shoot"))prob+=0.02;
-  if(move==="pnr"&&hasSyn(syn,"ply"))prob+=0.03;
+  if((move==="pnr"||move==="cut")&&hasSyn(syn,"ply"))prob+=0.03;
   if(hasSyn(oppSyn,"def"))prob-=0.02;
   prob+=side==="p"?G.diff.playerShot:G.diff.cpuShot;
   if(ace)prob+=0.16;
   /* clutch: last two possessions of final quarter */
-  if(!G.ot&&G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-2){
+  if(!G.ot&&G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-6){
     prob+=(attacker.ovr-90)*0.004;
   }
   return clamp(prob,0.07,0.9);
@@ -2702,6 +2754,7 @@ function miniHTML(p,side,selectable,selected){
     +'<div class="mpos">'+p.pos+' · '+p.team+' · '+p.year+'</div>'
     +'<div class="mnm">'+esc(p.cn)+'</div>'
     +'<div class="movr">OVR '+p.ovr+'</div>'
+    +'<div class="mstat">'+st.reb+'板·'+st.blk+'鍋·'+st.ast+'助</div>'
     +'<div class="stam"><i class="'+(stam<35?"low":"")+'" style="width:'+stam+'%"></i></div>';
   if(selectable){
     return '<button type="button" class="mini'+(selected?" sel":"")+'" data-mini="'+esc(p.id)+'" aria-pressed="'+!!selected+'" aria-label="選擇 '+esc(p.cn)+'">'+inner+'</button>';
@@ -2711,8 +2764,10 @@ function miniHTML(p,side,selectable,selected){
 function renderScore(popSide){
   $("scoreP").textContent=G.score.p;
   $("scoreC").textContent=G.score.c;
-  $("clockLabel").textContent=quarterLabel()+(G.ot?"":" / 共 "+G.totalQuarters+" 節");
   var total=G.attacksPerQ*2;
+  var secsLeft=Math.max(0,Math.round((G.ot?300:720)*(1-G.poss/total)));
+  var clock=Math.floor(secsLeft/60)+":"+("0"+(secsLeft%60)).slice(-2);
+  $("clockLabel").textContent=quarterLabel()+(G.ot?"":" / 共 "+G.totalQuarters+" 節")+" · "+clock;
   $("possLabel").textContent="本節回合 "+Math.min(G.poss+1,total)+" / "+total;
   $("momP").style.width=G.mom.p+"%";
   $("momC").style.width=G.mom.c+"%";
@@ -2748,9 +2803,12 @@ function renderLineups(selectable){
   $("cpuRow").innerHTML=G.cTeam.map(function(p){
     return miniHTML(p,"c",false,G.cpuAttacker&&p.id===G.cpuAttacker.id&&G.phase==="defend");
   }).join("");
+  function teamTot(team,key){return team.reduce(function(a,p){return a+G.stats[p.id][key]},0)}
   $("cpuInfo").textContent=G.oppLabel+"團隊戰力 "+avg(G.cTeam,"ovr").toFixed(1)
     +(G.cSyn.length?" · 加成："+G.cSyn.map(function(s){return s.name}).join("、"):"")
-    +" · 你的戰力 "+avg(G.pTeam,"ovr").toFixed(1);
+    +" · 你的戰力 "+avg(G.pTeam,"ovr").toFixed(1)
+    +" ｜ 全隊數據：你 "+teamTot(G.pTeam,"reb")+" 籃板 "+teamTot(G.pTeam,"blk")+" 火鍋 · "
+    +G.oppLabel+" "+teamTot(G.cTeam,"reb")+" 籃板 "+teamTot(G.cTeam,"blk")+" 火鍋";
 }
 function addLog(kind,text){
   var li=document.createElement("li");
@@ -2766,31 +2824,504 @@ function splash(text,kind){
   void s.offsetWidth;
   s.className="show "+(kind||"");
 }
-function animateBall(fromSide,made){
-  var ball=$("ball");
-  var startX=fromSide==="p"?"22%":"72%";
-  var midX=fromSide==="p"?"36%":"58%";
-  ball.style.opacity="1";
-  ball.style.left=startX;ball.style.top="60%";
-  var frames=[
-    {left:startX,top:"60%",transform:"scale(1)"},
-    {left:midX,top:"16%",transform:"scale(.82)"},
-    {left:"48.5%",top:"27%",transform:"scale(.72)"}
-  ];
-  if(made){
-    frames.push({left:"48.5%",top:"42%",transform:"scale(.66)"});
-  }else{
-    frames.push({left:fromSide==="p"?"60%":"37%",top:"52%",transform:"scale(.9)"});
+/* ===================== 半場戰術板動畫 =====================
+   SVG 半場：雙方 5 人圓點（位置+背號），依進攻戰術跑位、
+   傳球虛線、切入路線、掩護、出手弧線、防守站位/包夾/聯防、
+   火鍋拍飛與籃板爭搶都在板上演出。 */
+var TAC={token:0,slots:[],routes:[],built:false};
+var TAC_RIM=[250,62];
+function tacBuild(){
+  if(TAC.built)return;
+  TAC.built=true;
+  var NS="http://www.w3.org/2000/svg";
+  var routesG=$("tacRoutes"),playersG=$("tacPlayers");
+  for(var i=0;i<6;i++){
+    var path=document.createElementNS(NS,"path");
+    path.setAttribute("class","tac-route");
+    routesG.appendChild(path);
+    TAC.routes.push(path);
   }
-  var factor=(G&&G.auto)?AUTO_SPEEDS[autoSpeed].factor:1;
-  var anim=ball.animate(frames,{duration:780/factor,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
-  /* 分頁在背景時動畫可能不結束，用逾時保護避免比賽卡住（即時對戰尤其重要） */
-  return Promise.race([
-    anim.finished.catch(function(){}),
-    wait(1150/factor)
-  ]).then(function(){
-    return wait(160/factor);
-  }).then(function(){ball.style.opacity="0"});
+  for(var j=0;j<10;j++){
+    var g=document.createElementNS(NS,"g");
+    g.setAttribute("class","tac-player");
+    g.innerHTML='<circle class="ring" r="21.5"></circle><circle class="dot" r="16.5"></circle>'
+      +'<text class="ppos" y="-1"></text><text class="pnum" y="11.5"></text><text class="pname" y="35"></text>';
+    playersG.appendChild(g);
+    TAC.slots.push({
+      g:g,dot:g.querySelector(".dot"),pos:g.querySelector(".ppos"),
+      num:g.querySelector(".pnum"),name:g.querySelector(".pname")
+    });
+  }
+}
+function tacRender(frame){
+  tacBuild();
+  var label=$("tacLabel");
+  if(frame.label&&label.textContent!==frame.label)label.textContent=frame.label;
+  frame.players.forEach(function(pl,i){
+    var slot=TAC.slots[i];
+    if(!slot)return;
+    slot.g.setAttribute("transform","translate("+pl.x.toFixed(1)+","+pl.y.toFixed(1)+") scale("+(pl.scale||1).toFixed(3)+")");
+    slot.g.setAttribute("class","tac-player"+(pl.handler?" handler":""));
+    slot.dot.setAttribute("fill",pl.teamSide==="p"?"#e85d04":"#2563eb");
+    if(slot._id!==pl.p.id){
+      slot._id=pl.p.id;
+      slot.pos.textContent=pl.p.pos;
+      slot.num.textContent="#"+pl.p.num;
+    }
+    slot.name.textContent=pl.label?pl.p.cn:"";
+  });
+  TAC.routes.forEach(function(path,i){
+    var r=frame.routes[i];
+    if(!r){path.setAttribute("opacity","0");return}
+    path.setAttribute("d",r.d);
+    path.setAttribute("class","tac-route "+r.type);
+    path.setAttribute("opacity",String(r.opacity));
+    if(r.type==="cut")path.setAttribute("marker-end","url(#arrCut)");
+    else if(r.type==="pass")path.setAttribute("marker-end","url(#arrPass)");
+    else path.removeAttribute("marker-end");
+  });
+  var ball=$("tacBall");
+  if(frame.ball&&frame.ball.visible!==false){
+    ball.setAttribute("opacity","1");
+    ball.setAttribute("transform","translate("+frame.ball.x.toFixed(1)+","+frame.ball.y.toFixed(1)+") scale("+(1+(frame.ball.z||0)*0.55).toFixed(3)+")");
+  }else ball.setAttribute("opacity","0");
+}
+function tacInterp(keys,t){
+  if(t<=keys[0][0])return [keys[0][1],keys[0][2]];
+  for(var i=1;i<keys.length;i++){
+    if(t<=keys[i][0]){
+      var a=keys[i-1],b=keys[i];
+      var u=(t-a[0])/Math.max(0.0001,b[0]-a[0]);
+      u=u*u*(3-2*u);
+      return [a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u];
+    }
+  }
+  var last=keys[keys.length-1];
+  return [last[1],last[2]];
+}
+function tacBallAt(ballKeys,t){
+  if(t<=ballKeys[0].t)return {x:ballKeys[0].x,y:ballKeys[0].y,z:0,handler:ballKeys[0].handler};
+  for(var i=1;i<ballKeys.length;i++){
+    if(t<=ballKeys[i].t){
+      var a=ballKeys[i-1],b=ballKeys[i];
+      var u=(t-a.t)/Math.max(0.0001,b.t-a.t);
+      var x=a.x+(b.x-a.x)*u,y=a.y+(b.y-a.y)*u,z=0;
+      if(b.arc){var bump=Math.sin(Math.PI*u);y-=bump*b.arc;z=bump*(b.arc/130)}
+      if(b.dribble)y+=Math.abs(Math.sin(t*30))*5;
+      return {x:x,y:y,z:z,handler:u<0.5?a.handler:b.handler};
+    }
+  }
+  var last=ballKeys[ballKeys.length-1];
+  return {x:last.x,y:last.y,z:0,handler:last.handler};
+}
+function buildChoreo(ctx){
+  var side=ctx.side,attacker=ctx.attacker,move=ctx.move,defender=ctx.defender,scheme=ctx.scheme;
+  var out=ctx.out||null;
+  var atkTeam=side==="p"?G.pTeam:G.cTeam;
+  var defTeam=side==="p"?G.cTeam:G.pTeam;
+  var defSide=side==="p"?"c":"p";
+  var dir=(G.poss%2===0)?1:-1;
+  function X(pt){return dir>0?[pt[0],pt[1]]:[500-pt[0],pt[1]]}
+  function keys(list){return list.map(function(k){var p=X([k[1],k[2]]);return [k[0],p[0],p[1]]})}
+  var mates=atkTeam.filter(function(p){return p!==attacker});
+  var shooter=out?out.shooter:attacker;
+  var assistBy=out?out.assistBy:null;
+  if(!out&&(move==="pnr"||move==="cut")){
+    shooter=mates.slice().sort(function(a,b){return b.off-a.off})[0];
+    assistBy=attacker;
+  }
+  if(!out&&move==="post")assistBy=mates.slice().sort(function(a,b){return b.ply-a.ply})[0];
+  var shotMove=out?out.shotMove:move;
+  var transition=!ctx.preview&&G.lastEventSide===side&&(move==="drive"||move==="cut");
+  var bigs=mates.filter(function(p){return POS_ORDER[p.pos]>=4});
+  var screener=bigs.filter(function(p){return p!==shooter})[0]
+    ||mates.filter(function(p){return p!==shooter}).sort(function(a,b){return b.reb-a.reb})[0]
+    ||mates[0];
+
+  var offKeys={},routes=[],pass=null,shotPoint=null,shotT=0.66;
+  var A=attacker,F=shooter;
+  function setKeys(p,list){offKeys[p.id]=keys(list)}
+  var passOut=assistBy===attacker&&shooter!==attacker&&move!=="pnr"&&move!=="cut";
+  var kickOut=assistBy&&assistBy!==attacker&&shooter===attacker&&(move==="three"||move==="mid");
+
+  if(kickOut){
+    var feeder=assistBy;
+    setKeys(feeder,[[0,250,334],[0.3,286,308],[0.55,300,292],[0.66,300,288]]);
+    if(move==="three"){
+      setKeys(A,[[0,356,300],[0.32,404,296],[0.66,406,294]]);
+      shotPoint=X([406,288]);
+    }else{
+      setKeys(A,[[0,394,254],[0.32,368,218],[0.66,366,212]]);
+      shotPoint=X([366,204]);
+    }
+    routes.push({type:"cut",pts:[[250,334],[286,308]]});
+    pass={from:feeder,to:A,t0:0.3,t1:0.46};
+  }else if(transition){
+    setKeys(A,[[0,250,394],[0.3,288,296],[0.52,302,188],[0.68,282,98]]);
+    shotPoint=X([274,86]);
+    routes.push({type:"cut",pts:[[250,394],[288,296],[302,188],[282,98]]});
+  }else if(move==="drive"&&!passOut){
+    setKeys(A,[[0,316,320],[0.26,354,268],[0.48,332,196],[0.66,294,116]]);
+    shotPoint=X([284,92]);
+    routes.push({type:"cut",pts:[[316,320],[354,268],[332,196],[294,116]]});
+  }else if(move==="mid"&&!passOut){
+    setKeys(A,[[0,356,304],[0.3,394,254],[0.56,366,216],[0.66,366,210]]);
+    shotPoint=X([366,202]);
+    routes.push({type:"cut",pts:[[356,304],[394,254],[366,216]]});
+  }else if(move==="three"&&!passOut){
+    setKeys(A,[[0,296,334],[0.28,340,290],[0.52,402,302],[0.66,404,298]]);
+    setKeys(screener,[[0,330,192],[0.26,358,262],[0.5,344,206],[0.66,332,168]]);
+    shotPoint=X([404,292]);
+    routes.push({type:"cut",pts:[[296,334],[340,290],[402,302]]});
+    routes.push({type:"screen",pts:[[346,248],[370,276]]});
+  }else if(move==="pnr"){
+    setKeys(A,[[0,230,336],[0.28,264,308],[0.48,212,264],[0.66,206,252]]);
+    routes.push({type:"cut",pts:[[230,336],[264,308],[212,264]]});
+    routes.push({type:"screen",pts:[[274,292],[298,320]]});
+    if(shooter===screener||POS_ORDER[shooter.pos]>=4){
+      F=shooter;
+      if(shotMove==="three"){
+        setKeys(F,[[0,330,192],[0.26,288,306],[0.5,356,292],[0.66,366,288]]);
+        shotPoint=X([366,282]);
+      }else{
+        setKeys(F,[[0,330,192],[0.26,288,306],[0.52,264,150],[0.66,260,104]]);
+        shotPoint=X([256,90]);
+        routes.push({type:"cut",pts:[[288,306],[264,150],[260,104]]});
+      }
+      pass={from:A,to:F,t0:0.48,t1:0.62};
+    }else{
+      setKeys(screener,[[0,330,192],[0.26,288,306],[0.52,262,150],[0.66,258,106]]);
+      setKeys(F,[[0,448,104],[0.4,444,100],[0.66,440,98]]);
+      shotPoint=X(shotMove==="drive"?[300,96]:[440,92]);
+      if(shotMove==="drive")setKeys(F,[[0,448,104],[0.5,430,100],[0.66,306,100]]);
+      pass={from:A,to:F,t0:0.48,t1:0.62};
+    }
+  }else if(move==="cut"){
+    setKeys(A,[[0,246,334],[0.32,292,302],[0.55,306,282],[0.66,306,278]]);
+    setKeys(F,[[0,414,234],[0.28,396,186],[0.52,304,106],[0.66,290,96]]);
+    shotPoint=X([282,88]);
+    routes.push({type:"cut",pts:[[414,234],[396,186],[304,106]]});
+    pass={from:A,to:F,t0:0.4,t1:0.56};
+  }else if(move==="post"&&!passOut){
+    var passer=assistBy&&assistBy!==attacker?assistBy:mates.slice().sort(function(a,b){return b.ply-a.ply})[0];
+    setKeys(passer,[[0,414,234],[0.2,406,228],[0.5,356,292],[0.66,350,288]]);
+    setKeys(A,[[0,334,154],[0.32,318,128],[0.56,302,110],[0.66,300,104]]);
+    shotPoint=X([294,94]);
+    routes.push({type:"cut",pts:[[334,154],[318,128],[302,110]]});
+    pass={from:passer,to:A,t0:0.14,t1:0.3};
+    F=A;
+  }else{
+    /* 單打被包夾分球 / 其他：持球者吸引防守後傳給空檔隊友 */
+    setKeys(A,[[0,300,326],[0.3,344,272],[0.48,330,238],[0.66,322,232]]);
+    setKeys(F,[[0,448,104],[0.4,444,100],[0.66,440,98]]);
+    shotPoint=X(shotMove==="three"?[440,92]:[404,196]);
+    if(shotMove!=="three")setKeys(F,[[0,448,104],[0.5,416,160],[0.66,406,196]]);
+    routes.push({type:"cut",pts:[[300,326],[344,272],[330,238]]});
+    pass={from:A,to:F,t0:0.46,t1:0.6};
+  }
+  if(pass)routes.push({type:"pass",pts:null,pass:pass});
+
+  /* 其餘進攻球員拉開空間站位 */
+  var spacerSpots=[[52,96],[86,232],[144,294],[448,96],[170,186],[356,294]];
+  var spacerIdx=0;
+  atkTeam.forEach(function(p){
+    if(offKeys[p.id])return;
+    var spot=spacerSpots[spacerIdx++%spacerSpots.length];
+    setKeys(p,[[0,spot[0]+(spot[0]<250?26:-26),Math.min(372,spot[1]+44)],
+      [0.45,spot[0],spot[1]],[0.66,spot[0],spot[1]-4]]);
+  });
+
+  /* ---------- 防守站位 ---------- */
+  var defKeys={};
+  var zoneSpots={PG:[192,260],SG:[308,260],SF:[112,170],PF:[388,170],C:[250,120]};
+  var matched={},usedOff={};
+  matched[defender.id]=attacker;usedOff[attacker.id]=1;
+  defTeam.forEach(function(d){
+    if(matched[d.id])return;
+    var best=null,bestScore=1e9;
+    atkTeam.forEach(function(o){
+      if(usedOff[o.id])return;
+      var sc=Math.abs(POS_ORDER[d.pos]-POS_ORDER[o.pos]);
+      if(sc<bestScore){bestScore=sc;best=o}
+    });
+    if(best){matched[d.id]=best;usedOff[best.id]=1}
+  });
+  var helpDef=defTeam.filter(function(d){return d!==defender&&POS_ORDER[d.pos]>=4})
+    .sort(function(a,b){return b.def-a.def})[0];
+  var doubleDef=defTeam.filter(function(d){return d!==defender})
+    .sort(function(a,b){return POS_ORDER[b.pos]-POS_ORDER[a.pos]})[0];
+  function towardRim(pt,dist){
+    var dx=TAC_RIM[0]-pt[0],dy=TAC_RIM[1]-pt[1];
+    var len=Math.max(1,Math.sqrt(dx*dx+dy*dy));
+    return [pt[0]+dx/len*dist,pt[1]+dy/len*dist];
+  }
+  defTeam.forEach(function(d){
+    var man=matched[d.id]||attacker;
+    var manKeys=offKeys[man.id];
+    var start=tacInterp(manKeys,0),mid=tacInterp(manKeys,0.34),end=tacInterp(manKeys,0.66);
+    var s0,s1,s2;
+    if(scheme==="zone"){
+      var zs=X(zoneSpots[d.pos]);
+      var shift=(dir>0?1:-1)*20;
+      s0=[zs[0]-shift,zs[1]+14];s1=[zs[0],zs[1]];s2=[zs[0]+shift*0.7,zs[1]-8];
+      if(d===defender)s2=towardRim(end,30);
+    }else if(scheme==="paint"){
+      function sag(pt,amt){return [pt[0]+(250-pt[0])*amt,pt[1]+(128-pt[1])*amt]}
+      var amt=d===defender?0.3:0.46;
+      s0=sag(start,amt);s1=sag(mid,amt);s2=sag(end,amt*0.8);
+      if(d===defender)s2=towardRim(end,30);
+    }else if(scheme==="perimeter"){
+      s0=towardRim(start,-6);s1=towardRim(mid,14);s2=towardRim(end,d===defender?22:26);
+    }else if(scheme==="double"&&d===doubleDef){
+      s0=towardRim(start,44);
+      var aMid=tacInterp(offKeys[attacker.id],0.34),aEnd=tacInterp(offKeys[attacker.id],0.66);
+      s1=[aMid[0]+(dir>0?36:-36),aMid[1]-6];
+      s2=[aEnd[0]+(dir>0?34:-34),aEnd[1]-4];
+    }else{
+      s0=towardRim(start,32);s1=towardRim(mid,29);s2=towardRim(end,d===defender?26:30);
+    }
+    if(helpDef&&d===helpDef&&(move==="drive"||move==="cut"||move==="post")&&scheme!=="perimeter"){
+      s2=X([272,112]);
+    }
+    defKeys[d.id]=[[0,s0[0],s0[1]],[0.34,s1[0],s1[1]],[0.66,s2[0],s2[1]]];
+  });
+
+  /* ---------- 結果段：進球 / 籃板 / 火鍋 / 抄截 / 犯規 ---------- */
+  var event=out?out.event:"preview";
+  var rebounder=out?out.rebounder:null;
+  var blocker=out?out.blocker:null;
+  var rebPoint=X([250+((G.poss*53)%90)-45,118+((G.poss*29)%36)]);
+  function appendKey(map,p,t,pt){
+    if(!map[p.id])return;
+    map[p.id].push([t,pt[0],pt[1]]);
+  }
+  function crashToPaint(){
+    atkTeam.forEach(function(p){
+      var cur=tacInterp(offKeys[p.id],0.66);
+      appendKey(offKeys,p,1,[cur[0]+(250-cur[0])*0.34,cur[1]+(120-cur[1])*0.34]);
+    });
+    defTeam.forEach(function(d){
+      var cur=tacInterp(defKeys[d.id],0.66);
+      appendKey(defKeys,d,1,[cur[0]+(250-cur[0])*0.3,cur[1]+(118-cur[1])*0.3]);
+    });
+  }
+  if(event==="steal"){
+    var stealer=out.stealer||defender;
+    var aPos=tacInterp(offKeys[attacker.id],0.34);
+    defKeys[stealer.id]=[[0,defKeys[stealer.id][0][1],defKeys[stealer.id][0][2]],
+      [0.3,aPos[0]+(dir>0?20:-20),aPos[1]-8],[0.48,aPos[0],aPos[1]+16],
+      [0.75,aPos[0]+(dir>0?-30:30),Math.min(378,aPos[1]+110)],
+      [1,aPos[0]+(dir>0?-44:44),Math.min(388,aPos[1]+168)]];
+    atkTeam.forEach(function(p){
+      var cur=tacInterp(offKeys[p.id],0.34);
+      offKeys[p.id]=offKeys[p.id].filter(function(k){return k[0]<=0.34});
+      appendKey(offKeys,p,1,[cur[0],Math.min(384,cur[1]+86)]);
+    });
+    defTeam.forEach(function(d){
+      if(d===stealer)return;
+      var cur=tacInterp(defKeys[d.id],0.34);
+      defKeys[d.id]=defKeys[d.id].filter(function(k){return k[0]<=0.34});
+      appendKey(defKeys,d,1,[cur[0]+(250-cur[0])*0.2,Math.min(384,cur[1]+120)]);
+    });
+  }else if(event==="make"||event==="andone"){
+    crashToPaint();
+    if(rebounder&&defTeam.indexOf(rebounder)>=0)appendKey(defKeys,rebounder,1,rebPoint);
+  }else if(event==="foul"){
+    var ftSpot=X([250,196]);
+    appendKey(offKeys,F,0.88,ftSpot);appendKey(offKeys,F,1,ftSpot);
+    crashToPaint();
+    if(rebounder)appendKey(defKeys,rebounder,1,rebPoint);
+  }else if(event!=="preview"){
+    crashToPaint();
+    if(blocker&&defKeys[blocker.id]){
+      var bSpot=towardRim(shotPoint,20);
+      defKeys[blocker.id].push([0.72,bSpot[0],bSpot[1]]);
+      defKeys[blocker.id].sort(function(a,b){return a[0]-b[0]});
+    }
+    if(rebounder){
+      if(atkTeam.indexOf(rebounder)>=0){
+        appendKey(offKeys,rebounder,0.9,rebPoint);
+        appendKey(offKeys,rebounder,1,[rebPoint[0]+(250-rebPoint[0])*0.4,Math.max(84,rebPoint[1]-26)]);
+      }else{
+        appendKey(defKeys,rebounder,0.92,rebPoint);
+        appendKey(defKeys,rebounder,1,[rebPoint[0],Math.min(300,rebPoint[1]+64)]);
+      }
+    }
+  }
+
+  /* ---------- 球的軌跡 ---------- */
+  var ballKeys=[];
+  function ballFollow(p,t0,t1){
+    [t0,(t0+t1)/2,t1].forEach(function(t){
+      var map=atkTeam.indexOf(p)>=0?offKeys:defKeys;
+      var pt=tacInterp(map[p.id],t);
+      ballKeys.push({t:t,x:pt[0]+(dir>0?15:-15),y:pt[1]+8,handler:p,dribble:true});
+    });
+  }
+  if(event==="steal"){
+    var stealer2=out.stealer||defender;
+    ballFollow(attacker,0,0.3);
+    var sp=tacInterp(defKeys[stealer2.id],0.48);
+    ballKeys.push({t:0.42,x:sp[0]+(dir>0?26:-26),y:sp[1]-16,handler:stealer2,arc:16});
+    [0.62,0.82,1].forEach(function(t){
+      var pt=tacInterp(defKeys[stealer2.id],t);
+      ballKeys.push({t:t,x:pt[0]+15,y:pt[1]+8,handler:stealer2,dribble:true});
+    });
+  }else{
+    var firstHandler=pass?pass.from:attacker;
+    if(pass){
+      ballFollow(firstHandler,0,pass.t0);
+      var fromPt=tacInterp(offKeys[pass.from.id],pass.t0);
+      var toPt=tacInterp(offKeys[pass.to.id],pass.t1);
+      ballKeys.push({t:pass.t1,x:toPt[0],y:toPt[1]-6,handler:pass.to,arc:22});
+      ballFollow(pass.to,pass.t1,shotT);
+      /* 修正 ballFollow 起點與接球點銜接 */
+      ballKeys[ballKeys.length-3].x=toPt[0];ballKeys[ballKeys.length-3].y=toPt[1]-6;
+    }else{
+      ballFollow(attacker,0,shotT);
+    }
+    var dist=Math.sqrt(Math.pow(shotPoint[0]-250,2)+Math.pow(shotPoint[1]-62,2));
+    ballKeys.push({t:shotT,x:shotPoint[0],y:shotPoint[1],handler:F});
+    if(event==="preview"){
+      ballKeys.push({t:0.86,x:250,y:62,handler:null,arc:Math.max(26,dist*0.34)});
+    }else if(event==="make"||event==="andone"){
+      ballKeys.push({t:0.84,x:250,y:62,handler:null,arc:Math.max(26,dist*0.34)});
+      ballKeys.push({t:0.93,x:250,y:96,handler:null});
+      ballKeys.push({t:1,x:250,y:132,handler:null});
+    }else if(event==="foul"){
+      ballKeys.push({t:0.84,x:250,y:62,handler:null,arc:Math.max(26,dist*0.34)});
+      ballKeys.push({t:0.92,x:rebPoint[0],y:rebPoint[1],handler:rebounder,arc:20});
+      var ftBall=X([250,204]);
+      ballKeys.push({t:1,x:ftBall[0],y:ftBall[1],handler:F,dribble:true});
+    }else if(blocker){
+      var deflect=[shotPoint[0]+(dir>0?86:-86),Math.max(70,shotPoint[1]+54)];
+      ballKeys.push({t:0.76,x:shotPoint[0]+(250-shotPoint[0])*0.42,y:shotPoint[1]+(62-shotPoint[1])*0.42,handler:null,arc:Math.max(20,dist*0.3)});
+      ballKeys.push({t:0.86,x:deflect[0],y:deflect[1],handler:null,arc:12});
+      ballKeys.push({t:0.94,x:rebPoint[0],y:rebPoint[1],handler:rebounder});
+      ballKeys.push({t:1,x:rebPoint[0],y:rebPoint[1]+6,handler:rebounder});
+    }else{
+      ballKeys.push({t:0.84,x:250,y:62,handler:null,arc:Math.max(26,dist*0.34)});
+      ballKeys.push({t:0.93,x:rebPoint[0],y:rebPoint[1],handler:rebounder,arc:18});
+      if(event==="orb-make"){
+        ballKeys.push({t:0.97,x:250,y:64,handler:null,arc:24});
+        ballKeys.push({t:1,x:250,y:98,handler:null});
+      }else{
+        ballKeys.push({t:1,x:rebPoint[0],y:rebPoint[1]+8,handler:rebounder});
+      }
+    }
+  }
+  ballKeys.sort(function(a,b){return a.t-b.t});
+
+  var labelPlayers={};
+  labelPlayers[attacker.id]=1;labelPlayers[F.id]=1;labelPlayers[defender.id]=1;
+  if(rebounder)labelPlayers[rebounder.id]=1;
+  if(blocker)labelPlayers[blocker.id]=1;
+  if(out&&out.stealer)labelPlayers[out.stealer.id]=1;
+
+  var players=[];
+  atkTeam.forEach(function(p){players.push({p:p,teamSide:side,keys:offKeys[p.id],label:!!labelPlayers[p.id]})});
+  defTeam.forEach(function(p){players.push({p:p,teamSide:defSide,keys:defKeys[p.id],label:!!labelPlayers[p.id]})});
+
+  var routeDefs=routes.map(function(r){
+    if(r.type==="pass"&&r.pass){
+      var a=tacInterp(offKeys[r.pass.from.id],r.pass.t0);
+      var b=tacInterp(offKeys[r.pass.to.id],r.pass.t1);
+      return {type:"pass",d:"M"+a[0].toFixed(0)+","+a[1].toFixed(0)+" L"+b[0].toFixed(0)+","+b[1].toFixed(0)};
+    }
+    var pts=r.pts.map(function(pt){return X(pt)});
+    return {type:r.type,d:"M"+pts.map(function(pt){return pt[0].toFixed(0)+","+pt[1].toFixed(0)}).join(" L")};
+  });
+  if(event!=="steal"){
+    routeDefs.push({type:"arc",d:"M"+shotPoint[0].toFixed(0)+","+shotPoint[1].toFixed(0)
+      +" Q"+((shotPoint[0]+250)/2).toFixed(0)+","+Math.min(shotPoint[1],62).toFixed(0)+" 250,62"});
+  }
+
+  var atkName=side==="p"?"你進攻":G.oppLabel+"進攻";
+  var label=ctx.labelText||((transition?"快攻反擊 · ":atkName+" · ")
+    +MOVES[move].label+" vs "+SCHEMES[scheme].label);
+
+  return {
+    players:players,ballKeys:ballKeys,routes:routeDefs,label:label,
+    shotT:shotT,event:event,shooter:F,blocker:blocker,rebounder:rebounder,
+    frameAt:function(t){
+      var ball=tacBallAt(ballKeys,t);
+      var pls=players.map(function(pl){
+        var pt=tacInterp(pl.keys,t);
+        var scale=1;
+        if(pl.p===F&&event!=="steal"){
+          var d=Math.abs(t-shotT);
+          if(d<0.09)scale=1+0.13*(1-d/0.09);
+        }
+        if(blocker&&pl.p===blocker){
+          var d2=Math.abs(t-0.74);
+          if(d2<0.09)scale=1+0.16*(1-d2/0.09);
+        }
+        if(rebounder&&pl.p===rebounder&&t>0.84){
+          var d3=Math.abs(t-0.92);
+          if(d3<0.08)scale=1+0.12*(1-d3/0.08);
+        }
+        return {p:pl.p,teamSide:pl.teamSide,x:pt[0],y:pt[1],scale:scale,
+          label:pl.label,handler:ball.handler===pl.p&&t<0.9};
+      });
+      var rts=routeDefs.map(function(r){
+        var op=0;
+        if(r.type==="arc")op=(event==="preview"&&t>0.6)?0.85:(t>shotT&&t<0.9?0.4:0);
+        else if(r.type==="pass")op=(t>0.06&&t<0.74)?0.9:0;
+        else op=(t>0.04&&t<0.72)?0.85:0;
+        return {type:r.type,d:r.d,opacity:op};
+      });
+      return {players:pls,ball:ball,routes:rts,label:label};
+    }
+  };
+}
+function tacAnimate(ctx,duration,endT){
+  $("splash").className="";
+  var choreo=buildChoreo(ctx);
+  var token=++TAC.token;
+  var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduced)duration=Math.min(duration,240);
+  endT=endT||1;
+  return new Promise(function(resolve){
+    var start=null;
+    function step(ts){
+      if(token!==TAC.token){resolve();return}
+      if(start===null)start=ts;
+      var u=Math.min(1,(ts-start)/duration);
+      var eased=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      tacRender(choreo.frameAt(eased*endT));
+      if(u<1)requestAnimationFrame(step);
+      else resolve();
+    }
+    requestAnimationFrame(step);
+    setTimeout(function(){if(token===TAC.token)resolve()},duration+500);
+  });
+}
+var tacExecFn=null;
+function showTacExec(label,fn){
+  tacExecFn=fn;
+  var b=$("tacExecBtn");
+  b.textContent=label;
+  b.classList.remove("hidden");
+}
+function hideTacExec(){
+  tacExecFn=null;
+  $("tacExecBtn").classList.add("hidden");
+}
+$("tacExecBtn").addEventListener("click",function(){
+  var fn=tacExecFn;
+  hideTacExec();
+  if(fn)fn();
+});
+function tacFormation(ctx){
+  hideTacExec();
+  $("splash").className="";
+  TAC.token++;
+  var choreo=buildChoreo(ctx);
+  tacRender(choreo.frameAt(0.02));
+}
+function tacPreview(ctx){
+  ctx.preview=true;
+  return tacAnimate(ctx,1150,0.88);
 }
 
 /* ===================== turn flow ===================== */
@@ -2801,13 +3332,13 @@ function clutchReasonFor(side){
   var total=G.attacksPerQ*2;
   var margin=G.score.p-G.score.c;
   var finalQ=G.ot||G.quarter===G.totalQuarters;
-  if(G.ot)return "加時賽，每一球都決定勝負";
+  if(G.ot&&G.poss>=total-6)return "加時賽最後階段，每一球都決定勝負";
   if(side==="p"&&G.mom.p>=100&&!G.acePrompted)return "氣勢滿格，王牌時刻到了";
-  if(finalQ&&G.poss>=total-2)return "最後決戰回合";
-  if(finalQ&&G.poss>=total-4&&Math.abs(margin)<=12)
+  if(finalQ&&!G.ot&&G.poss>=total-4)return "最後決戰回合";
+  if(finalQ&&!G.ot&&G.poss>=total-8&&Math.abs(margin)<=12)
     return "末節最後階段，比分"+(margin===0?"平手":margin>0?"你領先 "+margin+" 分":"你落後 "+(-margin)+" 分");
-  if(finalQ&&Math.abs(margin)<=3&&G.poss>=2)return "末節比分膠著";
-  if(finalQ&&side==="p"&&margin<=-6&&margin>=-14)return "落後追分階段，這波進攻由你指揮";
+  if(finalQ&&!G.ot&&G.poss>=total-16&&Math.abs(margin)<=3)return "末節比分膠著";
+  if(finalQ&&!G.ot&&G.poss>=total-16&&side==="p"&&margin<=-6&&margin>=-14)return "落後追分階段，這波進攻由你指揮";
   return "";
 }
 function isManualTurn(){
@@ -2864,39 +3395,51 @@ function setupTurn(){
 }
 function pickCpuAttacker(){
   var weights=G.cTeam.map(function(p){
-    var w=Math.max(1,p.ovr-76)*(0.45+G.stamina[p.id]/100);
-    w/=1+G.usage[p.id]*0.32;
+    var w=Math.sqrt(Math.max(1,p.ovr-74))*(0.45+G.stamina[p.id]/100);
+    w/=1+G.usage[p.id]*0.18;
     return w;
   });
   var sum=weights.reduce(function(a,b){return a+b},0),r=Math.random()*sum;
   for(var i=0;i<G.cTeam.length;i++){r-=weights[i];if(r<=0)return G.cTeam[i]}
   return G.cTeam[0];
 }
+function pickMoveWeighted(side,attacker,defender,smart){
+  var late=G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-6;
+  var trailing=side==="p"?G.score.p<G.score.c:G.score.c<G.score.p;
+  var weights=Object.keys(MOVES).map(function(k){
+    var ev=shotProb(side,attacker,k,defender,"man",false)*MOVES[k].pts;
+    var w=Math.exp((ev-1.02)*(2.2+smart*2.4));
+    /* 球員類型傾向：射手多投三分、內線多打低位、組織者多打擋拆傳切 */
+    if(k==="three")w*=0.75+Math.max(0,attacker.tpt-70)/20;
+    if(k==="post")w*=POS_ORDER[attacker.pos]>=4?1.05:POS_ORDER[attacker.pos]===3?0.4:0.1;
+    if(k==="pnr"||k==="cut")w*=0.4+Math.max(0,attacker.ply-72)/34;
+    if(k==="drive")w*=0.42+Math.max(0,attacker.off-76)/40;
+    if(k==="mid")w*=0.95;
+    if(k==="three"&&late&&trailing)w*=1.9;
+    if(k==="three"&&late&&!trailing)w*=0.6;
+    return {k:k,w:Math.max(0.01,w)};
+  });
+  var sum=weights.reduce(function(a,x){return a+x.w},0),r=Math.random()*sum;
+  for(var i=0;i<weights.length;i++){r-=weights[i].w;if(r<=0)return weights[i].k}
+  return "drive";
+}
 function pickCpuMove(attacker){
-  var defender=bestMatchup(G.pTeam,attacker);
-  var late=G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-3;
-  var trailing=G.score.c<G.score.p;
-  var scored=Object.keys(MOVES).map(function(k){
-    var ev=shotProb("c",attacker,k,defender,"man",false)*MOVES[k].pts;
-    if(k==="three"&&late&&trailing)ev*=1.35;
-    if(k==="pnr")ev*=0.96;
-    ev+=Math.random()*(0.55-G.diff.smart*0.42);
-    return {k:k,ev:ev};
-  }).sort(function(a,b){return b.ev-a.ev});
-  return scored[0].k;
+  return pickMoveWeighted("c",attacker,bestMatchup(G.pTeam,attacker),G.diff.smart);
 }
 function cpuSchemeFor(attacker,move){
   var smart=G.diff.smart;
   if(Math.random()>smart){
-    return rnd(["man","perimeter","paint"]);
+    return rnd(["man","perimeter","paint","zone"]);
   }
   /* counter the player's tendencies + this move */
-  var total=G.moveCounts.drive+G.moveCounts.mid+G.moveCounts.three+G.moveCounts.pnr;
+  var total=Object.keys(G.moveCounts).reduce(function(a,k){return a+G.moveCounts[k]},0);
   var threeRate=total?(G.moveCounts.three+G.moveCounts.mid*0.5)/total:0;
-  var driveRate=total?(G.moveCounts.drive+G.moveCounts.pnr*0.6)/total:0;
-  if(attacker.ovr>=94&&Math.random()<0.45)return "double";
+  var driveRate=total?(G.moveCounts.drive+G.moveCounts.pnr*0.6+G.moveCounts.cut*0.6+G.moveCounts.post*0.7)/total:0;
+  if(attacker.ovr>=94&&Math.random()<0.4)return "double";
   if(move==="three"||threeRate>0.45)return Math.random()<0.8?"perimeter":"man";
-  if(move==="drive"||move==="pnr"||driveRate>0.5)return Math.random()<0.8?"paint":"man";
+  if(move==="post")return Math.random()<0.55?"zone":(Math.random()<0.6?"paint":"double");
+  if(move==="drive"||move==="pnr"||move==="cut"||driveRate>0.5)
+    return Math.random()<0.55?"paint":(Math.random()<0.5?"zone":"man");
   if(move==="mid")return Math.random()<0.6?"perimeter":"man";
   return "man";
 }
@@ -2906,6 +3449,7 @@ function tendencyHint(p){
   ].sort(function(a,b){return b.v-a.v});
   return "他最擅長"+opts[0].k+"，也可能用"+opts[1].k+"打開局面。";
 }
+var previewArmedMove=null,previewArmedScheme=null;
 function renderTurnPanel(){
   var manual=isManualTurn();
   renderLineups(manual&&(G.phase==="attack"||G.phase==="defend"));
@@ -2934,7 +3478,16 @@ function renderTurnPanel(){
       $("turnTitle").textContent="自動模擬中 · "+G.oppLabel+"進攻";
       $("turnHint").textContent=G.cpuAttacker.cn+"持球，系統自動安排你的防守並計算比分。到關鍵時刻會跳出來讓你手動操作。";
     }
-    $("pickLabel").textContent="你的先發五人（得分與體力即時更新）";
+    if(G.phase==="attack"){
+      tacFormation({side:"p",attacker:G.selShooter||G.pTeam[0],move:"drive",
+        defender:bestMatchup(G.cTeam,G.selShooter||G.pTeam[0]),scheme:"man",preview:true,
+        labelText:"自動模擬 · 戰術板"});
+    }else{
+      tacFormation({side:"c",attacker:G.cpuAttacker,move:G.cpuMove||"drive",
+        defender:G.selDefender||bestMatchup(G.pTeam,G.cpuAttacker),scheme:"man",preview:true,
+        labelText:"自動模擬 · 戰術板"});
+    }
+    $("pickLabel").textContent="你的先發五人（得分、籃板、火鍋與體力即時更新）";
     grid.innerHTML='<div class="autonote" style="grid-column:1/-1">'
       +(G.autoPaused?"已暫停。按「繼續」恢復自動模擬，或快轉到關鍵時刻／直接看結果。"
         :"自動模擬進行中（速度："+AUTO_SPEEDS[autoSpeed].label+"）。可以調整速度、暫停、快轉到關鍵時刻，或直接看結果。")
@@ -2966,16 +3519,39 @@ function renderTurnPanel(){
         G.aceArmed=!G.aceArmed;beep(G.aceArmed?880:520,.12,"triangle",.1);renderTurnPanel();
       });
     }
+    previewArmedMove=null;
+    tacFormation({side:"p",attacker:shooter,move:"drive",defender:defender,scheme:"man",preview:true,
+      labelText:"選戰術預覽跑位"});
     grid.innerHTML=Object.keys(MOVES).map(function(k){
       var m=MOVES[k];
       var pct=Math.round(shotProb("p",shooter,k,defender,"man",G.aceArmed)*100);
       return '<button type="button" class="act" data-move="'+k+'">'
         +'<span class="at">'+m.label+'<span class="pct">'+pct+'%</span></span>'
         +'<span class="ad" style="display:block">'+m.desc+'</span>'
-        +'<span class="am" style="display:block">'+m.pts+' 分 · 體力 -'+m.stam+' · 預估命中率</span></button>';
+        +'<span class="am" style="display:block">'+m.pts+' 分 · 體力 -'+m.stam+' · 預估命中率 · 點一下預覽跑位</span></button>';
     }).join("");
     Array.prototype.forEach.call(grid.querySelectorAll("[data-move]"),function(b){
-      b.addEventListener("click",function(){playerAttack(b.getAttribute("data-move"))});
+      var k=b.getAttribute("data-move");
+      function preview(arm,fromClick){
+        if(arm){
+          previewArmedMove=k;
+          showTacExec("執行："+MOVES[k].label,function(){
+            previewArmedMove=null;playerAttack(k);
+          });
+          if(fromClick)$("tacWrap").scrollIntoView({behavior:"smooth",block:"center"});
+        }
+        Array.prototype.forEach.call(grid.querySelectorAll("[data-move]"),function(x){
+          x.classList.toggle("armed",x===b);
+        });
+        tacPreview({side:"p",attacker:shooter,move:k,defender:defender,scheme:"man",
+          labelText:"預覽："+MOVES[k].label+"（再點執行）"});
+      }
+      b.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")preview(true)});
+      b.addEventListener("focus",function(){if(previewArmedMove!==k)preview(false)});
+      b.addEventListener("click",function(){
+        if(previewArmedMove===k){previewArmedMove=null;hideTacExec();playerAttack(k)}
+        else preview(true,true);
+      });
     });
   }else if(G.phase==="defend"){
     var def=G.selDefender;
@@ -2992,15 +3568,40 @@ function renderTurnPanel(){
         +"先選防守者，再選防守策略。";
     }
     $("pickLabel").textContent="選擇防守者（防守值與位置對位很重要）";
+    previewArmedScheme=null;
+    var previewAtk=G.online?G.cTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0]:atk;
+    var previewMove=G.online?"drive":(G.cpuMove||"drive");
+    tacFormation({side:"c",attacker:previewAtk,move:previewMove,defender:def,scheme:"man",preview:true,
+      labelText:"選防守預覽站位"});
     grid.innerHTML=Object.keys(SCHEMES).map(function(k){
       var s=SCHEMES[k];
       return '<button type="button" class="act" data-scheme="'+k+'">'
         +'<span class="at">'+s.label+'</span>'
         +'<span class="ad" style="display:block">'+s.desc+'</span>'
-        +'<span class="am" style="display:block">由 '+esc(def.cn)+'（防守 '+def.def+'）執行</span></button>';
+        +'<span class="am" style="display:block">由 '+esc(def.cn)+'（防守 '+def.def+'）執行 · 點一下預覽站位</span></button>';
     }).join("");
     Array.prototype.forEach.call(grid.querySelectorAll("[data-scheme]"),function(b){
-      b.addEventListener("click",function(){playerDefend(b.getAttribute("data-scheme"))});
+      var k=b.getAttribute("data-scheme");
+      function preview(arm,fromClick){
+        if(arm){
+          previewArmedScheme=k;
+          showTacExec("執行："+SCHEMES[k].label,function(){
+            previewArmedScheme=null;playerDefend(k);
+          });
+          if(fromClick)$("tacWrap").scrollIntoView({behavior:"smooth",block:"center"});
+        }
+        Array.prototype.forEach.call(grid.querySelectorAll("[data-scheme]"),function(x){
+          x.classList.toggle("armed",x===b);
+        });
+        tacPreview({side:"c",attacker:previewAtk,move:previewMove,defender:def,scheme:k,
+          labelText:"預覽："+SCHEMES[k].label+"（再點執行）"});
+      }
+      b.addEventListener("pointerenter",function(e){if(e.pointerType==="mouse")preview(true)});
+      b.addEventListener("focus",function(){if(previewArmedScheme!==k)preview(false)});
+      b.addEventListener("click",function(){
+        if(previewArmedScheme===k){previewArmedScheme=null;hideTacExec();playerDefend(k)}
+        else preview(true,true);
+      });
     });
   }else if(G.phase==="wait"){
     var myAce=G.pTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
@@ -3010,6 +3611,10 @@ function renderTurnPanel(){
     $("turnHint").textContent="你的選擇已保密送出。"+G.oppName+"選完後立刻揭曉這一回合的結果。";
     $("pickLabel").textContent="";
     grid.innerHTML="";
+    tacFormation({side:turnSide()===G.myCanon?"p":"c",
+      attacker:turnSide()===G.myCanon?myAce:oppAce3,move:"drive",
+      defender:turnSide()===G.myCanon?oppAce3:myAce,scheme:"man",preview:true,
+      labelText:"已送出，等待對手選擇…"});
   }else{
     grid.innerHTML="";
   }
@@ -3026,66 +3631,104 @@ var MAKE_LINES={
   drive:["切入得手，強勢終結！","突破防線，上籃命中！","殺進禁區，兩分到手！"],
   mid:["中距離跳投，空心入網！","急停跳投命中！","翻身跳投，穩穩命中！"],
   three:["三分命中，全場沸騰！","外線開火，三分到手！","大號三分，穿針而過！"],
-  pnr:["擋拆配合，空檔出手命中！","傳導到位，輕鬆得分！"]
+  pnr:["擋拆配合，空檔出手命中！","傳導到位，輕鬆得分！"],
+  cut:["空切籃下，輕鬆放進！","傳切配合得手！"],
+  post:["低位背框單打，轉身命中！","禁區強攻得手！"]
 };
 var MISS_LINES={
   drive:["切入被擋下，球彈框而出。","強攻籃下沒進。"],
   mid:["中距離出手偏出。","跳投打鐵。"],
   three:["三分出手沒進。","外線嘗試落空。"],
-  pnr:["擋拆後的出手沒進。","空檔機會沒把握住。"]
+  pnr:["擋拆後的出手沒進。","空檔機會沒把握住。"],
+  cut:["空切上籃沒放進。","籃下終結失手。"],
+  post:["低位出手被干擾，沒進。","背框單打打鐵。"]
 };
+/* 依籃板能力與位置加權挑籃板手（內線權重高） */
+function pickRebounder(team,exclude){
+  var pool=team.filter(function(p){return p!==exclude});
+  if(!pool.length)pool=team;
+  var weights=pool.map(function(p){
+    var posW=[0.7,0.85,1,1.2,1.32][POS_ORDER[p.pos]-1];
+    return Math.pow(Math.max(8,p.reb-30),0.85)*posW*(0.5+G.stamina[p.id]/130);
+  });
+  var sum=weights.reduce(function(a,b){return a+b},0),r=Math.random()*sum;
+  for(var i=0;i<pool.length;i++){r-=weights[i];if(r<=0)return pool[i]}
+  return pool[0];
+}
+/* 約兩成籃板是團隊籃板，不記在個人數據上 */
+function creditRebounder(team,exclude){
+  if(Math.random()<0.2)return null;
+  var p=pickRebounder(team,exclude);
+  G.stats[p.id].reb++;
+  return p;
+}
 function resolvePossession(side,attacker,move,defender,schemeKey,ace){
   var atkTeam=side==="p"?G.pTeam:G.cTeam;
   var defTeam=side==="p"?G.cTeam:G.pTeam;
   var syn=side==="p"?G.pSyn:G.cSyn;
-  var out={points:0,lines:[],splash:"",kind:"",made:false,shooter:attacker};
+  var out={points:0,lines:[],splash:"",kind:"",made:false,shooter:attacker,
+    event:"",shotMove:move,assistBy:null,rebounder:null,blocker:null,stealer:null};
   G.usage[attacker.id]++;
   G.stamina[attacker.id]=clamp(G.stamina[attacker.id]-MOVES[move].stam,5,100);
-  G.stamina[defender.id]=clamp(G.stamina[defender.id]-7,5,100);
+  G.stamina[defender.id]=clamp(G.stamina[defender.id]-2.5,5,100);
   atkTeam.concat(defTeam).forEach(function(p){
-    if(p!==attacker&&p!==defender)G.stamina[p.id]=clamp(G.stamina[p.id]+2.5,0,100);
+    if(p!==attacker&&p!==defender)G.stamina[p.id]=clamp(G.stamina[p.id]+1.1,0,100);
   });
   var schemeName=SCHEMES[schemeKey].label;
 
-  /* turnover */
+  /* turnover / steal */
   var toProb=MOVES[move].to+(defender.def-82)*0.0022-(attacker.ply-82)*0.0016;
   if(schemeKey==="double")toProb+=0.045;
+  if(schemeKey==="zone")toProb+=0.012;
   if(hasSyn(syn,"ply"))toProb-=0.02;
   if(Math.random()<clamp(toProb,0.01,0.22)){
     G.stats[defender.id].stl++;
+    out.event="steal";out.stealer=defender;
     out.splash="抄截！";out.kind=side==="p"?"bad":"good";
     out.lines.push(attacker.cn+"運球被"+defender.cn+"抄走！"+schemeName+"奏效，球權交換。");
-    bumpMom(side==="p"?"c":"p",20);
+    bumpMom(side==="p"?"c":"p",5);
     return out;
   }
 
-  /* double-team pass-out */
+  /* 誰出手：包夾分球 / 擋拆 / 傳切由隊友終結，低位由隊友吊球 */
   var shooter=attacker,shotMove=move,assistBy=null;
-  if(schemeKey==="double"&&move!=="pnr"&&Math.random()<0.36){
+  if(schemeKey==="double"&&move!=="pnr"&&move!=="cut"&&Math.random()<0.36){
     var mates=atkTeam.filter(function(p){return p!==attacker});
     shooter=mates.sort(function(a,b){return (b.off+b.tpt)-(a.off+a.tpt)})[0];
     shotMove=shooter.tpt>=86&&Math.random()<0.55?"three":"mid";
     assistBy=attacker;
     out.lines.push(attacker.cn+"被包夾，分球給空檔的"+shooter.cn+"！");
-  }
-  /* pick-and-roll: teammate finishes */
-  if(move==="pnr"){
+  }else if(move==="pnr"||move==="cut"){
     var mates2=atkTeam.filter(function(p){return p!==attacker});
     shooter=mates2.map(function(p){
-      return {p:p,w:Math.max(1,p.off-74)*(0.5+G.stamina[p.id]/100)};
+      var w=Math.max(1,p.off-74)*(0.5+G.stamina[p.id]/100);
+      if(move==="cut")w*=POS_ORDER[p.pos]>=3?1.25:0.8;
+      return {p:p,w:w};
     }).sort(function(a,b){return b.w*Math.random()-a.w*Math.random()})[0].p;
-    shotMove=shooter.tpt>=85&&Math.random()<0.45?"three":"drive";
+    shotMove=move==="cut"?"drive"
+      :(shooter.tpt>=85&&POS_ORDER[shooter.pos]<=3&&Math.random()<0.45?"three":"drive");
     assistBy=attacker;
-    out.lines.push(attacker.cn+"打擋拆，球傳到"+shooter.cn+"手上。");
+    out.lines.push(move==="pnr"
+      ?attacker.cn+"打擋拆，球傳到"+shooter.cn+"手上。"
+      :attacker.cn+"持球吸引防守，"+shooter.cn+"空切籃下接球！");
+  }else if(move==="post"){
+    var passers=atkTeam.filter(function(p){return p!==attacker});
+    assistBy=passers.sort(function(a,b){return b.ply-a.ply})[0];
+    out.lines.push(assistBy.cn+"把球吊進低位，"+attacker.cn+"背框單打。");
+  }else if((move==="three"||move==="mid")&&Math.random()<0.38){
+    /* 接球投籃：隊友傳導後出手，記助攻 */
+    var feeders=atkTeam.filter(function(p){return p!==attacker});
+    assistBy=feeders.sort(function(a,b){return b.ply-a.ply})[0];
   }
-  out.shooter=shooter;
+  out.shooter=shooter;out.shotMove=shotMove;out.assistBy=assistBy;
   var pts=MOVES[shotMove].pts;
   var prob=shotProb(side,shooter,shotMove,defender,schemeKey,ace);
   if(assistBy&&schemeKey==="double")prob=clamp(prob+0.1,0.07,0.92);
-  if(assistBy&&move==="pnr")prob=clamp(prob+0.02,0.07,0.92);
+  if(assistBy&&(move==="pnr"||move==="cut"))prob=clamp(prob+0.02,0.07,0.92);
+  if(assistBy&&assistBy!==attacker&&(move==="three"||move==="mid"))prob=clamp(prob+0.02,0.07,0.92);
 
   var foulProb=MOVES[shotMove].foul+SCHEMES[schemeKey].foul;
-  if(shotMove==="drive"&&defender.def>=92)foulProb+=0.03;
+  if(shotMove==="drive"&&defender.def>=92)foulProb+=0.02;
   var fouled=Math.random()<foulProb;
   var made=Math.random()<prob;
   var st=G.stats[shooter.id];
@@ -3093,65 +3736,118 @@ function resolvePossession(side,attacker,move,defender,schemeKey,ace){
 
   if(made){
     st.fgm++;if(pts===3)st.tpm++;
-    st.pts+=pts;out.points+=pts;out.made=true;
+    st.pts+=pts;out.points+=pts;out.made=true;out.event="make";
     if(assistBy)G.stats[assistBy.id].ast++;
     out.splash=ace?"王牌時刻！":(pts===3?"三分命中！":"得分！");
     out.kind=side==="p"?"good":"bad";
     out.lines.push(shooter.cn+rnd(MAKE_LINES[shotMove])+"（"+schemeName+"沒能守住）");
-    bumpMom(side,pts===3?24:17);
+    bumpMom(side,pts===3?4.5:3.5);
     if(fouled){
       var ft=freeThrow(shooter);
-      st.pts+=ft;out.points+=ft;
+      st.pts+=ft;out.points+=ft;out.event="andone";
       out.lines.push("還造成"+defender.cn+"犯規，"+(ft?"加罰命中，打三分成功！":"加罰沒進。"));
-      if(ft)bumpMom(side,8);
+      if(ft)bumpMom(side,2);
+      else{
+        var ftReb=creditRebounder(defTeam);
+        out.rebounder=ftReb;
+        out.lines.push(ftReb?ftReb.cn+"抓下防守籃板。":"防守方抓下團隊籃板。");
+      }
     }
     return out;
   }
 
-  /* missed */
+  /* missed + fouled: free throws, last miss -> defensive rebound */
   if(fouled){
-    out.splash="犯規！罰球";
+    out.splash="犯規！罰球";out.event="foul";
     out.kind=side==="p"?"good":"bad";
     var madeFt=0;
     for(var i=0;i<pts;i++)madeFt+=freeThrow(shooter);
     st.pts+=madeFt;out.points+=madeFt;out.made=madeFt>0;
     out.lines.push(shooter.cn+"出手被"+defender.cn+"犯規，罰球 "+pts+" 中 "+madeFt+"。");
-    bumpMom(side,madeFt*6);
-    return out;
-  }
-  var blockProb=defender.def>=90?0.2:defender.def>=86?0.12:0.05;
-  if(shotMove==="drive"&&POS_ORDER[defender.pos]>=4)blockProb+=0.08;
-  if(Math.random()<blockProb){
-    G.stats[defender.id].blk++;
-    out.splash="火鍋封蓋！";out.kind=side==="p"?"bad":"good";
-    out.lines.push(defender.cn+"一記大火鍋，把"+shooter.cn+"的出手扇飛！");
-    bumpMom(side==="p"?"c":"p",22);
-    return out;
-  }
-  /* offensive rebound */
-  var orProb=0.23+(avg(atkTeam,"reb")-avg(defTeam,"reb"))*0.009;
-  if(hasSyn(syn,"reb"))orProb+=0.05;
-  if(Math.random()<clamp(orProb,0.1,0.4)){
-    var rebounder=atkTeam.slice().sort(function(a,b){return b.reb*Math.random()-a.reb*Math.random()})[0];
-    G.stats[rebounder.id].reb++;
-    var putProb=clamp(0.54+(rebounder.off-85)*0.007,0.3,0.78);
-    var rst=G.stats[rebounder.id];rst.fga++;
-    if(Math.random()<putProb){
-      rst.fgm++;rst.pts+=2;out.points+=2;out.made=true;out.shooter=rebounder;
-      out.splash="補籃得分！";out.kind=side==="p"?"good":"bad";
-      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+"但"+rebounder.cn+"抓下進攻籃板補進！");
-      bumpMom(side,16);
-    }else{
-      out.splash="沒進";out.kind=side==="p"?"bad":"good";
-      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+rebounder.cn+"搶到進攻籃板，補籃也沒進。");
-      bumpMom(side==="p"?"c":"p",10);
+    bumpMom(side,madeFt*1.4);
+    if(madeFt<pts){
+      var fReb=creditRebounder(defTeam);
+      out.rebounder=fReb;
+      out.lines.push(fReb?fReb.cn+"保護下防守籃板。":"防守方保護下團隊籃板。");
     }
     return out;
   }
+
+  /* 火鍋：主守者或協防護框者封蓋 */
+  var rimProtector=defTeam.filter(function(p){return POS_ORDER[p.pos]>=4})
+    .sort(function(a,b){return b.def-a.def})[0]||defender;
+  var blocker=defender;
+  if((shotMove==="drive"||shotMove==="post")&&rimProtector!==defender
+      &&rimProtector.def>=defender.def+3&&Math.random()<0.55)blocker=rimProtector;
+  var blockProb=blocker.def>=92?0.145:blocker.def>=89?0.115:blocker.def>=86?0.085:blocker.def>=82?0.055:0.032;
+  if(shotMove==="drive"&&POS_ORDER[blocker.pos]>=4)blockProb+=0.055;
+  if(shotMove==="post")blockProb+=0.03;
+  if(shotMove==="mid")blockProb-=0.025;
+  if(shotMove==="three")blockProb-=0.045;
+  if(schemeKey==="paint"||schemeKey==="zone")blockProb+=0.02;
+  if(Math.random()<clamp(blockProb,0.008,0.3)){
+    G.stats[blocker.id].blk++;
+    out.blocker=blocker;
+    out.splash="火鍋封蓋！";out.kind=side==="p"?"bad":"good";
+    out.lines.push(blocker.cn+"一記大火鍋，把"+shooter.cn+"的出手扇飛！");
+    bumpMom(side==="p"?"c":"p",5);
+    /* 被蓋後球權爭奪：多半防守方撿回，進攻方撿回可補籃 */
+    if(Math.random()<0.34){
+      var oReb=pickRebounder(atkTeam);
+      if(Math.random()>=0.2)G.stats[oReb.id].reb++;
+      out.rebounder=oReb;out.event="block-orb";
+      var rst2=G.stats[oReb.id];rst2.fga++;
+      if(Math.random()<clamp(0.5+(oReb.off-85)*0.007,0.28,0.74)){
+        rst2.fgm++;rst2.pts+=2;out.points+=2;out.made=true;out.shooter=oReb;
+        out.lines.push(oReb.cn+"撿回球權補進兩分！");
+        bumpMom(side,3.5);
+      }else{
+        var dReb2=creditRebounder(defTeam);
+        out.lines.push(oReb.cn+"撿回球權補籃沒進，"+(dReb2?dReb2.cn+"抓下防守籃板。":"防守方抓下團隊籃板。"));
+      }
+    }else{
+      var dReb=creditRebounder(defTeam);
+      out.rebounder=dReb;out.event="block";
+      out.lines.push(dReb?dReb.cn+"撿到球，防守成功。":"防守方撿到球，防守成功。");
+    }
+    return out;
+  }
+
+  /* 籃板爭奪：進攻籃板二次進攻 vs 防守籃板 */
+  var orProb=0.24+(avg(atkTeam,"reb")-avg(defTeam,"reb"))*0.009;
+  if(hasSyn(syn,"reb"))orProb+=0.05;
+  if(shotMove==="three")orProb+=0.03;
+  if(schemeKey==="paint")orProb-=0.035;
+  if(schemeKey==="zone")orProb+=0.04;
+  if(schemeKey==="double")orProb+=0.03;
+  if(schemeKey==="perimeter")orProb+=0.015;
+  if(Math.random()<clamp(orProb,0.12,0.42)){
+    var rebounder=pickRebounder(atkTeam);
+    if(Math.random()>=0.2)G.stats[rebounder.id].reb++;
+    out.rebounder=rebounder;
+    var rst=G.stats[rebounder.id];rst.fga++;
+    var putProb=clamp(0.54+(rebounder.off-85)*0.007,0.3,0.78);
+    if(Math.random()<putProb){
+      rst.fgm++;rst.pts+=2;out.points+=2;out.made=true;out.shooter=rebounder;out.event="orb-make";
+      out.splash="補籃得分！";out.kind=side==="p"?"good":"bad";
+      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+"但"+rebounder.cn+"抓下進攻籃板補進！");
+      bumpMom(side,3.5);
+    }else{
+      out.splash="沒進";out.kind=side==="p"?"bad":"good";out.event="orb-miss";
+      var dReb3=creditRebounder(defTeam);
+      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+rebounder.cn+"搶到進攻籃板，補籃也沒進，"
+        +(dReb3?dReb3.cn+"抓下防守籃板。":"防守方抓下團隊籃板。"));
+      bumpMom(side==="p"?"c":"p",2.5);
+    }
+    return out;
+  }
+  var defReb=creditRebounder(defTeam);
+  out.rebounder=defReb;out.event="dreb";
   out.splash=shotMove==="three"?"三分沒進":"沒進";
   out.kind=side==="p"?"bad":"good";
-  out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+defender.cn+"的"+schemeName+"守下來了。");
-  bumpMom(side==="p"?"c":"p",13);
+  out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])
+    +(defReb?defReb.cn+"抓下防守籃板，":"防守方抓下團隊籃板，")+schemeName+"守下來了。");
+  bumpMom(side==="p"?"c":"p",2.5);
   return out;
 }
 function freeThrow(p){
@@ -3160,6 +3856,8 @@ function freeThrow(p){
 }
 function bumpMom(side,amt){
   G.mom[side]=clamp(G.mom[side]+amt,0,100);
+  var other=side==="p"?"c":"p";
+  G.mom[other]=clamp(G.mom[other]-amt*0.35,0,100);
   if(side==="c"&&G.mom.c>=100){
     /* CPU ace: converts to a shot boost next CPU possession, handled via flag */
     G.cpuAce=true;
@@ -3167,27 +3865,35 @@ function bumpMom(side,amt){
 }
 
 async function animatePossession(side,attacker,move,defender,schemeKey,out){
+  hideTacExec();
   setBusy();
   var oppLabel=G.oppLabel;
   renderStage(side==="p"?attacker:defender,side==="p"?"你的進攻手":"你的防守者",
               side==="c"?attacker:defender,side==="c"?oppLabel+"進攻手":oppLabel+"防守者",side);
   $("turnTitle").textContent=side==="p"?"進攻中…":"防守中…";
-  $("turnHint").textContent=attacker.cn+"發動"+MOVES[move].label+"，防守方採用"+SCHEMES[schemeKey].label+"。";
+  $("turnHint").textContent=attacker.cn+"發動"+MOVES[move].label+"，防守方採用"+SCHEMES[schemeKey].label
+    +"。看戰術板跑位：橘點是你、藍點是"+oppLabel+"。";
   $("pickLabel").textContent="";
   beep(300,.07,"sine",.07);
   var factor=G.auto?AUTO_SPEEDS[autoSpeed].factor:1;
-  await wait(260/factor);
-  await animateBall(side,out.made||out.points>0);
-  if(out.points>0)sndMake(out.splash.indexOf("三分")>=0);
-  else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
-  else sndMiss();
+  var duration=G.auto?900/factor:1450;
+  var game=G;
+  setTimeout(function(){
+    if(G!==game)return;
+    if(out.points>0)sndMake(out.splash.indexOf("三分")>=0);
+    else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
+    else sndMiss();
+  },duration*0.84);
+  await tacAnimate({side:side,attacker:attacker,move:move,defender:defender,scheme:schemeKey,out:out},duration,1);
+  /* 下一回合若換邊進攻且剛發生抄截/防守籃板/火鍋，演出快攻反擊 */
+  G.lastEventSide=(out.event==="steal"||out.event==="dreb"||out.event==="block")?(side==="p"?"c":"p"):"";
   splash(out.splash,out.kind);
   renderScore(out.points>0?side:null);
   renderLineups(false);
   out.lines.forEach(function(line){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
   });
-  await wait(820/factor);
+  await wait(G.auto?340/factor:520);
 }
 async function playPossession(side,attacker,move,defender,schemeKey,ace){
   var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
@@ -3222,8 +3928,8 @@ function playerDefend(scheme){
 /* ===================== 自動模擬引擎（打電腦/攻略） ===================== */
 function pickAutoShooter(){
   var weights=G.pTeam.map(function(p){
-    var w=Math.max(1,p.ovr-76)*(0.45+G.stamina[p.id]/100);
-    w/=1+G.usage[p.id]*0.32;
+    var w=Math.sqrt(Math.max(1,p.ovr-74))*(0.45+G.stamina[p.id]/100);
+    w/=1+G.usage[p.id]*0.18;
     return w;
   });
   var sum=weights.reduce(function(a,b){return a+b},0),r=Math.random()*sum;
@@ -3231,24 +3937,15 @@ function pickAutoShooter(){
   return G.pTeam[0];
 }
 function pickAutoMove(attacker){
-  var defender=bestMatchup(G.cTeam,attacker);
-  var late=G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-3;
-  var trailing=G.score.p<G.score.c;
-  var scored=Object.keys(MOVES).map(function(k){
-    var ev=shotProb("p",attacker,k,defender,"man",false)*MOVES[k].pts;
-    if(k==="three"&&late&&trailing)ev*=1.35;
-    if(k==="pnr")ev*=0.96;
-    ev+=Math.random()*0.22;
-    return {k:k,ev:ev};
-  }).sort(function(a,b){return b.ev-a.ev});
-  return scored[0].k;
+  return pickMoveWeighted("p",attacker,bestMatchup(G.cTeam,attacker),0.75);
 }
 function pickAutoScheme(attacker,move){
   /* 自動防守：多半針對對方打法，偶爾換招 */
-  if(Math.random()<0.25)return rnd(["man","perimeter","paint"]);
-  if(attacker.ovr>=94&&Math.random()<0.4)return "double";
+  if(Math.random()<0.22)return rnd(["man","perimeter","paint","zone"]);
+  if(attacker.ovr>=94&&Math.random()<0.38)return "double";
   if(move==="three"||move==="mid")return "perimeter";
-  if(move==="drive"||move==="pnr")return "paint";
+  if(move==="post")return Math.random()<0.5?"zone":"paint";
+  if(move==="drive"||move==="pnr"||move==="cut")return Math.random()<0.6?"paint":"zone";
   return "man";
 }
 /* 執行一個自動回合。silent=true 時不播動畫（快轉用），只算分與寫播報。 */
@@ -3281,6 +3978,7 @@ function runAutoPossession(silent){
 function silentPossession(side,attacker,move,defender,schemeKey,ace){
   var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
   if(out.points>0)G.score[side]+=out.points;
+  G.lastEventSide=(out.event==="steal"||out.event==="dreb"||out.event==="block")?(side==="p"?"c":"p"):"";
   out.lines.forEach(function(line){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
   });
@@ -3292,11 +3990,11 @@ function silentAdvance(){
   if(G.poss<total){setupTurn();return true}
   var isFinal=!G.ot&&G.quarter>=G.totalQuarters;
   if((isFinal||G.ot)&&G.score.p!==G.score.c)return false;
-  if(isFinal||G.ot){G.ot=true;G.attacksPerQ=2}
+  if(isFinal||G.ot){G.ot=true;G.attacksPerQ=G.online?5:6}
   else G.quarter++;
   G.poss=0;
   G.pTeam.concat(G.cTeam).forEach(function(p){
-    G.stamina[p.id]=clamp(G.stamina[p.id]+22,0,100);
+    G.stamina[p.id]=clamp(G.stamina[p.id]+30,0,100);
   });
   addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。");
   setupTurn();
@@ -3371,7 +4069,7 @@ function advance(){
   var title,sub;
   if(isFinal&&tied){
     title="平手！進入加時賽";
-    sub="雙方戰成 "+G.score.p+" : "+G.score.c+"，加時賽每隊 2 次進攻，分出勝負為止。";
+    sub="雙方戰成 "+G.score.p+" : "+G.score.c+"，加時賽每隊 "+(G.online?5:6)+" 次進攻，分出勝負為止。";
   }else if(G.ot&&tied){
     title="加時再戰";
     sub="還是平手 "+G.score.p+" : "+G.score.c+"，再打一輪加時。";
@@ -3393,11 +4091,11 @@ function advance(){
   $("nextQBtn").addEventListener("click",function(){
     if($("overlay").classList.contains("hidden"))return;
     $("overlay").classList.add("hidden");
-    if(isFinal||G.ot){G.ot=true;G.attacksPerQ=2}
+    if(isFinal||G.ot){G.ot=true;G.attacksPerQ=G.online?5:6}
     else G.quarter++;
     G.poss=0;
     G.pTeam.concat(G.cTeam).forEach(function(p){
-      G.stamina[p.id]=clamp(G.stamina[p.id]+22,0,100);
+      G.stamina[p.id]=clamp(G.stamina[p.id]+30,0,100);
     });
     addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。");
     setupTurn();
@@ -3416,14 +4114,22 @@ function advance(){
 function statTable(team,title){
   var rows=team.slice().sort(function(a,b){return G.stats[b.id].pts-G.stats[a.id].pts}).map(function(p){
     var s=G.stats[p.id];
-    return '<tr><td>'+esc(p.cn)+'</td><td>'+s.pts+'</td><td>'+s.fgm+'/'+s.fga+'</td><td>'+s.tpm+'</td><td>'+s.reb+'</td><td>'+s.ast+'</td></tr>';
+    return '<tr><td>'+esc(p.cn)+'</td><td>'+s.pts+'</td><td>'+s.fgm+'/'+s.fga+'</td><td>'+s.tpm+'</td><td>'+s.reb+'</td><td>'+s.ast+'</td><td>'+s.blk+'</td></tr>';
   }).join("");
-  return '<div><h4>'+title+'</h4><table><thead><tr><th>球員</th><th>得分</th><th>命中</th><th>三分</th><th>籃板</th><th>助攻</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+  return '<div><h4>'+title+'</h4><table><thead><tr><th>球員</th><th>得分</th><th>命中</th><th>三分</th><th>籃板</th><th>助攻</th><th>火鍋</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
 }
 function gameOver(){
   G.phase="over";
   cancelAutoTimer();
+  hideTacExec();
+  $("clutchBanner").classList.add("hidden");
+  $("actionGrid").innerHTML="";
+  $("aceBox").innerHTML="";
+  $("pickLabel").textContent="";
+  $("turnTitle").textContent="比賽結束";
+  $("turnHint").textContent="最終比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。結算明細在彈窗裡。";
   renderScore();
+  renderLineups(false);
   var win=G.score.p>G.score.c;
   var margin=Math.abs(G.score.p-G.score.c);
   /* 每場都能賺金幣：贏多輸少，依勝負、得分表現、淨勝分與難度/關卡計算 */
@@ -3435,9 +4141,9 @@ function gameOver(){
   }else if(!G.rewardPaid){
     var base=win?350:150;
     rewardRows.push([win?"勝場獎勵":"參賽獎勵（輸了也有）",base]);
-    var perf=G.score.p*5;
+    var perf=Math.round(G.score.p*0.9);
     rewardRows.push(["得分表現（你得 "+G.score.p+" 分）",perf]);
-    if(win&&margin>0)rewardRows.push(["淨勝分加成（贏 "+margin+" 分）",Math.min(120,margin*8)]);
+    if(win&&margin>0)rewardRows.push(["淨勝分加成（贏 "+margin+" 分）",Math.min(100,margin*4)]);
     if(G.campaign==null){
       var diffBonus=difficulty==="allstar"?Math.round((base+perf)*0.4)
         :difficulty==="rookie"?-Math.round((base+perf)*0.2):0;
@@ -3473,9 +4179,8 @@ function gameOver(){
   G.rewardPaid=true;
   coins+=reward;updateCoins();
   var all=G.pTeam.concat(G.cTeam);
-  var mvp=all.slice().sort(function(a,b){
-    return (G.stats[b.id].pts*2+G.stats[b.id].reb+G.stats[b.id].ast)-(G.stats[a.id].pts*2+G.stats[a.id].reb+G.stats[a.id].ast);
-  })[0];
+  function mvpScore(p){var s=G.stats[p.id];return s.pts+s.reb*1.2+s.ast*1.5+s.blk*2.2+s.stl*1.8}
+  var mvp=all.slice().sort(function(a,b){return mvpScore(b)-mvpScore(a)})[0];
   var ms=G.stats[mvp.id];
   splash(win?"勝利！":"惜敗",win?"good":"bad");
   addLog("sys","比賽結束，你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。"+(win?"恭喜獲勝！":G.oppLabel+"獲勝，再接再厲。")
@@ -3494,7 +4199,7 @@ function gameOver(){
     +'<br>金幣可以去抽卡模式開包，收藏越深選秀越強。</p>'
     +rewardHtml
     +'<div class="mvp">本場 MVP：'+esc(mvp.cn)+'（'+(G.pTeam.indexOf(mvp)>=0?"你的隊伍":esc(G.oppLabel))+'）· '
-    +ms.pts+' 分 · '+ms.reb+' 籃板 · '+ms.ast+' 助攻</div>'
+    +ms.pts+' 分 · '+ms.reb+' 籃板 · '+ms.ast+' 助攻 · '+ms.blk+' 火鍋</div>'
     +'<div class="statcols">'+statTable(G.pTeam,"你的隊伍")+statTable(G.cTeam,esc(G.oppLabel))+'</div>'
     +'<div class="modalbtns">'
     +(nextStage!=null?'<button type="button" class="btn primary" id="nextStageBtn">挑戰下一關：第 '+(nextStage+1)+' 關 '+CAMPAIGN[nextStage].cn+'</button>':"")
@@ -4308,7 +5013,11 @@ function checkResolve(){
     t:"result",canon:canon,
     attackerId:attacker.id,defenderId:defender.id,
     move:move,scheme:scheme,ace:ace,
-    out:{points:out.points,lines:out.lines,splash:out.splash,kind:out.kind,made:out.made},
+    out:{points:out.points,lines:out.lines,splash:out.splash,kind:out.kind,made:out.made,
+      event:out.event,shotMove:out.shotMove,
+      shooterId:out.shooter?out.shooter.id:null,assistId:out.assistBy?out.assistBy.id:null,
+      rebounderId:out.rebounder?out.rebounder.id:null,blockerId:out.blocker?out.blocker.id:null,
+      stealerId:out.stealer?out.stealer.id:null},
     snap:makeSnapshot()
   });
   animatePossession(canon,attacker,move,defender,scheme,out).then(function(){
@@ -4324,8 +5033,15 @@ function applyResult(m){
   var attacker=atkTeam.filter(function(p){return p.id===m.attackerId})[0]||atkTeam[0];
   var defender=defTeam.filter(function(p){return p.id===m.defenderId})[0]||defTeam[0];
   if(m.ace)addLog("sys",(localSide==="p"?"你":NET.oppName)+"氣勢滿格，"+attacker.cn+"啟動王牌時刻："+attacker.skill+"！");
+  function byId(id){
+    if(!id)return null;
+    return G.pTeam.concat(G.cTeam).filter(function(p){return p.id===id})[0]||null;
+  }
   var out={
     points:m.out.points,lines:m.out.lines,splash:m.out.splash,made:m.out.made,
+    event:m.out.event||"",shotMove:m.out.shotMove||m.move,
+    shooter:byId(m.out.shooterId)||attacker,assistBy:byId(m.out.assistId),
+    rebounder:byId(m.out.rebounderId),blocker:byId(m.out.blockerId),stealer:byId(m.out.stealerId),
     kind:m.out.kind==="good"?"bad":"good" /* 房主視角的好壞，客方相反 */
   };
   animatePossession(localSide,attacker,m.move,defender,m.scheme,out);

@@ -59,6 +59,9 @@
   .seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;padding:7px 14px;border-radius:9px;min-height:38px}
   .seg button.on{background:var(--ink);color:var(--bg)}
   .seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
+  .volrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .volrow input[type=range]{width:132px;max-width:42vw;accent-color:var(--accent);min-height:32px}
+  .volrow span{font-size:12.5px;font-weight:900;color:var(--muted);min-width:38px}
   .filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 2px 12px}
   .filters button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:800;border-radius:999px;padding:7px 16px;font-size:14px;min-height:38px}
   .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1135,7 +1138,7 @@
       <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
       <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>（每節 24 次進攻、總分是 NBA 真實量級的 100 分上下），不用每回合手動操作；每個回合都在<b>半場戰術板</b>上演出跑位、傳球、出手、籃板與火鍋。到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防戰術，選之前還能先預覽戰術跑位。灌籃、大火鍋、抄截、補扣等<b>精彩好球全場都會跳熱血演出＋精彩回放</b>（後仰跳投、後撤步、飛身灌籃），比賽畫面上方也有「▶ 熱血演出」按鈕，隨時點開看。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>精彩好球熱血演出＋回放</span><span>▶ 熱血演出按鈕隨時看</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>精彩好球熱血演出＋回放</span><span>▶ 熱血演出按鈕隨時看</span><span>籃網刷網・打鐵・灌籃音效</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -1174,6 +1177,10 @@
         <div class="seg" id="soundSeg" role="group" aria-label="音效">
           <button type="button" data-sound="on" class="on">開</button>
           <button type="button" data-sound="off">關</button>
+        </div>
+        <div class="volrow">
+          <input type="range" id="soundVol" min="0" max="100" step="5" value="80" aria-label="音效音量">
+          <span id="soundVolText">80%</span>
         </div>
       </div>
     </div>
@@ -1942,37 +1949,330 @@ function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2200)}
 function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 
-/* ===================== sound ===================== */
-var soundOn=true, audioCtx=null;
-function beep(freq,dur,type,vol){
-  if(!soundOn)return;
+/* ===================== sound（WebAudio 合成，無外部音檔） =====================
+   修復「所有聲音消失」：舊版在登入的 async 回呼（非使用者手勢）裡建立
+   AudioContext，iOS Safari 會讓它停在 suspended，之後自動模擬/setTimeout
+   裡的 resume() 都不算手勢、永遠解不開，整場比賽無聲。
+   新版在第一次 pointerdown/touchend/click/keydown（登入按鈕也算）就建立並
+   resume + 播一小段靜音 buffer 解鎖；切回前景再 resume。
+   籃網刷網、打鐵、灌籃砸框、火鍋、抄截、運球、觀眾、蜂鳴器全用合成。 */
+var soundOn=true, soundVol=0.8, audioCtx=null, audioMaster=null, noiseBuf=null;
+var sndLog=[], sndLast={};
+function sndNote(name){
+  sndLog.push({name:name,at:Date.now(),state:audioCtx?audioCtx.state:"none"});
+  if(sndLog.length>120)sndLog.shift();
+}
+function ensureAudio(){
+  if(audioCtx)return audioCtx;
   try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume();
-    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
-    o.type=type||"sine";o.frequency.value=freq;
-    g.gain.setValueAtTime(vol||.12,audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
-    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+    var AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC)return null;
+    audioCtx=new AC();
+    var comp=audioCtx.createDynamicsCompressor();
+    comp.threshold.value=-18;comp.knee.value=24;comp.ratio.value=8;
+    comp.attack.value=0.003;comp.release.value=0.18;
+    audioMaster=audioCtx.createGain();
+    audioMaster.gain.value=soundOn?soundVol*0.9:0;
+    audioMaster.connect(comp);comp.connect(audioCtx.destination);
+    var len=audioCtx.sampleRate*2;
+    noiseBuf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+    var d=noiseBuf.getChannelData(0),last=0;
+    for(var i=0;i<len;i++){var w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=w*0.72+last*1.4}
+  }catch(e){audioCtx=null}
+  return audioCtx;
+}
+function applySoundGain(){
+  if(!audioCtx||!audioMaster)return;
+  try{
+    audioMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+    audioMaster.gain.setTargetAtTime(soundOn?soundVol*0.9:0,audioCtx.currentTime,0.015);
+  }catch(e){audioMaster.gain.value=soundOn?soundVol*0.9:0}
+}
+/* 在使用者手勢中呼叫：建立 + resume + 靜音 buffer，iOS 才會真的出聲 */
+function unlockAudio(){
+  var ctx=ensureAudio();
+  if(!ctx)return;
+  applySoundGain();
+  try{
+    if(ctx.state!=="running"){
+      var p=ctx.resume();
+      if(p&&p.catch)p.catch(function(){});
+    }
+    var src=ctx.createBufferSource();
+    src.buffer=noiseBuf;
+    var g=ctx.createGain();g.gain.value=0;
+    src.connect(g);g.connect(ctx.destination);
+    src.start(0);src.stop(ctx.currentTime+0.02);
   }catch(e){}
 }
-function swish(){
-  if(!soundOn)return;
+["pointerdown","touchend","click","keydown"].forEach(function(ev){
+  document.addEventListener(ev,unlockAudio,{capture:true,passive:true});
+});
+document.addEventListener("visibilitychange",function(){
+  if(document.visibilityState==="visible"&&audioCtx&&audioCtx.state!=="running")unlockAudio();
+});
+window.addEventListener("pageshow",function(){
+  if(audioCtx&&audioCtx.state!=="running")unlockAudio();
+});
+/* 只有 ctx 真的 running 才排程；suspended 時試 resume，500ms 內解開才補播，
+   避免解鎖瞬間把累積的舊聲音一次爆出來。 */
+function sndReady(cb){
+  if(!soundOn)return false;
+  var ctx=ensureAudio();
+  if(!ctx)return false;
+  if(ctx.state==="running"){cb(ctx.currentTime+0.01);return true}
+  var t=Date.now();
   try{
-    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==="suspended")audioCtx.resume();
-    var len=audioCtx.sampleRate*.28,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
-    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-    var src=audioCtx.createBufferSource();src.buffer=buf;
-    var f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;
-    var g=audioCtx.createGain();g.gain.value=.25;
-    src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();
+    var p=ctx.resume();
+    if(p&&p.then)p.then(function(){
+      if(ctx.state==="running"&&soundOn&&Date.now()-t<500)cb(ctx.currentTime+0.01);
+    }).catch(function(){});
   }catch(e){}
+  return false;
 }
-function sndMake(three){swish();setTimeout(function(){beep(three?880:660,.16,"triangle",.14)},60)}
-function sndMiss(){beep(160,.18,"square",.06)}
-function sndBlock(){beep(90,.22,"sawtooth",.12)}
-function sndBuzzer(){beep(196,.7,"sawtooth",.1)}
+function sndEnv(g,t,vol,attack,dur,hold){
+  attack=Math.max(0.002,attack||0.005);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol),t+attack);
+  if(hold)g.gain.setValueAtTime(Math.max(0.0002,vol),t+attack+hold);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+Math.max(dur,attack+(hold||0)+0.03));
+}
+function sndTone(o){
+  sndReady(function(t0){
+    var t=t0+(o.delay||0),ctx=audioCtx;
+    var osc=ctx.createOscillator(),g=ctx.createGain();
+    osc.type=o.type||"sine";
+    osc.frequency.setValueAtTime(o.f,t);
+    if(o.f2)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2),t+o.dur);
+    sndEnv(g,t,o.vol||0.12,o.attack,o.dur,o.hold);
+    if(o.lp){
+      var f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=o.lp;
+      osc.connect(f);f.connect(g);
+    }else osc.connect(g);
+    g.connect(audioMaster);
+    osc.start(t);osc.stop(t+o.dur+0.05);
+  });
+}
+function sndNoise(o){
+  sndReady(function(t0){
+    var t=t0+(o.delay||0),ctx=audioCtx;
+    var src=ctx.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+    var f=ctx.createBiquadFilter();
+    f.type=o.type||"bandpass";f.Q.value=o.q||0.9;
+    f.frequency.setValueAtTime(o.f||1200,t);
+    if(o.f2)f.frequency.exponentialRampToValueAtTime(Math.max(40,o.f2),t+o.dur);
+    var g=ctx.createGain();
+    sndEnv(g,t,o.vol||0.2,o.attack,o.dur,o.hold);
+    src.connect(f);f.connect(g);g.connect(audioMaster);
+    src.start(t,Math.random()*1.4);src.stop(t+o.dur+0.05);
+  });
+}
+function beep(freq,dur,type,vol,delay){
+  sndTone({f:freq,dur:dur,type:type||"sine",vol:vol||0.12,delay:delay||0});
+}
+/* ---- 籃球音效 ---- */
+function sndSwish(clean,vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote(clean?"swish-clean":"swish");
+  sndNoise({type:"bandpass",f:2700,f2:1050,q:0.85,dur:0.34,vol:0.5*vol,attack:0.012,delay:delay});
+  sndNoise({type:"highpass",f:3800,dur:0.18,vol:0.15*vol,attack:0.008,delay:delay});
+  sndNoise({type:"bandpass",f:920,q:2.2,dur:0.26,vol:0.1*vol,attack:0.03,delay:delay+0.11});
+  if(clean){
+    sndNoise({type:"bandpass",f:3500,f2:1650,q:1.1,dur:0.22,vol:0.3*vol,attack:0.006,delay:delay+0.03});
+    sndNoise({type:"highpass",f:6200,dur:0.05,vol:0.1*vol,attack:0.002,delay:delay});
+  }
+}
+function swish(){sndSwish(false,1,0)}
+function sndClang(board,vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote(board?"clang-board":"clang-rim");
+  var base=board?0.8:1,det=1+(Math.random()-0.5)*0.03,off=board?0.07:0;
+  [[523,0.22,0.5],[1175,0.16,0.38],[1568,0.12,0.3],[2093,0.08,0.22],[2637,0.05,0.16]]
+    .forEach(function(p){
+      sndTone({f:p[0]*base*det,dur:p[2],type:"sine",vol:p[1]*vol*(board?0.6:1),
+        attack:0.002,delay:delay+off});
+    });
+  sndNoise({type:"bandpass",f:2850,q:1,dur:0.07,vol:0.24*vol,attack:0.002,delay:delay+off});
+  if(board){
+    sndTone({f:152,f2:82,dur:0.22,type:"sine",vol:0.34*vol,attack:0.003,delay:delay});
+    sndNoise({type:"lowpass",f:660,dur:0.18,vol:0.3*vol,attack:0.004,delay:delay});
+  }
+}
+function sndBounce(vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote("bounce");
+  sndTone({f:168,f2:72,dur:0.13,type:"sine",vol:0.4*vol,attack:0.003,delay:delay});
+  sndNoise({type:"lowpass",f:540,dur:0.07,vol:0.2*vol,attack:0.003,delay:delay});
+}
+function sndDribble(vol){
+  vol=vol==null?0.5:vol;
+  var now=Date.now();
+  if(now-(sndLast.dribble||0)<520)return;
+  sndLast.dribble=now;sndNote("dribble");
+  sndBounce(vol,0);sndBounce(vol*0.85,0.27);
+}
+function sndDunk(vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote("dunk");
+  sndTone({f:98,f2:47,dur:0.36,type:"sine",vol:0.55*vol,attack:0.004,delay:delay});
+  sndNoise({type:"lowpass",f:920,dur:0.26,vol:0.36*vol,attack:0.004,delay:delay});
+  sndClang(true,vol*0.85,delay);
+  sndSwish(false,vol*0.75,delay+0.05);
+  [0.13,0.21,0.3].forEach(function(d,i){
+    sndNoise({type:"bandpass",f:1950,q:3,dur:0.05,vol:(0.13-i*0.035)*vol,attack:0.002,delay:delay+d});
+  });
+}
+function sndBlock(vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote("block");
+  sndNoise({type:"bandpass",f:860,q:0.7,dur:0.13,vol:0.5*vol,attack:0.002,delay:delay});
+  sndTone({f:132,f2:57,dur:0.2,type:"sine",vol:0.45*vol,attack:0.003,delay:delay});
+  sndNoise({type:"bandpass",f:2450,q:2,dur:0.06,vol:0.07*vol,attack:0.002,delay:delay+0.02});
+}
+function sndSteal(vol,delay){
+  vol=vol==null?1:vol;delay=delay||0;sndNote("steal");
+  sndNoise({type:"bandpass",f:1250,q:0.9,dur:0.08,vol:0.3*vol,attack:0.002,delay:delay});
+  sndBounce(vol*0.8,delay+0.13);sndBounce(vol*0.7,delay+0.31);
+}
+function sndCrowd(level,delay){
+  level=level||1;delay=delay||0;
+  var now=Date.now();
+  if(now-(sndLast.crowd||0)<900&&(sndLast.crowdLevel||0)>=level)return;
+  sndLast.crowd=now;sndLast.crowdLevel=level;sndNote("crowd"+level);
+  var dur=[0,1.15,1.65,2.45][level],vol=[0,0.1,0.17,0.26][level];
+  sndNoise({type:"bandpass",f:520,f2:780,q:0.45,dur:dur,vol:vol,attack:0.1,hold:dur*0.32,delay:delay});
+  sndNoise({type:"bandpass",f:1250,f2:1650,q:0.6,dur:dur*0.9,vol:vol*0.55,attack:0.14,hold:dur*0.28,delay:delay+0.03});
+}
+function sndGasp(delay){
+  sndNote("gasp");
+  sndNoise({type:"bandpass",f:880,f2:1520,q:1,dur:0.55,vol:0.13,attack:0.07,hold:0.12,delay:delay||0});
+}
+function sndWhistle(delay){
+  delay=delay||0;sndNote("whistle");
+  [0,0.07,0.14].forEach(function(d){
+    sndTone({f:2350,dur:0.065,type:"square",vol:0.045,attack:0.004,delay:delay+d});
+  });
+  sndNoise({type:"bandpass",f:2350,q:8,dur:0.26,vol:0.05,attack:0.01,delay:delay});
+}
+function sndBuzzer(delay){
+  delay=delay||0;sndNote("buzzer");
+  sndTone({f:196,dur:0.95,type:"sawtooth",vol:0.17,attack:0.012,hold:0.68,lp:1500,delay:delay});
+  sndTone({f:392,dur:0.95,type:"sawtooth",vol:0.07,attack:0.012,hold:0.68,lp:1800,delay:delay});
+  sndTone({f:98,dur:0.95,type:"square",vol:0.07,attack:0.012,hold:0.68,lp:700,delay:delay});
+}
+function sndMake(three,opts){
+  opts=opts||{};
+  var vol=opts.vol==null?1:opts.vol,delay=opts.delay||0;
+  if(opts.dunk)sndDunk(vol,delay);else sndSwish(!!three,vol,delay);
+  var crowd=opts.crowd==null?(three?1:0):opts.crowd;
+  if(crowd)sndCrowd(crowd,delay+0.06);
+}
+function sndMiss(opts){
+  opts=opts||{};
+  var vol=opts.vol==null?1:opts.vol,delay=opts.delay||0;
+  sndClang(!!opts.board,vol,delay);
+  sndBounce(vol*0.55,delay+0.36);
+}
+/* 依回合結果播對應聲音：命中刷網 / 沒進打鐵 / 灌籃 / 火鍋 / 抄截 / 罰球哨音。
+   volScale 由速度決定（自動快速回合降低，避免疊到吵）；關鍵時刻 crowd 加大。 */
+function sndResult(side,out,info,play,volScale){
+  var vol=volScale==null?1:volScale;
+  var three=out.shotMove==="three";
+  var big=info&&(info.buzzer||info.tieShot||info.goAhead);
+  var clutch=info&&(info.clutch||info.ace);
+  var crowd=big?3:clutch?2:0;
+  sndNote("result:"+(out.event||""));
+  if(out.event==="steal"){
+    sndSteal(vol,0);
+    if(crowd)sndCrowd(crowd,0.08);else sndGasp(0.02);
+    return;
+  }
+  if(out.blocker){
+    sndBlock(vol,0);
+    if(crowd)sndCrowd(crowd,0.1);
+    if(out.event==="block-orb"&&out.points>0)sndMake(false,{vol:vol*0.9,delay:0.3,crowd:crowd});
+    else if(out.event==="block-orb")sndMiss({vol:vol*0.8,delay:0.32,board:true});
+    return;
+  }
+  if(out.event==="orb-make"){
+    sndClang(false,vol*0.85,0);
+    sndDunk(vol*0.9,0.24);
+    sndCrowd(crowd||1,0.3);
+    return;
+  }
+  if(out.event==="orb-miss"){
+    sndMiss({vol:vol,board:Math.random()<0.4});
+    sndClang(true,vol*0.7,0.34);
+    sndBounce(vol*0.5,0.62);
+    return;
+  }
+  if(out.event==="foul"){
+    sndWhistle(0);
+    if(out.points>0)sndSwish(false,vol*0.7,0.34);
+    else sndClang(false,vol*0.7,0.36);
+    return;
+  }
+  if(out.points>0){
+    var dunk=play&&(play.tpl==="dunk"||play.tpl==="putback");
+    sndMake(three,{vol:vol,dunk:dunk,crowd:crowd||(three?1:0)});
+    if(out.event==="andone")sndWhistle(0.22);
+    return;
+  }
+  sndMiss({vol:vol,board:out.shotMove==="post"||out.shotMove==="drive"?Math.random()<0.65:Math.random()<0.3});
+  if(clutch)sndGasp(0.05);
+}
+/* 熱血演出動作聲（與 cineAction 高潮對齊；回放較小聲） */
+function sndAction(play,replay,delay){
+  var vol=replay?0.55:1;
+  delay=delay||0;
+  sndNote("action:"+play.tpl+(replay?"-replay":""));
+  if(play.tpl==="dunk"||play.tpl==="putback"){
+    sndDunk(vol,delay);sndCrowd(replay?1:2,delay+0.07);
+  }else if(play.tpl==="block"){
+    sndBlock(vol,delay);sndCrowd(replay?1:2,delay+0.08);
+  }else if(play.tpl==="steal"){
+    sndSteal(vol,delay);sndCrowd(replay?1:2,delay+0.08);
+  }else if(play.made){
+    var three=play.tpl==="stepback"||play.tpl==="three"||play.points===3;
+    sndSwish(three,vol,delay);
+    sndCrowd(replay?1:(three?2:1),delay+0.06);
+  }else{
+    sndMiss({vol:vol,delay:delay,board:play.tpl==="post"||play.tpl==="layup"});
+  }
+  if(play.cls==="gold"){
+    sndCrowd(3,delay+0.1);
+    [659,880,1109,1319].forEach(function(f,i){
+      beep(f,0.22,"triangle",0.1*vol,delay+0.12+i*0.085);
+    });
+  }
+}
+function syncSoundUI(){
+  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(x){
+    x.classList.toggle("on",(x.getAttribute("data-sound")==="on")===soundOn)});
+  var sb2=$("soundBtn2");if(sb2)sb2.textContent="音效："+(soundOn?"開":"關");
+  var sl=$("soundVol");if(sl)sl.value=Math.round(soundVol*100);
+  var st=$("soundVolText");if(st)st.textContent=Math.round(soundVol*100)+"%";
+}
+function setSoundOn(on,preview){
+  soundOn=!!on;
+  unlockAudio();applySoundGain();syncSoundUI();
+  if(soundOn&&preview)sndSwish(true,0.8,0.02);
+}
+(function initSoundVol(){
+  var sl=$("soundVol");
+  if(!sl)return;
+  sl.addEventListener("input",function(){
+    soundVol=clamp(parseInt(sl.value,10)/100,0,1);
+    if(soundVol>0)soundOn=true;
+    unlockAudio();applySoundGain();syncSoundUI();
+  });
+  sl.addEventListener("change",function(){
+    if(soundOn)sndSwish(true,0.8,0.02);
+    if(typeof saveGame==="function")saveGame();
+  });
+})();
+window.NBA_SOUND={
+  unlock:unlockAudio,
+  state:function(){return audioCtx?audioCtx.state:"none"},
+  log:sndLog,
+  testMake:function(){unlockAudio();sndMake(true,{crowd:1})},
+  testMiss:function(){unlockAudio();sndMiss({board:false})}
+};
 
 /* ===================== gacha + collection ===================== */
 var coins=5000, collection={}, totalPulls=0, pity=0;
@@ -2608,10 +2908,7 @@ function renderDraft(){
   });
   Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(b){
     b.addEventListener("click",function(){
-      soundOn=b.getAttribute("data-sound")==="on";
-      Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(x){x.classList.toggle("on",x===b)});
-      $("soundBtn2").textContent="音效："+(soundOn?"開":"關");
-      if(soundOn)beep(660,.08,"triangle",.08);
+      setSoundOn(b.getAttribute("data-sound")==="on",true);
     });
   });
   $("restartDraftBtn").addEventListener("click",function(){
@@ -3095,18 +3392,22 @@ $("cine").addEventListener("click",function(e){
   }
 });
 function sndHeartbeat(){
-  beep(56,.15,"sine",.2);
-  setTimeout(function(){beep(52,.13,"sine",.16)},190);
-  setTimeout(function(){beep(56,.15,"sine",.18)},620);
+  sndNote("heartbeat");
+  beep(56,.15,"sine",.22,0);
+  beep(52,.13,"sine",.17,.19);
+  beep(56,.15,"sine",.2,.62);
 }
 function sndCutIn(ace){
-  beep(392,.09,"triangle",.1);
-  setTimeout(function(){beep(587,.09,"triangle",.11)},80);
-  setTimeout(function(){beep(ace?1175:880,.16,"triangle",.13)},160);
+  sndNote("cutin");
+  sndNoise({type:"bandpass",f:420,f2:1900,q:1.1,dur:0.3,vol:0.14,attack:0.03});
+  beep(392,.09,"triangle",.1,0);
+  beep(587,.09,"triangle",.11,.08);
+  beep(ace?1175:880,.16,"triangle",.13,.16);
+  if(ace)sndCrowd(2,0.1);
 }
 function sndBurstGold(){
   [659,880,1109,1319].forEach(function(f,i){
-    setTimeout(function(){beep(f,.22,"triangle",.13)},i*85);
+    beep(f,.22,"triangle",.12,i*.085);
   });
 }
 /* 關鍵時刻觸發：大字橫幅切入 + 暗角心跳（不擋操作，自動消失） */
@@ -3114,7 +3415,7 @@ async function cineIntro(reason,sub){
   if(G&&G.silent)return;
   cineShow('<div class="cine-banner"><div class="cb-big">關鍵時刻</div>'
     +'<div class="cb-sub">'+esc(reason)+(sub?"<br>"+esc(sub):"")+'</div></div>',"intro");
-  sndHeartbeat();
+  sndHeartbeat();sndGasp(0.05);
   var seq=CINE.showSeq;
   await wait(1250*cineScale());
   if(CINE.showSeq===seq&&!CINE.resolveWait)cineHide();
@@ -3253,11 +3554,12 @@ function actionSceneHTML(play,replay,title,ms){
 async function cineAction(play,replay,ms,title){
   if(CINE.skipAll)return;
   cineShow(actionSceneHTML(play,replay,title,ms),"");
+  /* 動作聲用音訊排程對齊高潮（66%），點畫面快進也不會把聲音跳掉 */
+  sndAction(play,replay,(ms*0.66)/1000);
   var climax=setTimeout(function(){
     if(CINE.skipAll)return;
     if(play.tpl==="dunk"||play.tpl==="putback"||play.tpl==="block")cineShake(true);
     else if(play.made)cineShake(false);
-    if(play.cls==="gold")sndBurstGold();
   },ms*0.66);
   await cineWait(ms);
   clearTimeout(climax);
@@ -4474,25 +4776,26 @@ async function animatePossession(side,attacker,move,defender,schemeKey,out,ace){
       +" : "+(G.score.c-(side==="c"?out.points:0))+" "+oppLabel,
       info.ace,fromRight,580);
     if(G!==game)return;
-  }else{
-    beep(300,.07,"sine",.07);
   }
+  /* 一般回合也算出動作模板，只為了分辨灌籃/補扣等聲音（不演熱血演出） */
+  if(!play)play=pickAction(side,attacker,move,defender,out,info);
   var duration=info.dramatic
     ?(CINE.skipAll?260:1080*cineScale())
     :(G.auto?900/factor:1450);
+  /* 運球聲：快速自動模擬跳過、一般回合小聲，關鍵回合完整 */
+  var volScale=info.dramatic?1:(G.auto?(autoSpeed==="fast"?0.5:autoSpeed==="slow"?0.9:0.75):1);
+  if(!(G.auto&&autoSpeed==="fast"&&!info.dramatic))sndDribble(0.42*volScale);
   setTimeout(function(){
     if(G!==game)return;
-    if(out.points>0){
-      sndMake(out.splash.indexOf("三分")>=0);
-      if(info.dramatic){
-        var net=$("tacNet");
-        net.classList.remove("net-ripple");void net.getBBox;
-        net.classList.add("net-ripple");
-        setTimeout(function(){net.classList.remove("net-ripple")},600);
-      }
+    if(out.points>0&&info.dramatic){
+      var net=$("tacNet");
+      net.classList.remove("net-ripple");void net.getBBox;
+      net.classList.add("net-ripple");
+      setTimeout(function(){net.classList.remove("net-ripple")},600);
     }
-    else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
-    else sndMiss();
+    /* 熱血回合的結果聲在 cineAction 高潮播；若玩家跳過全部演出，這裡補播。
+       一般回合在戰術板出手落點（84%）播刷網/打鐵/火鍋/抄截。 */
+    if(!info.dramatic||CINE.skipAll)sndResult(side,out,info,play,volScale);
   },duration*(info.dramatic?0.8:0.84));
   await tacAnimate({side:side,attacker:attacker,move:move,defender:defender,
     scheme:schemeKey,out:out,dramatic:info.dramatic},duration,1);
@@ -4812,6 +5115,7 @@ function gameOver(){
   var mvp=all.slice().sort(function(a,b){return mvpScore(b)-mvpScore(a)})[0];
   var ms=G.stats[mvp.id];
   splash(win?"勝利！":"惜敗",win?"good":"bad");
+  if(win){sndCrowd(3,0.15);sndBurstGold()}else sndCrowd(1,0.15);
   addLog("sys","比賽結束，你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。"+(win?"恭喜獲勝！":G.oppLabel+"獲勝，再接再厲。")
     +"本場賺了 "+reward+" 金幣。");
   var rewardHtml='<div class="rewardbox">'
@@ -4943,12 +5247,8 @@ async function playCineDemo(){
 }
 $("cineDemoBtn").addEventListener("click",function(){playCineDemo()});
 $("soundBtn2").addEventListener("click",function(){
-  soundOn=!soundOn;
-  this.textContent="音效："+(soundOn?"開":"關");
-  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(x){
-    x.classList.toggle("on",(x.getAttribute("data-sound")==="on")===soundOn);
-  });
-  if(soundOn)beep(660,.08,"triangle",.08);
+  setSoundOn(!soundOn,true);
+  if(typeof saveGame==="function")saveGame();
 });
 
 /* ===================== 即時對戰（MQTT WebSocket 訊息中繼） =====================
@@ -5847,14 +6147,14 @@ function storeAccounts(obj){
 function freshSave(){
   return {coins:5000,collection:starterCollection(),totalPulls:0,pity:0,
     campaignCleared:{},campaignSel:0,packType:"all",
-    difficulty:"starter",gameLen:4,soundOn:true,updatedAt:Date.now()};
+    difficulty:"starter",gameLen:4,soundOn:true,soundVol:0.8,updatedAt:Date.now()};
 }
 function snapshotSave(){
   return {
     coins:coins,collection:collection,totalPulls:totalPulls,pity:pity,
     campaignCleared:(typeof campaignCleared!=="undefined"&&campaignCleared)?campaignCleared:{},
     campaignSel:(typeof campaignSel!=="undefined")?campaignSel:0,
-    packType:packType,difficulty:difficulty,gameLen:gameLen,soundOn:soundOn,
+    packType:packType,difficulty:difficulty,gameLen:gameLen,soundOn:soundOn,soundVol:soundVol,
     updatedAt:Date.now()
   };
 }
@@ -5889,14 +6189,15 @@ function applySave(save){
   if(DIFF[save.difficulty])difficulty=save.difficulty;
   gameLen=save.gameLen===2?2:4;
   soundOn=save.soundOn!==false;
+  soundVol=(typeof save.soundVol==="number"&&isFinite(save.soundVol))
+    ?clamp(save.soundVol,0,1):0.8;
+  applySoundGain();
   /* 同步設定 UI */
   Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"),function(b){
     b.classList.toggle("on",b.getAttribute("data-diff")===difficulty)});
   Array.prototype.forEach.call(document.querySelectorAll("#lenSeg button"),function(b){
     b.classList.toggle("on",parseInt(b.getAttribute("data-len"),10)===gameLen)});
-  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(b){
-    b.classList.toggle("on",(b.getAttribute("data-sound")==="on")===soundOn)});
-  var sb2=$("soundBtn2");if(sb2)sb2.textContent="音效："+(soundOn?"開":"關");
+  syncSoundUI();
   lastPull=[];flippedCount=0;
   $("revealArea").classList.add("hidden");
 }
@@ -5997,7 +6298,10 @@ function enterGame(name,save,isNew){
   toast(isNew
     ?"歡迎，"+name+"！已建立存檔：13 張起始卡 + 5,000 金幣"
     :"歡迎回來，"+name+"！存檔已載入：收藏 "+ownedCount()+" 張、攻略 "+campaignClearedCount()+"/30、金幣 "+coins);
-  beep(880,.12,"triangle",.1);
+  sndNote("login");
+  beep(784,.11,"triangle",.1,0);
+  beep(1175,.16,"triangle",.11,.1);
+  sndBounce(0.5,0.24);
 }
 function logoutGame(){
   saveGame();
@@ -6025,6 +6329,7 @@ function logoutGame(){
 }
 function handleAuthSubmit(e){
   e.preventDefault();
+  unlockAudio(); /* 登入點擊就是手勢，先解鎖，之後 async 載入存檔的聲音才播得出來 */
   var name=$("authName").value.trim();
   var pass=$("authPass").value;
   var accounts=loadAccounts();

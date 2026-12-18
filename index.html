@@ -901,10 +901,10 @@
   <!-- ================= ONLINE (WebRTC 即時對戰) ================= -->
   <section id="screen-online" class="hidden">
     <div class="hero">
-      <h1>即時對戰：<span class="hl">開房間</span>，朋友進來同步打</h1>
-      <p>你開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
+      <h1>即時對戰：<span class="hl">自動配對</span>，或開房間邀朋友</h1>
+      <p>按「自動配對」就會進入配對佇列，和另一位也在配對的玩家自動連線；也可以開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
       <div class="rules">
-        <span>1. 開房間拿房間碼</span><span>2. 朋友輸入房間碼進房</span><span>3. 各自隨機選秀按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
+        <span>1. 自動配對或開房間</span><span>2. 配對成功自動進大廳</span><span>3. 各自隨機選秀按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -914,7 +914,12 @@
         <label for="netName">你的名字</label>
         <input type="text" id="netName" maxlength="12" value="玩家" autocomplete="off">
         <div class="netbtns">
-          <button type="button" class="btn primary" id="createRoomBtn">開房間（我是房主）</button>
+          <button type="button" class="btn primary" id="matchBtn">自動配對（找玩家對戰）</button>
+          <button type="button" class="btn hidden" id="cancelMatchBtn">取消配對</button>
+        </div>
+        <div class="orline">或開房間邀請朋友</div>
+        <div class="netbtns">
+          <button type="button" class="btn" id="createRoomBtn">開房間（我是房主）</button>
         </div>
         <div class="orline">或加入朋友的房間</div>
         <label for="roomInput">房間碼</label>
@@ -2845,9 +2850,42 @@ var NET={
   myName:"玩家",oppName:"對手",
   myTeam:[],oppTeam:[],myReady:false,oppReady:false,
   gameLen:4,inGame:false,hostState:"turn",matchId:0,rewardMatch:-1,
-  hostIds:null,guestIds:null,subs:{},autoRetry:0,joinTimer:null
+  hostIds:null,guestIds:null,subs:{},autoRetry:0,joinTimer:null,
+  joinAttempts:0,hostConnTimer:null,
+  mode:null,matching:false,lobbyId:null,lobbyIdx:0,matchGuestAttempts:0,
+  matchConfirmed:false,matchWaitTimer:null,matchStartAt:0,retryNet:null
 };
+/* 自動配對大廳：固定 Peer ID 輪替。先註冊成功的人是等待者（房主），
+   後來的人註冊失敗（unavailable-id）就改以客方連入等待者。 */
+var MATCH_LOBBIES=[
+  "nba-card-battle-matchmaking-lobby",
+  "nba-card-battle-matchmaking-lobby-2",
+  "nba-card-battle-matchmaking-lobby-3",
+  "nba-card-battle-matchmaking-lobby-4"
+];
 var PEER_PREFIX="nba-card-battle-";
+/* ICE 設定：STUN 找直連路徑，TURN 中繼給 NAT 後面（尤其手機行動網路）連不通時用。
+   包含走 443 的 TURN（UDP/TCP/TLS），限制較多的網路也比較有機會通。
+   注意：傳入 config 會整個取代 PeerJS 預設值，所以把 PeerJS 官方 TURN 也一併列入備援。 */
+var ICE_SERVERS=[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:"stun:stun.cloudflare.com:3478"},
+  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},
+  {urls:"turn:turn.anyfirewall.com:443?transport=tcp",username:"webrtc",credential:"webrtc"}
+];
+function peerOptions(){
+  return {debug:0,config:{
+    iceServers:ICE_SERVERS,
+    iceTransportPolicy:"all",
+    iceCandidatePoolSize:4,
+    sdpSemantics:"unified-plan"
+  }};
+}
 var ONLINE_CAP=130;
 
 function netStatus(msg,kind){
@@ -2931,6 +2969,8 @@ function renderLobby(){
   var inRoom=!!NET.role;
   $("lobbyBox").classList.toggle("hidden",!inRoom);
   $("leaveRoomBtn").classList.toggle("hidden",!inRoom);
+  $("cancelMatchBtn").classList.toggle("hidden",!NET.matching);
+  $("matchBtn").disabled=NET.matching||NET.connected||NET.inGame;
   $("roomCodeBox").classList.toggle("hidden",!(inRoom&&NET.code));
   if(NET.code){
     $("roomCodeText").textContent=NET.code;
@@ -2961,7 +3001,9 @@ function renderLobby(){
     :(NET.oppTeam.length===5
       ?"薪資 "+teamCost(NET.oppTeam)+" / "+ONLINE_CAP+" · 團隊戰力 "+avg(NET.oppTeam,"ovr").toFixed(1)
       :NET.oppName+" 還在組隊…");
-  $("oppReadyBadge").textContent=!NET.connected?"等待對手進房…":(NET.oppReady?"已準備":"組隊中");
+  $("oppReadyBadge").textContent=!NET.connected
+    ?(NET.mode==="match"&&NET.role==="host"?"配對中，等待對手…":"等待對手進房…")
+    :(NET.oppReady?"已準備":"組隊中");
   $("oppReadyBadge").className="readybadge"+(NET.oppReady&&NET.connected?" on":"");
 
   var canStart=NET.role==="host"&&NET.connected&&NET.myReady&&NET.oppReady
@@ -2969,7 +3011,9 @@ function renderLobby(){
   $("netStartBtn").classList.toggle("hidden",NET.role!=="host");
   $("netStartBtn").disabled=!canStart;
   $("lobbyHint").textContent=!NET.connected
-    ?(NET.role==="host"?"把房間碼給朋友，等他進房。":"正在連線到房主…")
+    ?(NET.mode==="match"
+      ?(NET.role==="host"?"配對中…有人加入後，雙方選秀組隊、按準備就能開賽。你可以先組好隊伍。":"正在連線到配對對手…")
+      :(NET.role==="host"?"把房間碼給朋友，等他進房。":"正在連線到房主…"))
     :(NET.role==="host"
       ?(canStart?"雙方都準備好了，按開賽！":"等雙方都組好隊並按準備，你就能開賽。")
       :(NET.myReady?"已準備，等房主開賽。":"組好隊後按「準備好了」，等房主開賽。"));
@@ -2987,13 +3031,15 @@ function setMyTeam(team){
 
 /* ---------- 連線建立 ---------- */
 function createRoom(){
+  NET.retryNet=createRoom;
   ensurePeerJS(function(){
     cleanupNet(true);
+    NET.mode="room";
     NET.role="host";
     NET.myName=myDisplayName();
     NET.code=genCode();
     netStatus("正在開房間…","warn");
-    var peer=new Peer(PEER_PREFIX+NET.code.toLowerCase(),{debug:0});
+    var peer=new Peer(PEER_PREFIX+NET.code.toLowerCase(),peerOptions());
     NET.peer=peer;
     peer.on("open",function(){
       netStatus("房間已開好，房間碼 "+NET.code+"。把房間碼給朋友，等他進房。","ok");
@@ -3006,6 +3052,14 @@ function createRoom(){
         return;
       }
       setupConn(conn);
+      netStatus("朋友正在連線進房…正在建立連線（若網路擋住直連，會改走中繼伺服器，請稍等幾秒）。","warn");
+      clearTimeout(NET.hostConnTimer);
+      NET.hostConnTimer=setTimeout(function(){
+        if(!NET.connected&&NET.conn===conn){
+          netStatus("朋友有連進來、但還沒連通：可能是雙方網路（尤其手機行動網路或 VPN）擋住連線。請朋友保持頁面開啟，他那邊會自動重試一次；若還是進不來，請他換 Wi-Fi 後重新輸入房間碼——你這邊房間碼不變，不用重開房。","err");
+          $("reconnectBtn").classList.remove("hidden");
+        }
+      },16000);
     });
     peer.on("disconnected",function(){
       netStatus("與連線伺服器斷線，正在重連…（房間碼不變）","warn");
@@ -3024,11 +3078,32 @@ function createRoom(){
     renderLobby();
   });
 }
+/* 客方連不上（逾時或 ICE failed）：自動換全新 Peer 重試一次，再失敗才給明確提示 */
+function guestJoinFailed(code,conn){
+  if(NET.connected||NET.role!=="guest")return;
+  if(conn&&NET.conn!==conn)return;
+  if(NET.mode==="match"){matchGuestFailed(NET.lobbyId,conn);return}
+  clearTimeout(NET.joinTimer);
+  if(NET.joinAttempts<2){
+    netStatus("第一次連線沒連通（網路可能擋住直連），正在透過中繼伺服器自動重試一次…請保持頁面開啟，不要關掉。","warn");
+    if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
+    if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+    setTimeout(function(){
+      if(!NET.connected&&NET.role==="guest")joinRoom(code,true);
+    },600);
+  }else{
+    NET.joinAttempts=0;/* 讓手動按重新連線時也能再自動重試一次 */
+    netStatus("還是連不上房間 "+code+"：已自動重試一次仍沒連通。請確認：①房間碼正確 ②房主頁面還開著、沒切到背景 ③兩邊網路正常。建議換 Wi-Fi、關掉 VPN 或省電模式後，按「重新連線」再試；用手機行動網路時換 Wi-Fi 成功率較高。","err");
+    $("reconnectBtn").classList.remove("hidden");
+  }
+}
 function joinRoom(code,isRetry){
   code=(code||"").trim().toUpperCase();
   if(code.length<4){netStatus("請輸入朋友給你的房間碼（6 碼）。","err");return}
+  NET.retryNet=function(){joinRoom(code)};
   ensurePeerJS(function(){
-    if(!isRetry)cleanupNet(true);
+    if(!isRetry){cleanupNet(true);NET.joinAttempts=0}
+    NET.mode="room";
     NET.role="guest";
     NET.myName=myDisplayName();
     NET.code=code;
@@ -3036,15 +3111,14 @@ function joinRoom(code,isRetry){
     netStatus("正在連線到房間 "+code+"…","warn");
     renderLobby();
     var connect=function(){
+      NET.joinAttempts++;
+      netStatus(NET.joinAttempts>1
+        ?"正在重試連線到房間 "+code+"（透過中繼伺服器）…請保持頁面開啟。"
+        :"正在連線到房間 "+code+"…若網路擋住直連，會自動改走中繼伺服器，請稍等幾秒。","warn");
       var conn=NET.peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
       setupConn(conn);
       clearTimeout(NET.joinTimer);
-      NET.joinTimer=setTimeout(function(){
-        if(!NET.connected){
-          netStatus("連不上房間 "+code+"：請確認房間碼正確、房主還開著頁面，再按重新連線。","err");
-          $("reconnectBtn").classList.remove("hidden");
-        }
-      },12000);
+      NET.joinTimer=setTimeout(function(){guestJoinFailed(code,conn)},16000);
     };
     if(NET.peer&&!NET.peer.destroyed){
       if(NET.peer.disconnected){
@@ -3052,7 +3126,7 @@ function joinRoom(code,isRetry){
         setTimeout(connect,900);
       }else connect();
     }else{
-      var peer=new Peer({debug:0});
+      var peer=new Peer(peerOptions());
       NET.peer=peer;
       peer.on("open",connect);
       peer.on("disconnected",function(){
@@ -3062,6 +3136,7 @@ function joinRoom(code,isRetry){
       peer.on("error",function(err){
         if(err.type==="peer-unavailable"){
           clearTimeout(NET.joinTimer);
+          NET.joinAttempts=0;
           netStatus("找不到房間 "+code+"：房主可能還沒開房、房間碼打錯，或房主已離開。確認後按重新連線。","err");
           $("reconnectBtn").classList.remove("hidden");
         }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
@@ -3072,6 +3147,179 @@ function joinRoom(code,isRetry){
     }
   });
 }
+/* ---------- 自動配對 ----------
+   先在固定配對大廳 ID 註冊成功的人是等待者（房主）；註冊失敗表示已有人在等，
+   改以客方連入。失敗（大廳殘留、滿房、連不通）就換下一個大廳重新排隊。 */
+function startMatchWaitTimer(){
+  clearInterval(NET.matchWaitTimer);
+  NET.matchStartAt=Date.now();
+  NET.matchWaitTimer=setInterval(function(){
+    if(!NET.matching||NET.connected||NET.conn||NET.role!=="host")return;
+    var secs=Math.floor((Date.now()-NET.matchStartAt)/1000);
+    netStatus(secs<60
+      ?"配對中…已等待 "+secs+" 秒。保持頁面開啟，有人加入會自動連線；你可以先選秀組隊。"
+      :"配對中…已等待 "+secs+" 秒，還沒配到人。可以繼續等，或按取消配對後改開房間邀請朋友。","warn");
+  },1000);
+}
+function startMatchmaking(){
+  NET.retryNet=startMatchmaking;
+  ensurePeerJS(function(){
+    cleanupNet(true);
+    NET.mode="match";NET.matching=true;NET.lobbyIdx=0;NET.matchGuestAttempts=0;
+    NET.myName=myDisplayName();
+    netStatus("正在進入配對佇列…","warn");
+    renderLobby();
+    tryMatchLobby();
+  });
+}
+function cancelMatchmaking(){
+  cleanupNet(true);
+  netStatus("已取消配對。按自動配對重新找人，或開房間邀請朋友。","");
+  renderLobby();
+}
+function tryMatchLobby(){
+  if(!NET.matching||NET.mode!=="match")return;
+  var lobbyId=MATCH_LOBBIES[NET.lobbyIdx%MATCH_LOBBIES.length];
+  NET.lobbyId=lobbyId;NET.role=null;NET.code=null;
+  netStatus("正在尋找對手（配對大廳 "+(NET.lobbyIdx%MATCH_LOBBIES.length+1)+"/"+MATCH_LOBBIES.length+"）…","warn");
+  renderLobby();
+  var peer=new Peer(lobbyId,peerOptions());
+  NET.peer=peer;
+  peer.on("open",function(){
+    if(NET.peer!==peer||!NET.matching)return;
+    NET.role="host";
+    netStatus("配對中…等待另一位玩家加入。保持頁面開啟，有人加入會自動連線；你可以先選秀組隊。","warn");
+    startMatchWaitTimer();
+    renderLobby();
+  });
+  peer.on("connection",function(conn){
+    if(NET.peer!==peer)return;
+    if(NET.conn&&NET.conn.open&&NET.connected){
+      /* 已配對成功，拒絕後來的人，他那邊會自動換大廳重新排隊 */
+      conn.on("open",function(){try{conn.send({t:"full"});conn.close()}catch(e){}});
+      return;
+    }
+    setupConn(conn);
+    netStatus("配對成功！正在與對手建立連線（若網路擋住直連，會改走中繼伺服器，請稍等幾秒）。","warn");
+    renderLobby();
+    clearTimeout(NET.hostConnTimer);
+    NET.hostConnTimer=setTimeout(function(){
+      if(!NET.connected&&NET.conn===conn){
+        netStatus("對手有連進來、但還沒連通：可能是雙方網路（尤其手機行動網路或 VPN）擋住連線。對手那邊會自動重試；若他離開，你會繼續留在配對佇列等下一位。","err");
+      }
+    },16000);
+  });
+  peer.on("disconnected",function(){
+    if(NET.peer!==peer)return;
+    if(NET.matching&&!NET.connected)netStatus("與配對伺服器斷線，正在重連…","warn");
+    try{peer.reconnect()}catch(e){}
+  });
+  peer.on("error",function(err){
+    if(NET.peer!==peer)return;
+    if(err.type==="unavailable-id"&&!NET.connected){
+      /* 已有人在這個大廳等待（或 ID 殘留未釋放）：改以客方連過去，隨機延遲避免競態 */
+      try{peer.destroy()}catch(e){}
+      NET.peer=null;NET.role=null;
+      clearInterval(NET.matchWaitTimer);
+      netStatus("有人正在等待配對，正在與對手連線…","warn");
+      renderLobby();
+      setTimeout(function(){
+        if(NET.matching&&NET.mode==="match"&&!NET.connected)matchGuestConnect(lobbyId);
+      },300+Math.random()*900);
+    }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+      if(NET.matching&&!NET.connected){
+        netStatus("配對伺服器暫時連不上，幾秒後自動換大廳重試…","err");
+        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},2500);
+      }
+    }
+  });
+}
+function matchGuestConnect(lobbyId){
+  if(NET.connected)return;
+  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
+  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+  NET.mode="match";NET.role="guest";NET.code=null;NET.lobbyId=lobbyId;
+  NET.myName=myDisplayName();
+  netStatus(NET.inGame
+    ?"正在重新連線到對手…"
+    :"找到等待中的玩家，正在連線配對…若網路擋住直連，會自動改走中繼伺服器。","warn");
+  renderLobby();
+  var peer=new Peer(peerOptions());
+  NET.peer=peer;
+  peer.on("open",function(){
+    if(NET.peer!==peer)return;
+    NET.matchGuestAttempts++;
+    var conn=peer.connect(lobbyId,{reliable:true});
+    setupConn(conn);
+    clearTimeout(NET.joinTimer);
+    NET.joinTimer=setTimeout(function(){matchGuestFailed(lobbyId,conn)},14000);
+  });
+  peer.on("disconnected",function(){
+    if(NET.peer!==peer)return;
+    try{peer.reconnect()}catch(e){}
+  });
+  peer.on("error",function(err){
+    if(NET.peer!==peer)return;
+    if(err.type==="peer-unavailable"){
+      clearTimeout(NET.joinTimer);
+      if(NET.inGame){
+        netStatus("找不到對手了，對方可能已離開比賽。","err");
+        $("reconnectBtn").classList.remove("hidden");
+      }else if(NET.matching){
+        netStatus("配對大廳裡的人已離開（或連線已失效），換下一個大廳重新排隊…","warn");
+        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},400+Math.random()*800);
+      }
+    }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+      if(NET.matching&&!NET.inGame){
+        netStatus("配對伺服器暫時連不上，幾秒後自動換大廳重試…","err");
+        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},2500);
+      }else{
+        netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
+        $("reconnectBtn").classList.remove("hidden");
+      }
+    }
+  });
+}
+function matchGuestFailed(lobbyId,conn){
+  if(NET.connected||NET.role!=="guest"||NET.mode!=="match")return;
+  if(conn&&NET.conn!==conn)return;
+  clearTimeout(NET.joinTimer);
+  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
+  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+  if(NET.inGame){
+    if(NET.autoRetry<4){
+      NET.autoRetry++;
+      netStatus("重新連線沒連通，正在再試一次…","warn");
+      setTimeout(function(){if(!NET.connected&&NET.inGame)matchGuestConnect(lobbyId)},1500);
+    }else{
+      netStatus("還是連不上對手，請按重新連線再試，或換 Wi-Fi 後再試。","err");
+      $("reconnectBtn").classList.remove("hidden");
+    }
+    return;
+  }
+  if(!NET.matching)return;
+  if(NET.matchGuestAttempts<2){
+    netStatus("與對手的連線沒連通（網路可能擋住直連），正在透過中繼伺服器自動重試一次…請保持頁面開啟。","warn");
+    setTimeout(function(){if(NET.matching&&!NET.connected)matchGuestConnect(lobbyId)},600);
+  }else{
+    netStatus("這個配對大廳連不通，換下一個大廳重新排隊…","warn");
+    setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},400+Math.random()*800);
+  }
+}
+function rotateMatchLobby(){
+  var nextIdx=NET.lobbyIdx+1;
+  var name=NET.myName;
+  cleanupNet(true);
+  if(nextIdx>=MATCH_LOBBIES.length*2){
+    netStatus("試了幾個配對大廳都沒連上：可能是目前沒人在配對、配對大廳被占用，或網路擋住連線。請檢查網路（換 Wi-Fi、關 VPN）後再按自動配對，或開房間邀請朋友。","err");
+    renderLobby();
+    return;
+  }
+  NET.mode="match";NET.matching=true;NET.lobbyIdx=nextIdx;NET.matchGuestAttempts=0;NET.myName=name;
+  netStatus("正在換配對大廳重新排隊…","warn");
+  renderLobby();
+  setTimeout(function(){if(NET.matching&&NET.mode==="match")tryMatchLobby()},300+Math.random()*700);
+}
 function setupConn(conn){
   var old=NET.conn;
   NET.conn=conn;
@@ -3079,18 +3327,27 @@ function setupConn(conn){
   conn.on("open",function(){
     if(NET.conn!==conn)return;
     clearTimeout(NET.joinTimer);
+    clearTimeout(NET.hostConnTimer);
+    clearInterval(NET.matchWaitTimer);
     NET.connected=true;
     NET.autoRetry=0;
+    NET.joinAttempts=0;
+    NET.matchGuestAttempts=0;
+    NET.matching=false;
     $("reconnectBtn").classList.add("hidden");
     $("netBanner").classList.add("hidden");
     sendNet({t:"hello",name:NET.myName});
     sendTeam();
     if(NET.role==="host"){
       sendNet({t:"settings",len:NET.gameLen});
-      netStatus("朋友已進房！雙方組好隊、按準備，就可以開賽。","ok");
+      netStatus(NET.mode==="match"
+        ?"配對成功！對手已進大廳，雙方組好隊、按準備，就可以開賽。"
+        :"朋友已進房！雙方組好隊、按準備，就可以開賽。","ok");
       if(NET.inGame)sendSync();
     }else{
-      netStatus("已連上房主！組好你的先發五人，按準備等房主開賽。","ok");
+      netStatus(NET.mode==="match"
+        ?"配對成功！組好你的先發五人，按準備等房主開賽。"
+        :"已連上房主！組好你的先發五人，按準備等房主開賽。","ok");
       if(NET.inGame)sendNet({t:"syncRequest"});
     }
     renderLobby();
@@ -3105,13 +3362,36 @@ function setupConn(conn){
     var was=NET.connected;
     NET.connected=false;
     NET.oppReady=false;
+    /* 配對中連線就斷了（還沒配對成功）：客方換大廳重排，房主繼續等下一位 */
+    if(NET.mode==="match"&&!was&&!NET.inGame&&NET.matching){
+      if(NET.role==="guest"){matchGuestFailed(NET.lobbyId,conn);return}
+      if(NET.role==="host"){
+        NET.conn=null;
+        clearTimeout(NET.hostConnTimer);
+        netStatus("對手連線中斷，繼續配對中…等待下一位玩家。","warn");
+        renderLobby();
+        return;
+      }
+    }
     if(NET.inGame){
       netBanner("與 "+NET.oppName+" 的連線中斷，比賽暫停。對方重新連線後會自動同步繼續。");
       netStatus("比賽中斷線，等待對方重新連線…","err");
+    }else if(was&&NET.mode==="match"&&NET.role==="host"){
+      /* 配對房主的對手離開：還佔著配對大廳，繼續等下一位自動配對 */
+      NET.conn=null;
+      NET.matching=true;
+      NET.matchConfirmed=false;
+      NET.oppTeam=[];
+      netStatus("對手已離開。你還在配對佇列中，下一位玩家加入會自動配對；不想等了就按取消配對。","warn");
+      startMatchWaitTimer();
+      renderLobby();
+      return;
     }else if(was){
-      netStatus(NET.role==="host"
-        ?"朋友已離開或斷線。房間還在，把房間碼再給他就能重新進房。"
-        :"與房主的連線中斷，請按重新連線。","err");
+      netStatus(NET.mode==="match"
+        ?"對手已離開。按自動配對重新找人，或開房間邀請朋友。"
+        :(NET.role==="host"
+          ?"朋友已離開或斷線。房間還在，把房間碼再給他就能重新進房。"
+          :"與房主的連線中斷，請按重新連線。"),"err");
     }
     $("reconnectBtn").classList.remove("hidden");
     renderLobby();
@@ -3119,12 +3399,38 @@ function setupConn(conn){
     if(NET.role==="guest"&&NET.inGame&&NET.autoRetry<4){
       NET.autoRetry++;
       setTimeout(function(){
-        if(!NET.connected&&NET.role==="guest")joinRoom(NET.code,true);
+        if(NET.connected||NET.role!=="guest")return;
+        if(NET.mode==="match")matchGuestConnect(NET.lobbyId);
+        else joinRoom(NET.code,true);
       },2500);
     }
   };
   conn.on("close",onGone);
   conn.on("error",onGone);
+  /* ICE 直接判定失敗時不用等逾時：客方立刻自動重試，房主立刻看到提示 */
+  try{
+    var pc=conn.peerConnection;
+    if(pc&&pc.addEventListener){
+      pc.addEventListener("iceconnectionstatechange",function(){
+        if(NET.conn!==conn||NET.connected)return;
+        if(pc.iceConnectionState!=="failed")return;
+        if(NET.role==="guest"){
+          guestJoinFailed(NET.code,conn);
+        }else if(NET.role==="host"){
+          clearTimeout(NET.hostConnTimer);
+          if(NET.mode==="match"){
+            try{conn.close()}catch(e){}
+            if(NET.conn===conn)NET.conn=null;
+            netStatus("與對手的連線建立失敗（網路擋住直連與中繼）。他那邊會自動重試；你還在配對佇列中，繼續等待下一位玩家。","err");
+            renderLobby();
+          }else{
+            netStatus("朋友的連線建立失敗（網路擋住直連與中繼）：他那邊會自動重試一次，請他保持頁面開啟；若還是進不來，請他換 Wi-Fi 後重新輸入房間碼——房間碼不變，不用重開房。","err");
+            $("reconnectBtn").classList.remove("hidden");
+          }
+        }
+      });
+    }
+  }catch(e){}
 }
 function cleanupNet(keepTeam){
   if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
@@ -3135,14 +3441,21 @@ function cleanupNet(keepTeam){
   NET.oppTeam=[];
   NET.myReady=false;
   NET.subs={};
+  NET.mode=null;
+  NET.matching=false;
+  NET.matchConfirmed=false;
+  NET.lobbyId=null;
   if(!keepTeam){NET.code=null}
   clearTimeout(NET.joinTimer);
+  clearTimeout(NET.hostConnTimer);
+  clearInterval(NET.matchWaitTimer);
 }
 
 /* ---------- 訊息處理 ---------- */
 function handleNet(m){
   if(m.t==="hello"||m.t==="name"){
     NET.oppName=(m.name||"對手").slice(0,12);
+    if(m.t==="hello")NET.matchConfirmed=true;
     renderLobby();
   }else if(m.t==="settings"){
     if(NET.role==="guest"){NET.gameLen=m.len;renderLobby()}
@@ -3151,9 +3464,15 @@ function handleNet(m){
     NET.oppReady=!!m.ready;
     renderLobby();
   }else if(m.t==="full"){
-    netStatus("這個房間已經有兩位玩家了，換一個房間碼試試。","err");
-    cleanupNet(true);
-    renderLobby();
+    if(NET.mode==="match"&&!NET.matchConfirmed&&!NET.inGame){
+      /* 配對大廳裡的人已經配到別人了：換下一個大廳重新排隊 */
+      netStatus("剛好有人先配對成功，正在換配對大廳重新排隊…","warn");
+      rotateMatchLobby();
+    }else{
+      netStatus("這個房間已經有兩位玩家了，換一個房間碼試試。","err");
+      cleanupNet(true);
+      renderLobby();
+    }
   }else if(m.t==="start"){
     startOnlineGame(m);
   }else if(m.t==="submit"){
@@ -3203,11 +3522,23 @@ function handleNet(m){
   }else if(m.t==="leave"){
     NET.connected=false;
     NET.oppReady=false;
-    netStatus(NET.oppName+" 已離開房間。"+(NET.role==="host"?"房間還在，可以再邀朋友進來。":""),"warn");
     if(NET.inGame){
       NET.inGame=false;
       $("overlay").classList.add("hidden");
       showScreen("online");
+    }
+    if(NET.mode==="match"&&NET.role==="host"){
+      /* 對手離開後房主還佔著配對大廳，繼續等下一位自動配對 */
+      if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
+      NET.matching=true;
+      NET.matchConfirmed=false;
+      NET.oppTeam=[];
+      netStatus(NET.oppName+" 已離開。你還在配對佇列中，下一位玩家加入會自動配對；不想等了就按取消配對。","warn");
+      startMatchWaitTimer();
+    }else if(NET.mode==="match"){
+      netStatus(NET.oppName+" 已離開。按自動配對重新找人，或開房間邀請朋友。","warn");
+    }else{
+      netStatus(NET.oppName+" 已離開房間。"+(NET.role==="host"?"房間還在，可以再邀朋友進來。":""),"warn");
     }
     renderLobby();
   }
@@ -3373,28 +3704,41 @@ function fallbackCopy(text){
   document.body.removeChild(ta);
 }
 (function initOnline(){
+  $("matchBtn").addEventListener("click",startMatchmaking);
+  $("cancelMatchBtn").addEventListener("click",cancelMatchmaking);
   $("createRoomBtn").addEventListener("click",createRoom);
   $("joinRoomBtn").addEventListener("click",function(){joinRoom($("roomInput").value)});
   $("roomInput").addEventListener("keydown",function(e){
     if(e.key==="Enter")joinRoom($("roomInput").value);
   });
   $("reconnectBtn").addEventListener("click",function(){
-    if(NET.role==="host"){
+    if(typeof Peer==="undefined"&&NET.retryNet){NET.retryNet();return}
+    if(NET.mode==="match"&&NET.role==="guest"&&NET.inGame&&NET.lobbyId){
+      NET.autoRetry=0;
+      matchGuestConnect(NET.lobbyId);
+    }else if(NET.mode==="match"&&!NET.connected){
+      startMatchmaking();
+    }else if(NET.role==="host"){
       if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
-      netStatus("房間還在（房間碼 "+NET.code+"），等朋友重新進房。","warn");
+      netStatus(NET.mode==="match"
+        ?"你還在配對佇列中，等下一位玩家加入。"
+        :"房間還在（房間碼 "+NET.code+"），等朋友重新進房。","warn");
     }else if(NET.code){
       joinRoom(NET.code,true);
     }
   });
   $("netBannerBtn").addEventListener("click",function(){
-    if(NET.role==="guest"&&NET.code)joinRoom(NET.code,true);
+    if(NET.role==="guest"&&NET.mode==="match"&&NET.lobbyId){
+      NET.autoRetry=0;
+      matchGuestConnect(NET.lobbyId);
+    }else if(NET.role==="guest"&&NET.code)joinRoom(NET.code,true);
     else if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
   });
   $("leaveRoomBtn").addEventListener("click",function(){
     sendNet({t:"leave"});
     cleanupNet();
     NET.inGame=false;
-    netStatus("已離開房間。開一個新房間，或輸入朋友的房間碼加入。","");
+    netStatus("已離開。按自動配對找玩家，或開房間邀請朋友。","");
     renderLobby();
   });
   $("copyCodeBtn").addEventListener("click",function(){

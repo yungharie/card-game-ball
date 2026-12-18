@@ -401,6 +401,217 @@
   #splash.bad{color:#ff8fa3}
   @keyframes splash{0%{opacity:0;transform:scale(.6)}22%{opacity:1;transform:scale(1.12)}40%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.02) translateY(-8px)}}
   @media (prefers-reduced-motion: reduce){#splash.show{animation-duration:.01s}.scorepop{animation:none}}
+
+  /* ---------- 關鍵時刻電影感演出 ---------- */
+  .stage.clutch-mode{box-shadow:0 0 0 2px rgba(255,120,40,.75),0 0 34px rgba(232,93,4,.45),var(--shadow);animation:clutchPulse .62s ease-in-out infinite alternate}
+  @keyframes clutchPulse{from{box-shadow:0 0 0 2px rgba(255,120,40,.45),0 0 16px rgba(232,93,4,.28),var(--shadow)}to{box-shadow:0 0 0 3px rgba(255,150,60,.95),0 0 42px rgba(232,93,4,.6),var(--shadow)}}
+  .tacwrap.clutch-glow{border-color:#ffb25e;box-shadow:0 0 0 2px rgba(255,150,60,.8),0 0 30px rgba(232,93,4,.55)}
+  .tacspot{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;transition:opacity .3s ease;
+    background:radial-gradient(ellipse 62% 58% at 50% 42%,transparent 46%,rgba(4,8,18,.62) 100%)}
+  .tacspot.on{opacity:1}
+  .tacskip{position:absolute;right:9px;bottom:8px;z-index:4;background:rgba(8,14,28,.78);color:#ffd9ad;
+    padding:4px 11px;border-radius:999px;font-weight:900;font-size:11.5px;pointer-events:none}
+  #tacNet{transform-origin:250px 62px}
+  #tacNet.net-ripple{animation:netRipple .55s ease}
+  @keyframes netRipple{0%{transform:scale(1,1)}30%{transform:scale(1.14,1.3) skewX(3deg)}55%{transform:scale(.94,1.12) skewX(-3deg)}80%{transform:scale(1.05,1.04)}100%{transform:scale(1,1)}}
+  .stage.shake{animation:stageShake .42s ease}
+  .stage.shake-big{animation:stageShakeBig .55s ease}
+  @keyframes stageShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4px,2px)}45%{transform:translate(4px,-2px)}70%{transform:translate(-3px,-1px)}}
+  @keyframes stageShakeBig{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-7px,3px) rotate(-.4deg)}35%{transform:translate(7px,-3px) rotate(.4deg)}55%{transform:translate(-5px,-2px)}75%{transform:translate(4px,2px)}}
+  .mombar.burning{overflow:visible;box-shadow:0 0 12px rgba(255,120,30,.9)}
+  .mombar.burning .momfill{background:linear-gradient(90deg,#ffd166,#ff5d1a,#e11d48);animation:momBurn .32s ease-in-out infinite alternate}
+  @keyframes momBurn{from{filter:brightness(1)}to{filter:brightness(1.55)}}
+
+  #cine{position:fixed;inset:0;z-index:58;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#fff;cursor:pointer}
+  #cine.intro{pointer-events:none;cursor:default}
+  .cine-bg{position:absolute;inset:0;background:radial-gradient(ellipse 72% 62% at 50% 46%,rgba(10,16,32,.34),rgba(3,6,14,.86) 88%);
+    animation:cineHeartbeat .62s ease-in-out infinite alternate}
+  @keyframes cineHeartbeat{from{box-shadow:inset 0 0 90px rgba(190,30,10,.28)}to{box-shadow:inset 0 0 170px rgba(232,60,4,.62)}}
+  .cine-lines{position:absolute;inset:-32%;pointer-events:none;opacity:.5;
+    background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.16) 0deg 1deg,transparent 1deg 7deg);
+    -webkit-mask-image:radial-gradient(circle,transparent 30%,#000 70%);mask-image:radial-gradient(circle,transparent 30%,#000 70%);
+    animation:cineSpin 16s linear infinite}
+  @keyframes cineSpin{to{transform:rotate(360deg)}}
+  .cine-banner{position:relative;width:112%;transform:rotate(-3deg);text-align:center;padding:20px 10px 24px;
+    background:linear-gradient(90deg,transparent,rgba(122,45,5,.94) 13%,#e85d04 50%,rgba(122,45,5,.94) 87%,transparent);
+    border-top:3px solid rgba(255,210,150,.9);border-bottom:3px solid rgba(255,210,150,.9);
+    animation:bannerIn .4s cubic-bezier(.16,1.35,.3,1) both}
+  .cine-banner .cb-big{font-size:clamp(54px,14vw,116px);font-weight:900;letter-spacing:.08em;line-height:1.05;
+    text-shadow:0 4px 0 rgba(90,25,0,.55),0 12px 40px rgba(0,0,0,.7)}
+  .cine-banner .cb-sub{font-size:clamp(15px,3.6vw,21px);font-weight:900;color:#ffe9d6;margin-top:6px;text-shadow:0 2px 10px rgba(0,0,0,.7)}
+  @keyframes bannerIn{from{transform:rotate(-3deg) translateX(-64%) scaleX(1.25);opacity:0}to{transform:rotate(-3deg) translateX(0) scaleX(1);opacity:1}}
+  .cine-cutin{position:relative;display:flex;align-items:center;gap:clamp(14px,4vw,38px);padding:18px;max-width:920px;width:100%;justify-content:center}
+  .cine-card{width:min(252px,44vw);flex:none;animation:cardIn .44s cubic-bezier(.16,1.3,.3,1) both;
+    filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 22px rgba(255,140,50,.55))}
+  .cine-card .pcard:hover{transform:none}
+  @keyframes cardIn{from{transform:translateX(-72vw) rotate(-13deg) skewX(-7deg);opacity:.2}to{transform:translateX(0) rotate(-4deg) skewX(0);opacity:1}}
+  .cine-cutin.from-right{flex-direction:row-reverse}
+  .cine-cutin.from-right .cine-card{animation-name:cardInR}
+  @keyframes cardInR{from{transform:translateX(72vw) rotate(13deg) skewX(7deg);opacity:.2}to{transform:translateX(0) rotate(4deg) skewX(0);opacity:1}}
+  .cine-card.ace{filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 34px rgba(255,190,40,.95));animation:cardIn .44s cubic-bezier(.16,1.3,.3,1) both,aceFlame .5s ease-in-out .44s infinite alternate}
+  .cine-cutin.from-right .cine-card.ace{animation-name:cardInR,aceFlame}
+  @keyframes aceFlame{from{filter:drop-shadow(0 18px 34px rgba(0,0,0,.65)) drop-shadow(0 0 20px rgba(255,140,30,.8))}to{filter:drop-shadow(0 18px 40px rgba(0,0,0,.65)) drop-shadow(0 0 48px rgba(255,200,60,1))}}
+  .cine-text{min-width:0;animation:cineTextIn .4s ease .12s both}
+  @keyframes cineTextIn{from{transform:translateY(26px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .cine-kicker{display:inline-block;background:linear-gradient(90deg,#b44402,#e85d04);border:2px solid #ffb25e;color:#fff;
+    font-weight:900;font-size:clamp(15px,3.4vw,21px);letter-spacing:.22em;padding:5px 16px 5px 20px;border-radius:999px;
+    transform:skewX(-9deg);box-shadow:0 8px 24px rgba(232,93,4,.55)}
+  .cine-kicker.def{background:linear-gradient(90deg,#1e40af,#2563eb);border-color:#93c5fd;box-shadow:0 8px 24px rgba(37,99,235,.55)}
+  .cine-kicker.ace{background:linear-gradient(90deg,#92600a,#d9a521);border-color:#ffe9a8;color:#fffbe8;box-shadow:0 8px 28px rgba(217,165,33,.7)}
+  .cine-name{font-size:clamp(38px,9vw,76px);font-weight:900;line-height:1.12;margin-top:12px;
+    text-shadow:0 4px 0 rgba(0,0,0,.4),0 14px 44px rgba(0,0,0,.8)}
+  .cine-skill{font-size:clamp(19px,4.6vw,32px);font-weight:900;color:#ffd166;margin-top:6px;text-shadow:0 3px 14px rgba(0,0,0,.8)}
+  .cine-vs{font-size:clamp(13.5px,3.2vw,17px);font-weight:800;color:#dbe7fa;margin-top:10px;line-height:1.6;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  .cine-burst{position:relative;text-align:center;padding:20px;animation:burstIn .42s cubic-bezier(.16,1.45,.3,1) both}
+  @keyframes burstIn{from{transform:scale(.35) rotate(-4deg);opacity:0}60%{transform:scale(1.14) rotate(1.5deg);opacity:1}to{transform:scale(1) rotate(-1.5deg);opacity:1}}
+  .cine-burst .cb-word{font-size:clamp(58px,15vw,128px);font-weight:900;letter-spacing:.05em;line-height:1.08;color:#ffd166;
+    text-shadow:0 5px 0 rgba(120,45,0,.6),0 16px 52px rgba(0,0,0,.8)}
+  .cine-burst.bad .cb-word{color:#ff8fa3;text-shadow:0 5px 0 rgba(90,10,30,.55),0 16px 52px rgba(0,0,0,.8)}
+  .cine-burst.gold .cb-word{color:#ffe27a;text-shadow:0 0 26px rgba(255,200,40,.95),0 5px 0 rgba(146,96,10,.65),0 16px 56px rgba(0,0,0,.85)}
+  .cine-burst .cb-pts{font-family:"Barlow Condensed",sans-serif;font-size:clamp(40px,9vw,72px);font-weight:800;color:#fff;line-height:1.1;
+    text-shadow:0 4px 22px rgba(0,0,0,.85)}
+  .cine-burst .cb-score{font-size:clamp(16px,4vw,22px);font-weight:900;color:#ffe9d6;margin-top:6px;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+  .cine-rays{position:absolute;left:50%;top:50%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;pointer-events:none;opacity:.55;
+    background:repeating-conic-gradient(from 0deg,rgba(255,209,102,.34) 0deg 5deg,transparent 5deg 14deg);
+    -webkit-mask-image:radial-gradient(circle,#000 0%,transparent 62%);mask-image:radial-gradient(circle,#000 0%,transparent 62%);
+    animation:cineSpin 11s linear infinite}
+  .cine-burst.bad ~ .cine-rays{opacity:.14}
+  .cine-skip{position:absolute;left:50%;bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translateX(-50%);background:rgba(8,14,28,.82);color:#ffd9ad;border:1.5px solid rgba(255,178,94,.7);
+    padding:7px 18px;border-radius:999px;font-weight:900;font-size:13px;white-space:nowrap}
+  @media(max-width:560px){
+    .cine-card{width:min(168px,42vw)}
+    .cine-cutin{gap:12px;padding:12px}
+    .cine-name{font-size:clamp(30px,9.5vw,44px)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stage.clutch-mode,.cine-bg,.cine-lines,.cine-rays,.mombar.burning .momfill{animation:none}
+    .cine-banner,.cine-card,.cine-text,.cine-burst{animation-duration:.01s}
+    .stage.shake,.stage.shake-big{animation:none}
+  }
+
+  /* ---------- 動作演出：球員動作照大圖 + 籃框 + 球 ---------- */
+  .actwrap{position:relative;width:min(980px,100vw);height:min(600px,80vh);overflow:hidden}
+  .actscene{position:absolute;inset:0;overflow:hidden;
+    background:
+      radial-gradient(ellipse 66% 52% at 50% 30%,rgba(255,214,160,.34),transparent 62%),
+      linear-gradient(180deg,#0a1428 0%,#13233f 52%,#7c5228 52.2%,#a06a38 78%,#8a5a2e 100%)}
+  .actscene::before{content:"";position:absolute;left:50%;bottom:-16%;width:74%;height:44%;
+    transform:translateX(-50%);border:3px solid rgba(255,255,255,.4);border-radius:50%}
+  .actscene::after{content:"";position:absolute;left:0;right:0;bottom:27.8%;height:3px;background:rgba(255,255,255,.35)}
+  .actwrap.replay .actscene{animation:replayPan var(--adur) ease both;filter:saturate(1.18) contrast(1.06);transform-origin:40% 55%}
+  @keyframes replayPan{from{transform:scale(1.1) translate(2%,1.2%)}to{transform:scale(1.19) translate(-2%,-1%)}}
+  .actwrap.replay::before,.actwrap.replay::after{content:"";position:absolute;left:0;right:0;height:7.5%;background:#000;z-index:8}
+  .actwrap.replay::before{top:0}.actwrap.replay::after{bottom:0}
+  .replaybadge{position:absolute;left:16px;top:calc(7.5% + 12px);z-index:9;background:#dc2626;color:#fff;
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.24em;font-size:17px;
+    padding:4px 14px 4px 18px;border-radius:7px;animation:replayBlink .8s steps(2) infinite}
+  @keyframes replayBlink{50%{opacity:.45}}
+  .actlabel{position:absolute;left:16px;top:14px;z-index:7;background:rgba(8,14,28,.82);color:#ffd9ad;
+    border:1.5px solid rgba(255,178,94,.75);padding:6px 16px;border-radius:999px;font-weight:900;
+    font-size:clamp(14px,3vw,18px);letter-spacing:.06em}
+  .actwrap.replay .actlabel{top:calc(7.5% + 52px)}
+  .hoop{position:absolute;left:75.5%;top:13%;width:clamp(88px,17vw,124px);z-index:3;
+    filter:drop-shadow(0 10px 18px rgba(0,0,0,.5))}
+  .hoop svg{display:block;width:100%;height:auto;overflow:visible}
+  .tpl-dunk .hoop,.tpl-putback .hoop{animation:hoopShake .5s ease calc(var(--adur)*.66) both}
+  @keyframes hoopShake{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,5px) rotate(-2.4deg)}55%{transform:translate(3px,-2px) rotate(1.8deg)}80%{transform:translate(-2px,2px) rotate(-1deg)}}
+  .actor{position:absolute;width:clamp(138px,27vw,238px);aspect-ratio:4/5;border-radius:16px;overflow:hidden;
+    border:3px solid #ffb25e;box-shadow:0 22px 44px rgba(0,0,0,.62),0 0 26px rgba(255,140,50,.4);z-index:4;background:#1a2c4f}
+  .actor img{width:100%;height:100%;object-fit:cover;display:block}
+  .actor .aname{position:absolute;left:0;right:0;bottom:0;padding:16px 10px 7px;color:#fff;font-weight:900;
+    font-size:clamp(14px,2.8vw,19px);text-align:center;background:linear-gradient(180deg,transparent,rgba(4,8,18,.88))}
+  .actor.atk{left:15%;bottom:13%}
+  .actor.def{left:45%;bottom:11%;width:clamp(118px,23vw,202px);border-color:#5b8cff;z-index:3;
+    box-shadow:0 20px 40px rgba(0,0,0,.6),0 0 22px rgba(91,140,255,.38);filter:brightness(.94)}
+  .tpl-block .actor.def,.tpl-steal .actor.def{border-color:#ffd166;z-index:5;
+    box-shadow:0 22px 44px rgba(0,0,0,.62),0 0 32px rgba(255,209,102,.65);filter:none}
+  .actball{position:absolute;left:34%;top:36%;width:clamp(28px,5.4vw,40px);aspect-ratio:1;border-radius:50%;z-index:6;
+    background:radial-gradient(circle at 32% 28%,#ffb25e,#e85d04 58%,#9a3d02);
+    box-shadow:0 8px 18px rgba(0,0,0,.5),0 0 16px rgba(255,150,60,.75)}
+  .actball::before,.actball::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid rgba(80,35,0,.55)}
+  .actball::before{transform:scaleX(.42)}
+  .actball::after{transform:scaleY(.42)}
+  .actword{position:absolute;left:50%;top:6%;transform:translateX(-50%) rotate(-2deg);z-index:7;opacity:0;
+    font-size:clamp(46px,11vw,96px);font-weight:900;letter-spacing:.05em;color:#ffd166;white-space:nowrap;
+    text-shadow:0 5px 0 rgba(120,45,0,.6),0 16px 52px rgba(0,0,0,.85);
+    animation:actWordIn .45s cubic-bezier(.16,1.45,.3,1) calc(var(--adur)*.64) both}
+  .actword.bad{color:#ff8fa3;text-shadow:0 5px 0 rgba(90,10,30,.55),0 16px 52px rgba(0,0,0,.85)}
+  .actword.gold{color:#ffe27a;text-shadow:0 0 28px rgba(255,200,40,.95),0 5px 0 rgba(146,96,10,.65),0 16px 56px rgba(0,0,0,.85)}
+  @keyframes actWordIn{from{opacity:0;transform:translateX(-50%) rotate(-6deg) scale(.4)}60%{opacity:1;transform:translateX(-50%) rotate(1deg) scale(1.14)}to{opacity:1;transform:translateX(-50%) rotate(-2deg) scale(1)}}
+  .actscore{position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);z-index:7;white-space:nowrap;
+    background:rgba(8,14,28,.85);color:#ffe9d6;border:1.5px solid rgba(255,178,94,.7);border-radius:999px;
+    padding:7px 20px;font-weight:900;font-size:clamp(14px,3.2vw,19px)}
+  .actwrap.replay .actscore{bottom:calc(7.5% + 12px)}
+
+  /* 動作模板：進攻者 */
+  .tpl-fadeaway .actor.atk{animation:atkFade var(--adur) ease both}
+  @keyframes atkFade{0%{transform:translate(0,0) rotate(0)}26%{transform:translate(16px,12px) rotate(2.5deg)}46%,62%{transform:translate(-30px,-92px) rotate(-11deg) scale(1.07)}84%{transform:translate(-16px,-34px) rotate(-6deg)}100%{transform:translate(0,0) rotate(-2deg)}}
+  .tpl-pullup .actor.atk,.tpl-three .actor.atk{animation:atkPull var(--adur) ease both}
+  @keyframes atkPull{0%{transform:translate(0,0)}24%{transform:translate(22px,10px) rotate(2deg)}44%,60%{transform:translate(10px,-84px) rotate(-4deg) scale(1.05)}100%{transform:translate(4px,0)}}
+  .tpl-stepback .actor.atk{animation:atkStep var(--adur) ease both}
+  @keyframes atkStep{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(46px,8px) rotate(4deg)}42%{transform:translate(-42px,-14px) rotate(-5deg)}56%,70%{transform:translate(-50px,-82px) rotate(-8deg) scale(1.06)}100%{transform:translate(-40px,0) rotate(-2deg)}}
+  .tpl-dunk .actor.atk{animation:atkDunk var(--adur) ease both}
+  @keyframes atkDunk{0%{left:3%;bottom:11%;transform:rotate(2deg)}34%{left:28%;bottom:15%;transform:rotate(-3deg) scale(1.03)}54%,66%{left:47%;bottom:33%;transform:rotate(-8deg) scale(1.1)}78%{left:52%;bottom:24%;transform:rotate(-4deg) scale(1.06)}100%{left:52%;bottom:11%;transform:rotate(0)}}
+  .tpl-layup .actor.atk{animation:atkLayup var(--adur) ease both}
+  @keyframes atkLayup{0%{left:6%;bottom:11%;transform:rotate(2deg)}36%{left:30%;bottom:14%;transform:rotate(-2deg)}56%,68%{left:47%;bottom:29%;transform:rotate(-6deg) scale(1.06)}100%{left:50%;bottom:11%;transform:rotate(0)}}
+  .tpl-post .actor.atk{animation:atkPost var(--adur) ease both}
+  @keyframes atkPost{0%{left:26%;bottom:11%;transform:rotate(3deg)}30%{left:36%;bottom:11%;transform:rotate(6deg) scale(1.03)}48%{left:40%;bottom:13%;transform:rotate(-9deg)}60%,72%{left:42%;bottom:30%;transform:rotate(-12deg) scale(1.07)}100%{left:42%;bottom:11%;transform:rotate(-3deg)}}
+  .tpl-putback .actor.atk{animation:atkPut var(--adur) ease both}
+  @keyframes atkPut{0%{left:44%;bottom:11%;transform:rotate(0)}30%{left:46%;bottom:12%;transform:translateY(10px)}52%,64%{left:50%;bottom:34%;transform:rotate(-7deg) scale(1.1)}78%{left:52%;bottom:23%}100%{left:52%;bottom:11%}}
+  .tpl-block .actor.atk{animation:atkPull var(--adur) ease both}
+  .tpl-steal .actor.atk{animation:atkStumble var(--adur) ease both}
+  @keyframes atkStumble{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(30px,6px) rotate(5deg)}48%{transform:translate(8px,14px) rotate(-7deg)}100%{transform:translate(-6px,4px) rotate(-4deg)}}
+
+  /* 動作模板：防守者 */
+  .actor.def{animation:defClose var(--adur) ease both}
+  @keyframes defClose{0%{transform:translate(0,0)}36%{transform:translate(-34px,-6px) rotate(-2deg)}52%,66%{transform:translate(-48px,-66px) rotate(4deg) scale(1.05)}100%{transform:translate(-18px,0)}}
+  .tpl-stepback .actor.def{animation:defSlip var(--adur) ease both}
+  @keyframes defSlip{0%{transform:translate(0,0) rotate(0)}24%{transform:translate(-52px,4px) rotate(-5deg)}44%{transform:translate(38px,14px) rotate(8deg)}62%{transform:translate(26px,-26px) rotate(5deg)}100%{transform:translate(16px,2px) rotate(3deg)}}
+  .tpl-dunk .actor.def,.tpl-layup .actor.def,.tpl-putback .actor.def{animation:defRim var(--adur) ease both}
+  @keyframes defRim{0%{left:58%;bottom:11%}40%{left:60%;bottom:12%;transform:translateY(6px)}58%,70%{left:61%;bottom:27%;transform:rotate(5deg) scale(1.05)}100%{left:60%;bottom:11%}}
+  .tpl-block .actor.def{animation:defBlock var(--adur) ease both}
+  @keyframes defBlock{0%{left:46%;bottom:11%;transform:rotate(0)}32%{left:42%;bottom:12%;transform:translateY(10px) rotate(-3deg)}50%,64%{left:40%;bottom:32%;transform:rotate(-8deg) scale(1.13)}82%{left:42%;bottom:18%;transform:rotate(-4deg)}100%{left:44%;bottom:11%;transform:rotate(0)}}
+  .tpl-steal .actor.def{animation:defSteal var(--adur) ease both}
+  @keyframes defSteal{0%{left:46%;bottom:11%;transform:rotate(0)}28%{left:33%;bottom:12%;transform:rotate(-9deg) scale(1.05)}44%{left:36%;bottom:13%;transform:rotate(3deg)}70%{left:56%;bottom:17%;transform:rotate(5deg) scale(1.06)}100%{left:66%;bottom:12%;transform:rotate(2deg)}}
+  .tpl-post .actor.def{animation:defPost var(--adur) ease both}
+  @keyframes defPost{0%{left:52%;bottom:11%}34%{left:56%;bottom:11%;transform:rotate(5deg)}58%,72%{left:57%;bottom:24%;transform:rotate(7deg) scale(1.04)}100%{left:56%;bottom:11%}}
+
+  /* 動作模板：球的軌跡 */
+  .tpl-fadeaway .actball,.tpl-pullup .actball,.tpl-three .actball,.tpl-stepback .actball,.tpl-post .actball{animation:ballArc var(--adur) ease both}
+  @keyframes ballArc{0%{left:33%;top:38%}28%{left:34%;top:34%}48%{left:42%;top:9%;transform:scale(.94)}68%{left:64%;top:11%;transform:scale(.97)}82%{left:76.8%;top:22.5%}92%{left:77.1%;top:38%}100%{left:77.3%;top:52%}}
+  .tpl-stepback .actball{animation-name:ballArcStep}
+  @keyframes ballArcStep{0%{left:33%;top:38%}24%{left:39%;top:40%}44%{left:27%;top:30%}58%{left:36%;top:8%;transform:scale(.94)}76%{left:62%;top:10%}86%{left:76.8%;top:22.5%}94%{left:77.1%;top:38%}100%{left:77.3%;top:52%}}
+  .tpl-dunk .actball,.tpl-putback .actball{animation:ballDunk var(--adur) ease both}
+  @keyframes ballDunk{0%{left:20%;top:40%}34%{left:42%;top:32%}54%,64%{left:64%;top:12%;transform:scale(1.08)}72%{left:76.8%;top:22.5%;transform:scale(1.02)}84%{left:77.1%;top:44%}100%{left:76.5%;top:60%}}
+  .tpl-layup .actball{animation:ballLayup var(--adur) ease both}
+  @keyframes ballLayup{0%{left:22%;top:40%}36%{left:44%;top:34%}58%{left:66%;top:16%}76%{left:76.8%;top:22.5%}90%{left:77.1%;top:40%}100%{left:77.3%;top:54%}}
+  .tpl-block .actball{animation:ballBlocked var(--adur) ease both}
+  @keyframes ballBlocked{0%{left:33%;top:38%}30%{left:36%;top:30%}46%{left:47%;top:15%}56%{left:52%;top:12%;transform:scale(1.06)}76%{left:26%;top:30%}100%{left:1%;top:60%}}
+  .tpl-steal .actball{animation:ballSteal var(--adur) ease both}
+  @keyframes ballSteal{0%{left:33%;top:42%}26%{left:38%;top:46%}42%{left:42%;top:40%}66%{left:62%;top:44%}84%{left:72%;top:52%}100%{left:80%;top:42%}}
+  .actwrap.miss .actball{animation-name:ballMiss}
+  @keyframes ballMiss{0%{left:33%;top:38%}28%{left:34%;top:34%}48%{left:42%;top:9%}68%{left:62%;top:11%}82%{left:74.8%;top:21%}92%{left:60%;top:38%}100%{left:48%;top:64%}}
+  @media(max-width:560px){
+    .actor{width:clamp(112px,33vw,150px)}
+    .actor.def{width:clamp(100px,29vw,134px);left:44%}
+    .actor.atk{left:8%}
+    .hoop{left:69.5%;width:84px}
+    .actword{font-size:clamp(36px,10.5vw,58px)}
+    .actwrap.replay .actword{top:17%}
+    .cine-card{width:min(148px,37vw)}
+    .cine-kicker{font-size:14px;letter-spacing:.14em;padding:4px 12px 4px 15px}
+    .cine-name{font-size:clamp(30px,9vw,40px)}
+    .cine-skill{font-size:19px}
+    .cine-vs{font-size:13px}
+    .tpl-dunk .actor.atk{animation-name:atkDunk}
+    .actlabel{left:10px;top:10px}
+    .replaybadge{left:10px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .actwrap.replay .actscene,.replaybadge{animation:none}
+    .actor,.actball,.actword{animation-duration:.01s !important}
+  }
   @media(max-width:719px){
     .stage{padding:10px}
     .stagegrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
@@ -924,7 +1135,7 @@
       <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
       <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>（每節 24 次進攻、總分是 NBA 真實量級的 100 分上下），不用每回合手動操作；每個回合都在<b>半場戰術板</b>上演出跑位、傳球、出手、籃板與火鍋。到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防戰術，選之前還能先預覽戰術跑位。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>關鍵進攻防守熱血演出</span><span>精彩回放</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -1185,7 +1396,9 @@
       <div class="stagegrid">
         <div class="stagecard" id="stageLeft"></div>
         <div class="tacwrap" id="tacWrap">
+          <div class="tacspot" id="tacSpot"></div>
           <div class="taclabel" id="tacLabel">戰術板</div>
+          <div class="tacskip hidden" id="tacSkip">點戰術板跳過演出</div>
           <button type="button" class="tacexec hidden" id="tacExecBtn">執行</button>
           <div class="taclegend"><span><i class="lg-p"></i><span id="tacLegendP">你</span></span><span><i class="lg-c"></i><span id="tacLegendC">對手</span></span></div>
           <svg id="tacSvg" viewBox="0 0 500 400" role="img" aria-label="半場戰術板：雙方球員跑位、傳球與出手動畫">
@@ -1217,8 +1430,9 @@
             </g>
             <line x1="214" y1="44" x2="286" y2="44" stroke="#fff" stroke-width="4.5"/>
             <circle cx="250" cy="62" r="11" fill="none" stroke="#e85d04" stroke-width="3.6"/>
-            <path d="M240,70 L246,92 M260,70 L254,92 M240,70 L260,70 M243,81 L257,81" stroke="rgba(255,255,255,.85)" stroke-width="1.8" fill="none"/>
+            <path id="tacNet" d="M240,70 L246,92 M260,70 L254,92 M240,70 L260,70 M243,81 L257,81" stroke="rgba(255,255,255,.85)" stroke-width="1.8" fill="none"/>
             <g id="tacRoutes"></g>
+            <g id="tacTrail"></g>
             <g id="tacPlayers"></g>
             <g id="tacBall" opacity="0">
               <circle r="9.5" fill="#e85d04" stroke="rgba(60,25,0,.75)" stroke-width="1.6"/>
@@ -1275,6 +1489,7 @@
   </section>
 </main>
 
+<div id="cine" class="hidden" role="status" aria-live="polite"></div>
 <div class="overlay hidden" id="overlay">
   <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
 </div>
@@ -2824,11 +3039,254 @@ function splash(text,kind){
   void s.offsetWidth;
   s.className="show "+(kind||"");
 }
+
+/* ===================== 關鍵時刻電影感演出 =====================
+   關鍵回合觸發橫幅、執行時球員卡大圖切入、慢動作戰術板、
+   進球/火鍋/抄截大字爆發與震動；點按可跳過整段演出。
+   一般自動模擬回合不演，維持快速節奏。 */
+var CINE={skipAll:false,resolveWait:null,showSeq:0};
+function cineReduced(){
+  return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+}
+function cineScale(){
+  if(cineReduced())return 0.12;
+  if(G&&G.auto){
+    if(autoSpeed==="fast")return 0.55;
+    if(autoSpeed==="slow")return 1.15;
+  }
+  return 1;
+}
+function cineShow(html,cls){
+  CINE.showSeq++;
+  var c=$("cine");
+  c.className=cls||"";
+  c.innerHTML='<div class="cine-bg"></div><div class="cine-lines"></div>'+html
+    +((cls||"").indexOf("intro")>=0?"":'<div class="cine-skip">點一下跳過演出</div>');
+}
+function cineHide(){
+  var c=$("cine");
+  c.className="hidden";
+  c.innerHTML="";
+}
+function cineWait(ms){
+  if(ms<=0||CINE.skipAll)return Promise.resolve();
+  return new Promise(function(resolve){
+    var done=false;
+    var timer=setTimeout(finish,ms);
+    function finish(){
+      if(done)return;
+      done=true;
+      clearTimeout(timer);
+      if(CINE.resolveWait===finish)CINE.resolveWait=null;
+      resolve();
+    }
+    CINE.resolveWait=finish;
+  });
+}
+$("cine").addEventListener("click",function(){
+  if(CINE.resolveWait){
+    CINE.skipAll=true;
+    var f=CINE.resolveWait;
+    CINE.resolveWait=null;
+    f();
+  }
+});
+function sndHeartbeat(){
+  beep(56,.15,"sine",.2);
+  setTimeout(function(){beep(52,.13,"sine",.16)},190);
+  setTimeout(function(){beep(56,.15,"sine",.18)},620);
+}
+function sndCutIn(ace){
+  beep(392,.09,"triangle",.1);
+  setTimeout(function(){beep(587,.09,"triangle",.11)},80);
+  setTimeout(function(){beep(ace?1175:880,.16,"triangle",.13)},160);
+}
+function sndBurstGold(){
+  [659,880,1109,1319].forEach(function(f,i){
+    setTimeout(function(){beep(f,.22,"triangle",.13)},i*85);
+  });
+}
+/* 關鍵時刻觸發：大字橫幅切入 + 暗角心跳（不擋操作，自動消失） */
+async function cineIntro(reason,sub){
+  if(cineReduced()||(G&&G.silent))return;
+  cineShow('<div class="cine-banner"><div class="cb-big">關鍵時刻</div>'
+    +'<div class="cb-sub">'+esc(reason)+(sub?"<br>"+esc(sub):"")+'</div></div>',"intro");
+  sndHeartbeat();
+  var seq=CINE.showSeq;
+  await wait(1250*cineScale());
+  if(CINE.showSeq===seq&&!CINE.resolveWait)cineHide();
+}
+/* 球員卡大圖斜切入場 + 名稱/技能大字 */
+async function cineCutIn(player,kicker,kickerCls,vsLine,ace,fromRight,ms){
+  cineShow('<div class="cine-cutin'+(fromRight?" from-right":"")+'">'
+    +'<div class="cine-card'+(ace?" ace":"")+'">'+cardHTML(player)+'</div>'
+    +'<div class="cine-text"><span class="cine-kicker '+(kickerCls||"")+'">'+esc(kicker)+'</span>'
+    +'<div class="cine-name">'+esc(player.cn)+'</div>'
+    +'<div class="cine-skill">'+esc(player.skill)+'</div>'
+    +(vsLine?'<div class="cine-vs">'+esc(vsLine).replace(/\n/g,'<br>')+'</div>':"")
+    +'</div></div>',"");
+  sndCutIn(ace);
+  await cineWait((ms||780)*cineScale());
+  cineHide();
+}
+/* 結果大字爆發：命中 / 火鍋 / 抄截 / 絕殺 */
+async function cineBurst(word,cls,ptsText,scoreText,ms){
+  if(CINE.skipAll)return;
+  cineShow('<div class="cine-rays"></div><div class="cine-burst '+(cls||"")+'">'
+    +'<div class="cb-word">'+esc(word)+'</div>'
+    +(ptsText?'<div class="cb-pts">'+esc(ptsText)+'</div>':"")
+    +(scoreText?'<div class="cb-score">'+esc(scoreText)+'</div>':"")
+    +'</div>',"");
+  await cineWait((ms||800)*cineScale());
+  cineHide();
+}
+function cineShake(big){
+  if(cineReduced())return;
+  var st=$("stage");
+  st.classList.remove("shake","shake-big");
+  void st.offsetWidth;
+  st.classList.add(big?"shake-big":"shake");
+  setTimeout(function(){st.classList.remove("shake","shake-big")},620);
+}
+function momBurn(side){
+  var bar=$(side==="p"?"momP":"momC").parentNode;
+  bar.classList.add("burning");
+  setTimeout(function(){bar.classList.remove("burning")},1500);
+}
+/* 即時對戰的關鍵回合判定：只用雙方同步的狀態（節次/回合/比分），
+   房主與客方算出同一個結果，演出才會同步。 */
+function isKeyRoundState(){
+  if(!G)return false;
+  var total=G.attacksPerQ*2;
+  var margin=Math.abs(G.score.p-G.score.c);
+  if(G.ot)return G.poss>=total-6&&margin<=9;
+  if(G.quarter!==G.totalQuarters)return false;
+  return G.poss>=total-8&&margin<=15;
+}
+/* ---------- 動作演出庫：依出手方式/事件選模板與對應動作照片 ---------- */
+function poseImg(player,key){
+  return imgUrl("assets/poses/"+slugify(player.name)+"-"+key+".jpg");
+}
+var ACTION_LABEL={fadeaway:"後仰跳投",dunk:"飛身灌籃",stepback:"後撤步三分",pullup:"急停跳投",
+  three:"外線開火",layup:"切入上籃",post:"低位轉身",putback:"進攻籃板補扣",
+  block:"大火鍋封蓋",steal:"抄截快攻"};
+function pickAction(side,attacker,move,defender,out,info){
+  /* 種子只用雙方同步的狀態，客方重建出同一種動作 */
+  var seed=G.quarter*131+G.poss*37+(out.shooter?out.shooter.num:0)*7+(attacker?attacker.num:0);
+  var shooter=out.shooter||attacker;
+  var made=out.points>0;
+  var tpl,hero=shooter,defActor=defender;
+  if(out.event==="steal"&&out.stealer){
+    tpl="steal";hero=out.stealer;defActor=out.stealer;
+  }else if(out.blocker&&!made){
+    tpl="block";hero=out.blocker;defActor=out.blocker;
+  }else if(out.event==="orb-make"){
+    tpl="putback";
+  }else{
+    var sm=out.shotMove||move;
+    var dunkable=(sm==="drive"||sm==="cut"||sm==="pnr")
+      &&(POS_ORDER[shooter.pos]>=4||shooter.off>=92);
+    if(sm==="mid")tpl=seed%2?"fadeaway":"pullup";
+    else if(sm==="three")tpl=seed%2?"stepback":"three";
+    else if(sm==="post")tpl=seed%3?"post":"fadeaway";
+    else if(dunkable&&made&&seed%10<6)tpl="dunk";
+    else tpl="layup";
+  }
+  var benefited=(side==="p"&&made)||(side==="c"&&!made);
+  var word,cls=benefited?"good":"bad";
+  if(info.buzzer){word="絕殺！";cls=side==="p"?"gold":"bad"}
+  else if(info.tieShot){word="絕平！";cls=side==="p"?"gold":"bad"}
+  else if(info.goAhead){word="反超！";cls=side==="p"?"gold":"bad"}
+  else if(tpl==="block")word="大火鍋！";
+  else if(tpl==="steal")word="抄截！";
+  else if(tpl==="dunk"||tpl==="putback")word=made?"灌籃！":"沒進…";
+  else if(info.ace&&made){word="王牌時刻！";cls=side==="p"?"gold":"bad"}
+  else if(made)word=(out.shotMove==="three"?"三分命中！":"命中！");
+  else word=side==="c"?"守住了！":"沒進…";
+  var atkPose=(tpl==="dunk"||tpl==="putback")?"playoff"
+    :(tpl==="layup"||tpl==="steal"||tpl==="post")?"rise":"allstar";
+  var priority=info.buzzer?100:info.tieShot?95:info.goAhead?86
+    :tpl==="block"||tpl==="steal"?74
+    :tpl==="dunk"||tpl==="putback"?68
+    :info.ace&&made?62
+    :made&&out.shotMove==="three"?56
+    :made?48:20;
+  return {
+    tpl:tpl,label:ACTION_LABEL[tpl],word:word,cls:cls,
+    atk:shooter,def:defActor,hero:hero,
+    atkPose:atkPose,defPose:"classic",
+    made:made,highlight:made||tpl==="block"||tpl==="steal",
+    points:out.points,priority:priority,
+    scoreText:"你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel
+      +(made?"　+"+out.points+" 分":"")
+  };
+}
+function actionSceneHTML(play,replay,title,ms){
+  var hoop='<div class="hoop"><svg viewBox="0 0 124 170" aria-hidden="true">'
+    +'<rect x="66" y="6" width="54" height="66" rx="4" fill="rgba(230,240,255,.28)" stroke="#fff" stroke-width="3.5"/>'
+    +'<rect x="80" y="34" width="27" height="24" fill="none" stroke="#fff" stroke-width="2.6"/>'
+    +'<line x1="66" y1="62" x2="48" y2="62" stroke="#cbd5e1" stroke-width="4"/>'
+    +'<ellipse cx="34" cy="64" rx="21" ry="6" fill="none" stroke="#f97316" stroke-width="4.5"/>'
+    +'<path d="M15,68 L24,104 M53,68 L44,104 M15,68 L53,68 M20,84 L48,84 M24,104 L44,104" '
+    +'stroke="rgba(255,255,255,.92)" stroke-width="2.4" fill="none"/></svg></div>';
+  function actor(p,cls,pose){
+    return '<div class="actor '+cls+'"><img src="'+poseImg(p,pose)+'" alt="'+esc(p.cn)+'動作照片" '
+      +'onerror="this.onerror=null;this.src=\''+p.img+'\'">'
+      +'<div class="aname">'+esc(p.cn)+'</div></div>';
+  }
+  return '<div class="actwrap tpl-'+play.tpl+(play.made?"":" miss")+(replay?" replay":"")+'" style="--adur:'+(ms||1200)+'ms">'
+    +'<div class="actscene">'+hoop
+    +actor(play.def,"def",play.defPose)
+    +actor(play.atk,"atk",play.atkPose)
+    +'<div class="actball"></div>'
+    +'</div>'
+    +(replay?'<div class="replaybadge">REPLAY</div>':"")
+    +'<div class="actlabel">'+esc(title||play.label)+" · "+esc(play.hero.cn)+'</div>'
+    +'<div class="actword '+play.cls+'">'+esc(play.word)+'</div>'
+    +'<div class="actscore">'+esc(play.scoreText)+'</div>'
+    +'</div>';
+}
+/* 動作演出（replay=true 為慢動作回放：黑邊電影框 + 放大平移鏡頭） */
+async function cineAction(play,replay,ms,title){
+  if(CINE.skipAll)return;
+  cineShow(actionSceneHTML(play,replay,title,ms),"");
+  var climax=setTimeout(function(){
+    if(CINE.skipAll)return;
+    if(play.tpl==="dunk"||play.tpl==="putback"||play.tpl==="block")cineShake(true);
+    else if(play.made)cineShake(false);
+    if(play.cls==="gold")sndBurstGold();
+  },ms*0.66);
+  await cineWait(ms);
+  clearTimeout(climax);
+  cineHide();
+}
+function recordBestPlay(play){
+  if(!G.bestPlay||play.priority>G.bestPlay.priority)G.bestPlay=play;
+}
+/* 這一回合要不要熱血演出；比分在 animatePossession 前已加好，
+   用 out.points 還原出手前比分來判定反超/絕殺。 */
+function dramaticInfo(side,out,ace){
+  var total=G.attacksPerQ*2;
+  var preP=G.score.p-(side==="p"?out.points:0);
+  var preC=G.score.c-(side==="c"?out.points:0);
+  var preMargin=side==="p"?preP-preC:preC-preP;
+  var postMargin=side==="p"?G.score.p-G.score.c:G.score.c-G.score.p;
+  var finalQ=G.ot||G.quarter===G.totalQuarters;
+  var lastPoss=finalQ&&G.poss>=total-1;
+  var made=out.points>0;
+  var buzzer=made&&lastPoss&&preMargin<=0&&postMargin>0;
+  var tieShot=made&&lastPoss&&preMargin<0&&postMargin===0;
+  var goAhead=made&&finalQ&&G.poss>=total-8&&preMargin<=0&&postMargin>0;
+  var dramatic=!!ace||buzzer||tieShot||goAhead
+    ||!!G.clutchReason
+    ||(G.online&&isKeyRoundState());
+  return {dramatic:dramatic,buzzer:buzzer,tieShot:tieShot,goAhead:goAhead,ace:!!ace};
+}
 /* ===================== 半場戰術板動畫 =====================
    SVG 半場：雙方 5 人圓點（位置+背號），依進攻戰術跑位、
    傳球虛線、切入路線、掩護、出手弧線、防守站位/包夾/聯防、
    火鍋拍飛與籃板爭搶都在板上演出。 */
-var TAC={token:0,slots:[],routes:[],built:false};
+var TAC={token:0,slots:[],routes:[],built:false,dramatic:false,skip:false,trail:[]};
 var TAC_RIM=[250,62];
 function tacBuild(){
   if(TAC.built)return;
@@ -2885,6 +3343,30 @@ function tacRender(frame){
     ball.setAttribute("opacity","1");
     ball.setAttribute("transform","translate("+frame.ball.x.toFixed(1)+","+frame.ball.y.toFixed(1)+") scale("+(1+(frame.ball.z||0)*0.55).toFixed(3)+")");
   }else ball.setAttribute("opacity","0");
+  /* 關鍵回合：球的拖尾光效 */
+  var trailG=$("tacTrail");
+  if(TAC.dramatic&&frame.ball&&frame.ball.visible!==false){
+    TAC.trail.push([frame.ball.x,frame.ball.y]);
+    if(TAC.trail.length>16)TAC.trail.shift();
+    var NS="http://www.w3.org/2000/svg";
+    while(trailG.childNodes.length<TAC.trail.length){
+      var c=document.createElementNS(NS,"circle");
+      c.setAttribute("fill","#ffd166");
+      trailG.appendChild(c);
+    }
+    for(var ti=0;ti<trailG.childNodes.length;ti++){
+      var tc=trailG.childNodes[ti],tp=TAC.trail[ti];
+      if(!tp){tc.setAttribute("opacity","0");continue}
+      var frac=(ti+1)/TAC.trail.length;
+      tc.setAttribute("cx",tp[0].toFixed(1));
+      tc.setAttribute("cy",tp[1].toFixed(1));
+      tc.setAttribute("r",(2+frac*6.5).toFixed(1));
+      tc.setAttribute("opacity",(frac*0.5).toFixed(2));
+    }
+  }else if(trailG.childNodes.length){
+    trailG.innerHTML="";
+    TAC.trail=[];
+  }
 }
 function tacInterp(keys,t){
   if(t<=keys[0][0])return [keys[0][1],keys[0][2]];
@@ -3248,13 +3730,20 @@ function buildChoreo(ctx){
       var pls=players.map(function(pl){
         var pt=tacInterp(pl.keys,t);
         var scale=1;
+        /* 關鍵回合：持球者放大發光、防守者逼近時也放大對峙 */
+        if(ctx.dramatic&&ball.handler===pl.p&&t<0.9)scale=1.2;
+        if(ctx.dramatic&&pl.p===defender&&t>0.4&&t<0.9)scale=Math.max(scale,1.14);
         if(pl.p===F&&event!=="steal"){
           var d=Math.abs(t-shotT);
-          if(d<0.09)scale=1+0.13*(1-d/0.09);
+          if(d<0.09)scale=Math.max(scale,1+(ctx.dramatic?0.34:0.13)*(1-d/0.09));
         }
         if(blocker&&pl.p===blocker){
           var d2=Math.abs(t-0.74);
-          if(d2<0.09)scale=1+0.16*(1-d2/0.09);
+          if(d2<0.09)scale=Math.max(scale,1+(ctx.dramatic?0.38:0.16)*(1-d2/0.09));
+        }
+        if(ctx.dramatic&&out&&out.stealer&&pl.p===out.stealer){
+          var d4=Math.abs(t-0.44);
+          if(d4<0.1)scale=Math.max(scale,1+0.34*(1-d4/0.1));
         }
         if(rebounder&&pl.p===rebounder&&t>0.84){
           var d3=Math.abs(t-0.92);
@@ -3281,21 +3770,58 @@ function tacAnimate(ctx,duration,endT){
   var reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(reduced)duration=Math.min(duration,240);
   endT=endT||1;
+  /* 關鍵回合：聚光燈暗角 + 邊框燃燒 + 可點戰術板跳過 */
+  TAC.dramatic=!!ctx.dramatic;
+  TAC.skip=false;
+  TAC.trail=[];
+  if(ctx.dramatic){
+    $("tacSpot").classList.add("on");
+    $("tacWrap").classList.add("clutch-glow");
+    $("tacSkip").classList.remove("hidden");
+  }
+  function cleanup(){
+    if(token!==TAC.token)return;
+    TAC.dramatic=false;
+    $("tacSpot").classList.remove("on");
+    $("tacWrap").classList.remove("clutch-glow");
+    $("tacSkip").classList.add("hidden");
+    var tg=$("tacTrail");if(tg)tg.innerHTML="";
+    TAC.trail=[];
+  }
+  /* 慢動作時間扭曲：出手前後放慢，跑位段加速帶過 */
+  function warp(u){
+    if(!ctx.dramatic)return u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    if(u<0.4)return u*1.35;
+    if(u<0.75)return 0.54+(u-0.4)*0.62;
+    return 0.757+(u-0.75)*0.972;
+  }
   return new Promise(function(resolve){
-    var start=null;
+    var start=null,done=false;
+    function finish(){
+      if(done)return;
+      done=true;
+      cleanup();
+      resolve();
+    }
     function step(ts){
-      if(token!==TAC.token){resolve();return}
+      if(token!==TAC.token){finish();return}
       if(start===null)start=ts;
+      if(TAC.skip){tacRender(choreo.frameAt(endT));finish();return}
       var u=Math.min(1,(ts-start)/duration);
-      var eased=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
-      tacRender(choreo.frameAt(eased*endT));
+      tacRender(choreo.frameAt(warp(u)*endT));
       if(u<1)requestAnimationFrame(step);
-      else resolve();
+      else finish();
     }
     requestAnimationFrame(step);
-    setTimeout(function(){if(token===TAC.token)resolve()},duration+500);
+    setTimeout(function(){if(token===TAC.token)finish()},duration+500);
   });
 }
+$("tacWrap").addEventListener("click",function(){
+  if(TAC.dramatic&&!TAC.skip){
+    CINE.skipAll=true;
+    TAC.skip=true;
+  }
+});
 var tacExecFn=null;
 function showTacExec(label,fn){
   tacExecFn=fn;
@@ -3314,6 +3840,10 @@ $("tacExecBtn").addEventListener("click",function(){
 });
 function tacFormation(ctx){
   hideTacExec();
+  TAC.dramatic=false;TAC.skip=false;TAC.trail=[];
+  $("tacSpot").classList.remove("on");
+  $("tacWrap").classList.remove("clutch-glow");
+  $("tacSkip").classList.add("hidden");
   $("splash").className="";
   TAC.token++;
   var choreo=buildChoreo(ctx);
@@ -3386,6 +3916,16 @@ function setupTurn(){
   if(G.clutchReason&&side==="p"&&G.mom.p>=100)G.acePrompted=true;
   renderScore();
   renderTurnPanel();
+  if(G.online&&isKeyRoundState()){
+    $("stage").classList.add("clutch-mode");
+    var keyIntroKey=G.quarter+"-"+G.poss+"-"+(G.ot?"ot":"");
+    if(G._keyIntroKey!==keyIntroKey){
+      G._keyIntroKey=keyIntroKey;
+      CINE.skipAll=false;
+      cineIntro(G.ot?"加時賽關鍵回合":"末節關鍵回合",
+        (side==="p"?"關鍵進攻":"關鍵防守")+" · 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel);
+    }
+  }
   if(G.auto&&G.pendingSkip&&!G.silent){
     var pending=G.pendingSkip;G.pendingSkip=null;
     fastForward(pending==="clutch");
@@ -3462,9 +4002,16 @@ function renderTurnPanel(){
       +"<small>這一回合由你手動操作："+(G.phase==="attack"?"選出手球員與進攻方式":"選防守者與防守策略")
       +"。其他回合會自動模擬算分。</small>";
     var beepKey=G.quarter+"-"+G.poss+"-"+(G.ot?"ot":"");
-    if(G._clutchBeepKey!==beepKey){G._clutchBeepKey=beepKey;beep(740,.12,"triangle",.09)}
+    $("stage").classList.add("clutch-mode");
+    if(G._clutchBeepKey!==beepKey){
+      G._clutchBeepKey=beepKey;
+      CINE.skipAll=false;
+      cineIntro(G.clutchReason,
+        (G.phase==="attack"?"關鍵進攻":"關鍵防守")+" · 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel);
+    }
   }else{
     banner.classList.add("hidden");
+    if(!G.online||!isKeyRoundState())$("stage").classList.remove("clutch-mode");
   }
   if(G.auto&&!G.clutchReason&&(G.phase==="attack"||G.phase==="defend")){
     /* 自動模擬回合：只播報，不用手動選攻防 */
@@ -3517,6 +4064,11 @@ function renderTurnPanel(){
         +'<small>'+(G.aceArmed?"這次出手命中率大幅提升":"氣勢滿格，本次出手命中率 +16%")+'</small></button>';
       $("aceBtn").addEventListener("click",function(){
         G.aceArmed=!G.aceArmed;beep(G.aceArmed?880:520,.12,"triangle",.1);renderTurnPanel();
+        if(G.aceArmed){
+          CINE.skipAll=false;
+          cineCutIn(shooter,"王牌時刻","ace",
+            shooter.skill+" · 本次出手命中率 +16%",true,false,900);
+        }
       });
     }
     previewArmedMove=null;
@@ -3864,7 +4416,7 @@ function bumpMom(side,amt){
   }
 }
 
-async function animatePossession(side,attacker,move,defender,schemeKey,out){
+async function animatePossession(side,attacker,move,defender,schemeKey,out,ace){
   hideTacExec();
   setBusy();
   var oppLabel=G.oppLabel;
@@ -3874,31 +4426,82 @@ async function animatePossession(side,attacker,move,defender,schemeKey,out){
   $("turnHint").textContent=attacker.cn+"發動"+MOVES[move].label+"，防守方採用"+SCHEMES[schemeKey].label
     +"。看戰術板跑位：橘點是你、藍點是"+oppLabel+"。";
   $("pickLabel").textContent="";
-  beep(300,.07,"sine",.07);
+  var info=dramaticInfo(side,out,ace);
   var factor=G.auto?AUTO_SPEEDS[autoSpeed].factor:1;
-  var duration=G.auto?900/factor:1450;
   var game=G;
+  if(info.dramatic){
+    /* 關鍵回合完整演出：卡面切入 → 慢動作戰術板 → 動作演出 → 精彩回放。
+       點按任一階段跳過整段；速度設定（快）會縮短演出。 */
+    CINE.skipAll=false;
+    $("stage").classList.add("clutch-mode");
+    var featured,kicker,kickerCls="",fromRight=false;
+    if(info.ace){
+      featured=attacker;kicker="王牌時刻";kickerCls="ace";fromRight=side==="c";
+    }else if(side==="p"){
+      featured=attacker;kicker="關鍵進攻";
+    }else{
+      featured=(out.blocker&&G.pTeam.indexOf(out.blocker)>=0)?out.blocker
+        :(out.stealer&&G.pTeam.indexOf(out.stealer)>=0)?out.stealer:defender;
+      kicker="關鍵防守";kickerCls="def";
+    }
+    await cineCutIn(featured,kicker,kickerCls,
+      MOVES[move].label+" vs "+SCHEMES[schemeKey].label+"\n"
+      +quarterLabel()+" · 你 "+(G.score.p-(side==="p"?out.points:0))
+      +" : "+(G.score.c-(side==="c"?out.points:0))+" "+oppLabel,
+      info.ace,fromRight,580);
+    if(G!==game)return;
+  }else{
+    beep(300,.07,"sine",.07);
+  }
+  var duration=info.dramatic
+    ?(CINE.skipAll?260:1080*cineScale())
+    :(G.auto?900/factor:1450);
   setTimeout(function(){
     if(G!==game)return;
-    if(out.points>0)sndMake(out.splash.indexOf("三分")>=0);
+    if(out.points>0){
+      sndMake(out.splash.indexOf("三分")>=0);
+      if(info.dramatic){
+        var net=$("tacNet");
+        net.classList.remove("net-ripple");void net.getBBox;
+        net.classList.add("net-ripple");
+        setTimeout(function(){net.classList.remove("net-ripple")},600);
+      }
+    }
     else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
     else sndMiss();
-  },duration*0.84);
-  await tacAnimate({side:side,attacker:attacker,move:move,defender:defender,scheme:schemeKey,out:out},duration,1);
+  },duration*(info.dramatic?0.8:0.84));
+  await tacAnimate({side:side,attacker:attacker,move:move,defender:defender,
+    scheme:schemeKey,out:out,dramatic:info.dramatic},duration,1);
+  if(G!==game)return;
   /* 下一回合若換邊進攻且剛發生抄截/防守籃板/火鍋，演出快攻反擊 */
   G.lastEventSide=(out.event==="steal"||out.event==="dreb"||out.event==="block")?(side==="p"?"c":"p"):"";
-  splash(out.splash,out.kind);
   renderScore(out.points>0?side:null);
   renderLineups(false);
   out.lines.forEach(function(line){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
   });
-  await wait(G.auto?340/factor:520);
+  if(info.dramatic){
+    var play=pickAction(side,attacker,move,defender,out,info);
+    recordBestPlay(play);
+    if(play.cls!=="bad")momBurn("p");
+    await cineAction(play,false,1180*cineScale());
+    if(G!==game)return;
+    if(play.highlight&&!CINE.skipAll){
+      await cineAction(play,true,1060*cineScale(),"精彩回放 · "+play.label);
+      if(G!==game)return;
+    }
+    $("stage").classList.remove("clutch-mode");
+    splash(out.splash,out.kind);
+    await wait(140);
+  }else{
+    splash(out.splash,out.kind);
+    await wait(G.auto?340/factor:520);
+  }
 }
 async function playPossession(side,attacker,move,defender,schemeKey,ace){
   var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
   if(out.points>0)G.score[side]+=out.points;
-  await animatePossession(side,attacker,move,defender,schemeKey,out);
+  await animatePossession(side,attacker,move,defender,schemeKey,out,ace);
   advance();
 }
 function playerAttack(move){
@@ -4122,6 +4725,8 @@ function gameOver(){
   G.phase="over";
   cancelAutoTimer();
   hideTacExec();
+  cineHide();
+  $("stage").classList.remove("clutch-mode");
   $("clutchBanner").classList.add("hidden");
   $("actionGrid").innerHTML="";
   $("aceBox").innerHTML="";
@@ -4207,6 +4812,7 @@ function gameOver(){
     +'<button type="button" class="btn'+(G.campaign!=null?"":" primary")+'" id="rematchBtn">'
     +(G.online&&NET.role!=="host"?"請求原陣容再戰":"原陣容再戰")+'</button>'
     +'<button type="button" class="btn" id="redraftBtn">'+(G.online?"回房間大廳":"重新選秀")+'</button>'
+    +(G.bestPlay?'<button type="button" class="btn" id="bestPlayBtn">重看本場最佳好球：'+esc(G.bestPlay.label)+'</button>':"")
     +'<button type="button" class="btn" id="goGachaBtn">去抽卡</button>'
     +'</div>');
   var pTeam=G.pTeam,cTeam=G.cTeam,campIdx=G.campaign;
@@ -4227,6 +4833,12 @@ function gameOver(){
     $("overlay").classList.add("hidden");
     $("screen-battle").classList.add("hidden");
     showScreen("gacha");
+  });
+  var bestBtn=$("bestPlayBtn");
+  if(bestBtn)bestBtn.addEventListener("click",function(){
+    if(!G.bestPlay)return;
+    CINE.skipAll=false;
+    cineAction(G.bestPlay,true,1500,"本場最佳好球 · "+G.bestPlay.label);
   });
   var mapBtn=$("campMapBtn");
   if(mapBtn)mapBtn.addEventListener("click",function(){backToCampaign()});
@@ -5020,7 +5632,7 @@ function checkResolve(){
       stealerId:out.stealer?out.stealer.id:null},
     snap:makeSnapshot()
   });
-  animatePossession(canon,attacker,move,defender,scheme,out).then(function(){
+  animatePossession(canon,attacker,move,defender,scheme,out,ace).then(function(){
     advance();
   });
 }
@@ -5044,7 +5656,7 @@ function applyResult(m){
     rebounder:byId(m.out.rebounderId),blocker:byId(m.out.blockerId),stealer:byId(m.out.stealerId),
     kind:m.out.kind==="good"?"bad":"good" /* 房主視角的好壞，客方相反 */
   };
-  animatePossession(localSide,attacker,m.move,defender,m.scheme,out);
+  animatePossession(localSide,attacker,m.move,defender,m.scheme,out,!!m.ace);
 }
 
 /* ---------- 大廳操作 ---------- */

@@ -826,10 +826,80 @@
   .campdetail .cd-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
   .campchapter{grid-column:1/-1;font-weight:900;font-size:15px;margin-top:8px;color:var(--ink)}
   .campchapter small{color:var(--muted);font-weight:800;margin-left:8px}
+
+  /* ---------- 本機帳號登入 / 存檔 ---------- */
+  body.auth-locked .wrap>*:not(#authScreen){display:none !important}
+  body.auth-locked #overlay,body.auth-locked #cardOverlay{display:none !important}
+  .authwrap{max-width:560px;margin:26px auto 10px}
+  .authcard{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:22px;margin-top:14px}
+  .authcard h2{margin:0 0 4px;font-size:22px;font-weight:900}
+  .authcard .authsub{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.65;margin:0 0 14px}
+  .authtabs{display:flex;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px;margin-bottom:14px}
+  .authtabs button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:900;font-size:15px;padding:10px;border-radius:9px;min-height:44px}
+  .authtabs button.on{background:var(--accent);color:#fff}
+  .authfield label{display:block;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.1em;margin:12px 0 5px}
+  .authfield input{width:100%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:16px;font-family:inherit;font-weight:700;min-height:50px}
+  .autherr{display:none;margin-top:14px;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;line-height:1.6;background:var(--surface2);border:1.5px solid var(--bad);color:var(--bad)}
+  .autherr.show{display:block}
+  .autherr.ok{border-color:var(--good);color:var(--good)}
+  .authsubmit{width:100%;margin-top:16px}
+  .authnote{margin-top:16px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:13px;font-weight:700;line-height:1.75;background:var(--surface2)}
+  .authnote b{color:var(--ink)}
+  .authaccounts{margin-top:14px}
+  .authaccounts .aa-label{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.1em;margin-bottom:7px}
+  .authaccounts .aa-row{display:flex;flex-wrap:wrap;gap:7px}
+  .authaccounts button{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:900;border-radius:999px;padding:8px 16px;font-size:14px;min-height:40px}
+  .authaccounts button small{display:block;font-size:11px;color:var(--muted);font-weight:800}
+  .accountpill{background:var(--surface);border:1.5px solid var(--line);color:var(--ink);font-weight:900;border-radius:999px;padding:7px 14px;font-size:13.5px}
+  .accountpill b{color:var(--accent)}
+  .logoutbtn{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font-weight:900;border-radius:999px;padding:7px 14px;font-size:13.5px;min-height:40px}
+  @media(max-width:640px){.authwrap{margin-top:8px}.authcard{padding:18px 16px}}
 </style>
 </head>
-<body>
+<body class="auth-locked">
 <main class="wrap">
+  <!-- ================= 登入 / 註冊（本機帳號存檔） ================= -->
+  <section id="authScreen">
+    <div class="authwrap">
+      <div class="hero">
+        <h1>登入你的<span class="hl">球隊帳號</span></h1>
+        <p>註冊一個名稱和密碼，你的<b>金幣、收藏卡、攻略地圖進度</b>就會自動存檔，下次登入同一帳號接著玩。新帳號開局擁有 <b>13 張起始卡</b>和 <b>5,000 金幣</b>，攻略進度從 0 / 30 隊開始。</p>
+        <div class="rules"><span>自動存檔</span><span>起始 13 張</span><span>起始金幣 5,000</span><span>攻略 30 隊</span><span>同一裝置可多帳號</span></div>
+      </div>
+      <div class="authcard">
+        <h2 id="authTitle">登入帳號</h2>
+        <p class="authsub" id="authSub">輸入你註冊的名稱和密碼，載入你的存檔繼續玩。</p>
+        <div class="authtabs" role="group" aria-label="登入或註冊">
+          <button type="button" id="authTabLogin" class="on">登入</button>
+          <button type="button" id="authTabRegister">註冊新帳號</button>
+        </div>
+        <form id="authForm" autocomplete="on">
+          <div class="authfield">
+            <label for="authName">帳號名稱</label>
+            <input type="text" id="authName" maxlength="16" placeholder="例如：Harry" autocomplete="username" autocapitalize="off">
+          </div>
+          <div class="authfield">
+            <label for="authPass">密碼</label>
+            <input type="password" id="authPass" maxlength="64" placeholder="至少 4 個字元" autocomplete="current-password">
+          </div>
+          <div class="authfield hidden" id="authPass2Wrap">
+            <label for="authPass2">再次輸入密碼</label>
+            <input type="password" id="authPass2" maxlength="64" placeholder="確認密碼" autocomplete="new-password">
+          </div>
+          <div class="autherr" id="authError" role="alert"></div>
+          <button type="submit" class="btn primary authsubmit" id="authSubmit">登入，載入存檔</button>
+        </form>
+        <div class="authaccounts hidden" id="authAccounts">
+          <div class="aa-label">這台裝置上的帳號（點選帶入名稱）</div>
+          <div class="aa-row" id="authAccountRow"></div>
+        </div>
+        <div class="authnote">
+          <b>這是本機存檔，不是雲端帳號。</b>存檔只存在這台裝置的這個瀏覽器裡，換裝置或換瀏覽器不會同步，清除瀏覽器資料也會刪掉存檔。密碼只用來避免同裝置的其他人誤開你的存檔，安全等級不等於真正的網路帳號，<b>請不要使用你的重要密碼</b>（例如銀行、信箱的密碼）。
+        </div>
+      </div>
+    </div>
+  </section>
+
   <nav class="modetabs" id="modeTabs" aria-label="遊戲模式">
     <button type="button" class="mtab on" data-screen="draft">隨機選秀</button>
     <button type="button" class="mtab" data-screen="campaign">攻略地圖 <span id="tabCampCount"></span></button>
@@ -837,6 +907,8 @@
     <button type="button" class="mtab" data-screen="collection">收藏冊 <span id="tabCollectCount"></span></button>
     <button type="button" class="mtab" data-screen="online">即時對戰</button>
     <span class="coinpill" id="coinPill">金幣 5000</span>
+    <span class="accountpill" id="accountPill"></span>
+    <button type="button" class="logoutbtn" id="logoutBtn">登出 / 切換帳號</button>
   </nav>
 
   <!-- ================= DRAFT ================= -->
@@ -1649,10 +1721,15 @@ var STARTER_NAMES=[
   "Aaron Gordon","Rui Hachimura",
   "Chet Holmgren","Rudy Gobert"
 ];
-STARTER_NAMES.forEach(function(n){
-  var card=PLAYERS.filter(function(x){return x.name===n&&x.edKey==="base"})[0];
-  if(card)collection[card.id]=1;
-});
+function starterCollection(){
+  var c={};
+  STARTER_NAMES.forEach(function(n){
+    var card=PLAYERS.filter(function(x){return x.name===n&&x.edKey==="base"})[0];
+    if(card)c[card.id]=1;
+  });
+  return c;
+}
+collection=starterCollection();
 function ownedCards(){return PLAYERS.filter(function(p){return collection[p.id]})}
 var packType="all", collectEra="ALL", lastPull=[], flippedCount=0;
 var PACKS={
@@ -1673,6 +1750,7 @@ function tierOf(p){return p.ovr>=96?"legend":p.ovr>=93?"star":p.ovr>=89?"elite":
 function packPool(type){return PLAYERS.filter(PACKS[type].test)}
 function ownedCount(){return Object.keys(collection).length}
 function updateCoins(){
+  if(typeof saveGame==="function")saveGame(); /* 進度變更自動存檔（抽卡/比賽獎勵/攻克都會走到這裡） */
   $("coinPill").textContent="金幣 "+coins;
   $("tabCollectCount").textContent="("+ownedCount()+"/"+PLAYERS.length+")";
   if(typeof CAMPAIGN!=="undefined"&&CAMPAIGN)
@@ -2294,7 +2372,7 @@ function renderDraft(){
 
 /* ===================== 攻略地圖（單機解任務：攻克全 NBA 30 隊） =====================
    線性路線依地理分章推進，難度（對手總薪資/戰力）逐關遞增。
-   進度只保留在同一次開啟期間（與金幣、收藏相同，不另做存檔）。 */
+   進度與金幣、收藏一起存入本機帳號存檔（localStorage），登入同一帳號可接續。 */
 var CAMP_CHAPTERS=["第一章 · 西岸巡禮","第二章 · 山區與德州","第三章 · 中部平原","第四章 · 東岸遠征","最終章 · 冠軍決戰"];
 /* [代碼, 隊名, 城市, 章節, 地圖x, 地圖y]，順序即攻略順序 */
 var CAMPAIGN=[
@@ -3499,7 +3577,7 @@ $("soundBtn2").addEventListener("click",function(){
 
 /* ===================== 即時對戰（MQTT WebSocket 訊息中繼） =====================
    傳輸層：透過公開 MQTT broker 的 WebSocket 中繼訊息，不走點對點直連，
-   因此不受雙方 NAT / 路由器 / 手機行動網路影響。同時連三個 broker 並行
+   因此不受雙方 NAT / 路由器 / 手機行動網路影響。同時連四個 broker 並行（443 埠優先）
    發布（任一通即可），訊息帶寄件者 client id 與序號去重，避免重複處理。
    房間碼對應 topic：nba-card-battle/room/<code>/host 與 .../guest，
    雙方訂閱對方 topic、發布到自己 topic；自動配對用 matchmaking topic。
@@ -3525,6 +3603,7 @@ var NET={
   joinWaitTimer:null,transportCallbacks:null
 };
 var MQTT_BROKERS=[
+  "wss://mqtt.eclipseprojects.io:443/mqtt", /* 443 埠最不容易被防火牆/行動網路擋，放最前面 */
   "wss://broker.emqx.io:8084/mqtt",
   "wss://broker.hivemq.com:8884/mqtt",
   "wss://test.mosquitto.org:8081/mqtt"
@@ -3568,7 +3647,7 @@ function ensureMQTT(cb){
 function anyBrokerConnected(){
   return NET.clients.some(function(c){return c.connected});
 }
-/* 確保至少一個 broker 連上；三個都連不上才回報失敗 */
+/* 確保至少一個 broker 連上；全部都連不上才回報失敗並引導按重新連線 */
 function ensureTransport(cb){
   ensureMQTT(function(){
     if(anyBrokerConnected()){cb();return}
@@ -4349,13 +4428,281 @@ function fallbackCopy(text){
   /* 邀請連結 ?room=房間碼：自動進房 */
   try{
     var room=new URLSearchParams(location.search).get("room");
-    if(room){
+    if(room&&!document.body.classList.contains("auth-locked")){
       showScreen("online");
       $("roomInput").value=room.toUpperCase();
       netStatus("偵測到邀請連結，正在加入房間 "+room.toUpperCase()+"…","warn");
       setTimeout(function(){joinRoom(room)},350);
     }
   }catch(e){}
+})();
+
+
+/* ===================== 本機帳號 + 存檔（localStorage） =====================
+   靜態頁面沒有後端：帳號與進度只存在這台裝置的這個瀏覽器。
+   密碼以隨機 salt + SHA-256 hash 保存，不存明文；用途是防同裝置誤開存檔。 */
+var AUTH_KEY="nba-card-game:accounts:v1";
+var AUTH_LAST_KEY="nba-card-game:last-account";
+var currentAccount=null;   /* 目前登入的帳號名稱（顯示用原名） */
+var authMode="login";      /* "login" | "register" */
+function authNorm(name){return (name||"").trim().toLowerCase()}
+function loadAccounts(){
+  try{
+    var raw=localStorage.getItem(AUTH_KEY);
+    var obj=raw?JSON.parse(raw):{};
+    return (obj&&typeof obj==="object"&&!Array.isArray(obj))?obj:{};
+  }catch(e){return {}}
+}
+function storeAccounts(obj){
+  try{localStorage.setItem(AUTH_KEY,JSON.stringify(obj));return true}
+  catch(e){return false}
+}
+function freshSave(){
+  return {coins:5000,collection:starterCollection(),totalPulls:0,pity:0,
+    campaignCleared:{},campaignSel:0,packType:"all",
+    difficulty:"starter",gameLen:4,soundOn:true,updatedAt:Date.now()};
+}
+function snapshotSave(){
+  return {
+    coins:coins,collection:collection,totalPulls:totalPulls,pity:pity,
+    campaignCleared:(typeof campaignCleared!=="undefined"&&campaignCleared)?campaignCleared:{},
+    campaignSel:(typeof campaignSel!=="undefined")?campaignSel:0,
+    packType:packType,difficulty:difficulty,gameLen:gameLen,soundOn:soundOn,
+    updatedAt:Date.now()
+  };
+}
+function saveGame(){
+  if(!currentAccount)return;
+  var accounts=loadAccounts();
+  var rec=accounts[authNorm(currentAccount)];
+  if(!rec)return;
+  rec.save=snapshotSave();
+  storeAccounts(accounts);
+}
+function applySave(save){
+  save=save||freshSave();
+  coins=(typeof save.coins==="number"&&isFinite(save.coins))?Math.max(0,Math.floor(save.coins)):5000;
+  collection={};
+  if(save.collection&&typeof save.collection==="object"){
+    Object.keys(save.collection).forEach(function(id){
+      var n=parseInt(save.collection[id],10);
+      if(n>0&&PLAYERS.some(function(p){return p.id===id}))collection[id]=n;
+    });
+  }
+  if(!Object.keys(collection).length)collection=starterCollection(); /* 防呆：避免無卡可選 */
+  totalPulls=Math.max(0,parseInt(save.totalPulls,10)||0);
+  pity=Math.min(29,Math.max(0,parseInt(save.pity,10)||0));
+  campaignCleared={};
+  if(save.campaignCleared&&typeof save.campaignCleared==="object"){
+    CAMPAIGN.forEach(function(t){if(save.campaignCleared[t.code])campaignCleared[t.code]=true});
+  }
+  campaignSel=Math.min(29,Math.max(0,parseInt(save.campaignSel,10)||0));
+  pendingStage=null;
+  if(PACKS[save.packType])packType=save.packType;
+  if(DIFF[save.difficulty])difficulty=save.difficulty;
+  gameLen=save.gameLen===2?2:4;
+  soundOn=save.soundOn!==false;
+  /* 同步設定 UI */
+  Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-diff")===difficulty)});
+  Array.prototype.forEach.call(document.querySelectorAll("#lenSeg button"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-len"),10)===gameLen)});
+  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(b){
+    b.classList.toggle("on",(b.getAttribute("data-sound")==="on")===soundOn)});
+  var sb2=$("soundBtn2");if(sb2)sb2.textContent="音效："+(soundOn?"開":"關");
+  lastPull=[];flippedCount=0;
+  $("revealArea").classList.add("hidden");
+}
+function sha256Hex(text){
+  function fallback(){
+    /* 無 crypto.subtle（非安全環境）時的備援 hash，仍不存明文 */
+    var h1=0xdeadbeef,h2=0x41c6ce57;
+    for(var r=0;r<64;r++){
+      for(var i=0;i<text.length;i++){
+        var ch=text.charCodeAt(i);
+        h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);
+      }
+      h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+      h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+    }
+    return "fb"+(h2>>>0).toString(16).padStart(8,"0")+(h1>>>0).toString(16).padStart(8,"0");
+  }
+  if(window.crypto&&crypto.subtle&&crypto.subtle.digest&&window.TextEncoder){
+    return crypto.subtle.digest("SHA-256",new TextEncoder().encode(text)).then(function(buf){
+      return Array.prototype.map.call(new Uint8Array(buf),function(b){
+        return b.toString(16).padStart(2,"0")}).join("");
+    }).catch(fallback);
+  }
+  return Promise.resolve(fallback());
+}
+function makeSalt(){
+  var a=new Uint8Array(12);
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(a);
+  else for(var i=0;i<a.length;i++)a[i]=Math.floor(Math.random()*256);
+  return Array.prototype.map.call(a,function(b){return b.toString(16).padStart(2,"0")}).join("");
+}
+function authError(msg,ok){
+  var el=$("authError");
+  el.textContent=msg||"";
+  el.classList.toggle("show",!!msg);
+  el.classList.toggle("ok",!!ok);
+}
+function setAuthMode(mode){
+  authMode=mode;
+  $("authTabLogin").classList.toggle("on",mode==="login");
+  $("authTabRegister").classList.toggle("on",mode==="register");
+  $("authPass2Wrap").classList.toggle("hidden",mode!=="register");
+  $("authTitle").textContent=mode==="register"?"註冊新帳號":"登入帳號";
+  $("authSub").textContent=mode==="register"
+    ?"取一個名稱、設一組密碼，就會建立你的存檔：13 張起始卡、5,000 金幣、攻略進度 0 / 30。"
+    :"輸入你註冊的名稱和密碼，載入你的存檔繼續玩。";
+  $("authSubmit").textContent=mode==="register"?"註冊並開始遊戲":"登入，載入存檔";
+  $("authPass").setAttribute("autocomplete",mode==="register"?"new-password":"current-password");
+  authError("");
+}
+function renderAuthAccounts(){
+  var accounts=loadAccounts();
+  var names=Object.keys(accounts).map(function(k){return accounts[k]})
+    .filter(function(r){return r&&r.name})
+    .sort(function(a,b){return (b.save&&b.save.updatedAt||0)-(a.save&&a.save.updatedAt||0)});
+  $("authAccounts").classList.toggle("hidden",!names.length);
+  $("authAccountRow").innerHTML=names.map(function(r){
+    var sv=r.save||{};
+    var owned=sv.collection?Object.keys(sv.collection).length:13;
+    var cleared=sv.campaignCleared?Object.keys(sv.campaignCleared).length:0;
+    return '<button type="button" data-auth-acct="'+esc(r.name)+'">'+esc(r.name)
+      +'<small>收藏 '+owned+' 張 · 攻略 '+cleared+'/30 · 金幣 '+(sv.coins!=null?sv.coins:5000)+'</small></button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-auth-acct]"),function(b){
+    b.addEventListener("click",function(){
+      setAuthMode("login");
+      $("authName").value=b.getAttribute("data-auth-acct");
+      $("authPass").value="";
+      $("authPass").focus();
+    });
+  });
+}
+function enterGame(name,save,isNew){
+  currentAccount=name;
+  try{localStorage.setItem(AUTH_LAST_KEY,name)}catch(e){}
+  applySave(save);
+  document.body.classList.remove("auth-locked");
+  $("authScreen").classList.add("hidden");
+  $("accountPill").innerHTML="帳號 <b>"+esc(name)+"</b>";
+  /* 即時對戰顯示名稱預設用帳號名稱 */
+  $("netName").value=name.slice(0,12);
+  if(typeof NET!=="undefined"&&NET)NET.myName=name.slice(0,12);
+  draftContext="cpu";pendingStage=null;
+  renderPacks();renderGachaInfo();updateCoins();
+  startDraft("cpu");
+  saveGame();
+  /* 邀請連結 ?room=房間碼：登入後自動進房 */
+  var room=null;
+  try{room=new URLSearchParams(location.search).get("room")}catch(e){}
+  if(room){
+    showScreen("online");
+    $("roomInput").value=room.toUpperCase();
+    netStatus("偵測到邀請連結，正在加入房間 "+room.toUpperCase()+"…","warn");
+    setTimeout(function(){joinRoom(room)},350);
+  }else{
+    showScreen("draft");
+  }
+  toast(isNew
+    ?"歡迎，"+name+"！已建立存檔：13 張起始卡 + 5,000 金幣"
+    :"歡迎回來，"+name+"！存檔已載入：收藏 "+ownedCount()+" 張、攻略 "+campaignClearedCount()+"/30、金幣 "+coins);
+  beep(880,.12,"triangle",.1);
+}
+function logoutGame(){
+  saveGame();
+  try{
+    if(typeof NET!=="undefined"&&NET&&(NET.role||NET.matching||NET.connected)){
+      sendNet({t:"leave"});cleanupNet();NET.inGame=false;
+    }
+  }catch(e){}
+  try{cancelAutoTimer()}catch(e){}
+  currentAccount=null;
+  $("overlay").classList.add("hidden");
+  $("cardOverlay").classList.add("hidden");
+  $("screen-battle").classList.add("hidden");
+  /* 回到未登入的預設狀態，避免下一個帳號看到上一位的進度 */
+  applySave(freshSave());
+  draftContext="cpu";pendingStage=null;
+  startDraft("cpu");renderPacks();renderGachaInfo();
+  document.body.classList.add("auth-locked");
+  $("authScreen").classList.remove("hidden");
+  setAuthMode("login");
+  $("authPass").value="";$("authPass2").value="";
+  renderAuthAccounts();
+  window.scrollTo({top:0});
+  toast("已登出，存檔已保存。下次登入同一帳號就能接著玩。");
+}
+function handleAuthSubmit(e){
+  e.preventDefault();
+  var name=$("authName").value.trim();
+  var pass=$("authPass").value;
+  var accounts=loadAccounts();
+  var key=authNorm(name);
+  if(name.length<2){authError("帳號名稱至少要 2 個字元。");$("authName").focus();return}
+  if(pass.length<4){authError("密碼至少要 4 個字元。");$("authPass").focus();return}
+  var btn=$("authSubmit");btn.disabled=true;
+  function done(){btn.disabled=false}
+  if(authMode==="register"){
+    if(accounts[key]){
+      done();
+      authError("「"+accounts[key].name+"」這個名稱已經被註冊了。請換一個名稱，或切換到「登入」用原本的密碼進入。");
+      return;
+    }
+    if(pass!==$("authPass2").value){
+      done();authError("兩次輸入的密碼不一樣，請再確認一次。");$("authPass2").focus();return;
+    }
+    var salt=makeSalt();
+    sha256Hex(salt+":"+pass).then(function(hash){
+      var acc=loadAccounts();
+      if(acc[key]){done();authError("這個名稱剛被註冊了，請換一個名稱或直接登入。");return}
+      acc[key]={name:name,salt:salt,hash:hash,createdAt:Date.now(),save:freshSave()};
+      if(!storeAccounts(acc)){
+        done();authError("存檔寫入失敗：瀏覽器可能封鎖了本機儲存（例如無痕模式），請換一般視窗再試。");return;
+      }
+      done();
+      enterGame(name,acc[key].save,true);
+    });
+  }else{
+    var rec=accounts[key];
+    if(!rec){
+      done();
+      authError("找不到「"+name+"」這個帳號。名稱打錯了嗎？還沒註冊的話，切換到「註冊新帳號」建立存檔。");
+      return;
+    }
+    sha256Hex(rec.salt+":"+pass).then(function(hash){
+      done();
+      if(hash!==rec.hash){
+        authError("密碼錯誤，無法載入「"+rec.name+"」的存檔。請確認密碼後再試一次。");
+        $("authPass").value="";$("authPass").focus();
+        return;
+      }
+      enterGame(rec.name,rec.save,false);
+    });
+  }
+}
+(function initAuth(){
+  $("authTabLogin").addEventListener("click",function(){setAuthMode("login")});
+  $("authTabRegister").addEventListener("click",function(){setAuthMode("register")});
+  $("authForm").addEventListener("submit",handleAuthSubmit);
+  $("logoutBtn").addEventListener("click",logoutGame);
+  /* 設定變更也存檔 */
+  ["diffSeg","lenSeg","soundSeg"].forEach(function(id){
+    $(id).addEventListener("click",function(){setTimeout(saveGame,0)});
+  });
+  document.addEventListener("visibilitychange",function(){
+    if(document.visibilityState==="hidden")saveGame();
+  });
+  window.addEventListener("beforeunload",saveGame);
+  var last="";
+  try{last=localStorage.getItem(AUTH_LAST_KEY)||""}catch(e){}
+  var hasAccounts=Object.keys(loadAccounts()).length>0;
+  setAuthMode(hasAccounts?"login":"register");
+  if(last)$("authName").value=last;
+  renderAuthAccounts();
 })();
 
 </script>

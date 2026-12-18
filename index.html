@@ -1,0 +1,3429 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>NBA 卡牌對戰遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+  :root{
+    --bg:#e9edf4; --surface:#ffffff; --surface2:#f2f5fa; --ink:#131a28; --muted:#5b6a80;
+    --line:#d5dce8; --accent:#e85d04; --accent2:#1d4ed8; --good:#15803d; --bad:#dc2626;
+    --gold:#b8860b; --shadow:0 10px 30px rgba(15,23,42,.12);
+    --stage:#0d1526; --stage2:#16233d;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f1a; --surface:#141d2e; --surface2:#1a2539; --ink:#eef3fb; --muted:#9db0c9;
+      --line:#2a3a55; --accent:#ff7a1a; --accent2:#5b8cff; --good:#4ade80; --bad:#f87171;
+      --gold:#f5c542; --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .cond{font-family:"Barlow Condensed","Noto Sans TC",sans-serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:14px 14px 28px}
+  button{font-family:inherit;cursor:pointer}
+  button:disabled{cursor:not-allowed;opacity:.45}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+  /* ---------- draft header ---------- */
+  .hero{
+    background:linear-gradient(120deg,#0d1526 0%,#16294d 58%,#7a2d05 130%);
+    color:#fff;border-radius:18px;padding:20px 20px 16px;position:relative;overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .hero::after{
+    content:"";position:absolute;right:-70px;top:-70px;width:230px;height:230px;border-radius:50%;
+    border:26px solid rgba(255,255,255,.07);box-shadow:inset 0 0 0 3px rgba(255,255,255,.06);
+  }
+  .hero h1{margin:0;font-size:clamp(26px,5vw,40px);font-weight:900;letter-spacing:.02em;position:relative;z-index:1}
+  .hero h1 .hl{color:#ffb25e}
+  .hero p{margin:6px 0 0;color:#c7d5ec;font-size:14.5px;line-height:1.65;max-width:640px;position:relative;z-index:1}
+  .hero .rules{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;position:relative;z-index:1}
+  .hero .rules span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:700}
+
+  .controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;margin:16px 2px 4px}
+  .ctl label{display:block;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.12em;margin-bottom:6px}
+  .seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px;gap:3px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-weight:800;font-size:14px;padding:7px 14px;border-radius:9px;min-height:38px}
+  .seg button.on{background:var(--ink);color:var(--bg)}
+  .seg button small{display:block;font-size:10.5px;font-weight:600;opacity:.75}
+  .filters{display:flex;flex-wrap:wrap;gap:7px;margin:14px 2px 12px}
+  .filters button{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-weight:800;border-radius:999px;padding:7px 16px;font-size:14px;min-height:38px}
+  .filters button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  /* ---------- player cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .grid>*{min-width:0}
+  .pcard-wrap{width:100%;min-width:0;display:block}
+  @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .pcard{
+    position:relative;text-align:left;border-radius:16px;padding:0;overflow:hidden;width:100%;
+    aspect-ratio:5/7;display:flex;flex-direction:column;
+    background:var(--surface);border:2px solid var(--line);color:var(--ink);
+    transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .pcard:hover{transform:translateY(-3px)}
+  .pcard .photo{
+    position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+  }
+  .pcard .photo img{width:100%;height:100%;object-fit:cover;object-position:var(--pos,center 16%);display:block;filter:var(--fx,none)}
+  .pcard .editionbadge{background:rgba(232,93,4,.88);border:1px solid rgba(255,255,255,.5);border-radius:7px;padding:2px 8px;font-weight:900;font-size:11.5px;color:#fff;white-space:nowrap}
+  .pcard.parallel{border-color:#f5c542;box-shadow:0 0 0 1px #f5c542,0 8px 26px rgba(245,197,66,.4)}
+  .pcard.parallel .editionbadge{background:linear-gradient(90deg,#8a6108,#d9a521);border-color:#ffe9a8}
+  .searchrow{display:flex;flex-wrap:wrap;gap:8px;margin:14px 2px 4px;align-items:center}
+  .searchrow input[type="search"]{
+    flex:1 1 200px;min-width:0;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:10px 14px;font-size:15px;font-family:inherit;font-weight:600;min-height:44px;
+  }
+  .searchrow select{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:12px;padding:10px 10px;font-size:14px;font-family:inherit;font-weight:800;min-height:44px;
+  }
+  .loadmore{display:flex;justify-content:center;margin:16px 0 4px}
+  .loadmore button{min-width:min(340px,90vw)}
+  .pcard .photo .photograd{
+    position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(5,10,20,.34) 0%,transparent 34%,transparent 62%,rgba(5,10,20,.55) 100%);
+  }
+  .pcard .toprow{
+    position:absolute;top:0;left:0;right:0;z-index:2;
+    display:flex;justify-content:space-between;align-items:flex-start;padding:9px 10px;
+  }
+  .pcard .ovr{
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:34px;line-height:.85;color:#fff;
+    background:rgba(8,13,24,.55);border:1.5px solid rgba(255,255,255,.55);border-radius:11px;
+    padding:5px 9px 4px;text-align:center;backdrop-filter:blur(2px);
+  }
+  .pcard .ovr small{display:block;font-size:9.5px;letter-spacing:.22em;font-weight:700;opacity:.9}
+  .pcard.r-legend .ovr{background:linear-gradient(150deg,#8a6108,#d9a521);border-color:#ffe9a8;color:#fff8e1}
+  .pcard .badges{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+  .pcard .yearbadge{
+    background:#f5c542;color:#231a02;border-radius:7px;padding:2px 8px;
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:15px;letter-spacing:.06em;line-height:1.25;white-space:nowrap;
+    box-shadow:0 2px 8px rgba(0,0,0,.35);
+  }
+  .pcard .posbadge{background:rgba(8,13,24,.55);border:1px solid rgba(255,255,255,.45);border-radius:7px;padding:2px 8px;font-weight:800;font-size:12.5px;color:#fff}
+  .pcard .raritytag{
+    position:absolute;left:10px;bottom:8px;z-index:2;color:#fff;font-size:11px;font-weight:900;letter-spacing:.16em;
+    background:rgba(8,13,24,.55);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:2px 10px;
+  }
+  .pcard.r-legend .raritytag{background:linear-gradient(90deg,#8a6108,#d9a521);border-color:#ffe9a8}
+  .pcard.r-star .raritytag{background:rgba(150,20,170,.72)}
+  .pcard.r-elite .raritytag{background:rgba(29,78,216,.72)}
+  .pcard .countbadge{
+    position:absolute;right:10px;bottom:8px;z-index:2;background:#131a28;color:#ffd166;
+    font-weight:900;font-size:12px;border-radius:999px;padding:2px 10px;border:1px solid rgba(255,209,102,.6);
+  }
+  .pcard.locked .photo img{filter:grayscale(1) brightness(.5) contrast(.92)}
+  .pcard.locked .nm,.pcard.locked .en{color:var(--muted)}
+  .pcard .body{padding:8px 12px 9px;flex:none}
+  .pcard .namerow{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .pcard .nm{font-weight:900;font-size:16.5px;line-height:1.25;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .salary{font-size:11.5px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .pcard .salary b{color:var(--accent);font-family:"Barlow Condensed",sans-serif;font-size:19px;font-weight:800}
+  .pcard.ed-classic .salary,.pcard.ed-late .salary{color:#7a6742}
+  .pcard .en{color:var(--muted);font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .skill{margin-top:6px;font-size:12px;font-weight:800;color:var(--accent)}
+  .pcard .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:9px;text-align:center}
+  .pcard .stats div{background:var(--surface2);border-radius:8px;padding:4px 0 3px}
+  .pcard .stats b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:17px;line-height:1}
+  .pcard .stats i{font-style:normal;font-size:10px;color:var(--muted);font-weight:700}
+  .pcard .costrow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;font-weight:800;color:var(--muted)}
+  .pcard .cost{color:var(--ink);font-size:14px}
+  .pcard .cost b{color:var(--accent);font-family:"Barlow Condensed",sans-serif;font-size:19px}
+  .pcard.r-legend{border-color:#d9a521;box-shadow:0 0 0 1px #d9a521,0 8px 22px rgba(217,165,33,.25)}
+  .pcard.r-star{border-color:#c026d3}
+  .pcard.r-elite{border-color:#2563eb}
+  .pcard .rarity{font-size:10.5px;font-weight:900;letter-spacing:.14em}
+  .pcard.r-legend .rarity{color:#b8860b}
+  .pcard.r-star .rarity{color:#c026d3}
+  .pcard.r-elite .rarity{color:#2563eb}
+  .pcard.r-pro .rarity{color:var(--muted)}
+  .pcard.picked{border-color:var(--good);box-shadow:0 0 0 2px var(--good),var(--shadow)}
+  .pcard .check{
+    position:absolute;top:64px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;
+    background:var(--good);color:#fff;font-weight:900;display:none;align-items:center;justify-content:center;font-size:16px;
+    box-shadow:0 3px 10px rgba(0,0,0,.35);
+  }
+  .pcard.picked .check{display:flex}
+  @media (prefers-reduced-motion: reduce){.pcard{transition:none}.pcard:hover{transform:none}}
+
+  /* ===== Topps 風格：每個版本一種卡面設計 + 不同動作照片 ===== */
+  .pcard .posetag{
+    position:absolute;right:10px;bottom:8px;z-index:2;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;
+    background:rgba(8,13,24,.62);border:1px solid rgba(255,255,255,.45);border-radius:999px;padding:2px 10px;
+  }
+  .pcard .countbadge{right:auto;left:10px;bottom:auto;top:66px}
+  .pcard .body{border-top:4px solid var(--c1);position:relative}
+  .pcard .seriesrow{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px}
+  .pcard .seriestag{
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:12px;letter-spacing:.1em;
+    color:var(--c1);text-transform:uppercase;white-space:nowrap;
+    min-width:0;overflow:hidden;text-overflow:ellipsis;
+  }
+  .pcard .teamtag{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:13px;letter-spacing:.1em;color:var(--muted);flex:none}
+  .pcard .hoftag{margin-left:auto;flex:none;background:linear-gradient(90deg,#8a6108,#d9a521);color:#fff8e1;border:1px solid #ffe9a8;border-radius:999px;padding:1px 9px;font-size:10.5px;font-weight:900;letter-spacing:.14em;white-space:nowrap}
+  .pcard .framefx{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+  /* 旗艦代表卡：白框 + 球隊色名牌（Topps Flagship） */
+  .pcard.ed-base .photo{box-shadow:inset 0 0 0 7px #f7f8fa,inset 0 0 0 9px rgba(10,16,28,.18)}
+  .pcard.ed-base .toprow{padding:14px 15px}
+  .pcard.ed-base .raritytag{left:15px;bottom:13px}
+  .pcard.ed-base .posetag{right:15px;bottom:13px}
+
+  /* 新秀卡：RC 盾牌 + 斜切球隊色角標 */
+  .pcard .rcshield{
+    position:absolute;left:10px;top:66px;z-index:3;width:40px;height:44px;color:#fff;text-align:center;
+    font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:19px;line-height:1;padding-top:7px;
+    background:linear-gradient(160deg,var(--c1),var(--c2));border:2px solid #fff;
+    clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);
+    filter:drop-shadow(0 3px 6px rgba(0,0,0,.45));
+  }
+  .pcard .rcshield small{display:block;font-size:8px;letter-spacing:.14em;font-weight:700}
+  .pcard.ed-origin .framefx{
+    background:linear-gradient(115deg,var(--c1) 0 34px,transparent 34px),
+               linear-gradient(295deg,var(--c1) 0 26px,transparent 26px);
+    opacity:.92;
+  }
+  .pcard.ed-origin .countbadge{top:116px}
+
+  /* 崛起／黃金年代：滿版出血 + 直式系列字（Stadium Club 風） */
+  .pcard .vertname{
+    position:absolute;right:7px;top:50%;z-index:2;transform:translateY(-50%) rotate(180deg);
+    writing-mode:vertical-rl;font-family:"Barlow Condensed",sans-serif;font-weight:800;
+    font-size:17px;letter-spacing:.34em;color:rgba(255,255,255,.92);
+    text-shadow:0 2px 8px rgba(0,0,0,.75);pointer-events:none;
+  }
+  .pcard.ed-rise .framefx{background:linear-gradient(90deg,transparent 78%,rgba(5,10,20,.42))}
+  .pcard.ed-rise .posetag{right:34px}
+
+  /* 全明星系列：星點網紋 + 紫金框 */
+  .pcard.ed-allstar{border-color:#7c3aed}
+  .pcard.ed-allstar .photo{box-shadow:inset 0 0 0 3px #f5c542,inset 0 0 0 6px #4c1d95}
+  .pcard.ed-allstar .framefx{
+    background-image:radial-gradient(rgba(255,215,110,.5) 1.6px,transparent 1.7px),
+                     radial-gradient(rgba(255,255,255,.35) 1.1px,transparent 1.2px);
+    background-size:26px 26px,18px 18px;background-position:0 0,9px 12px;
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 42%,transparent 68%,#000 100%);
+            mask-image:linear-gradient(180deg,#000 0%,transparent 42%,transparent 68%,#000 100%);
+  }
+  .pcard.ed-allstar .seriestag{color:#7c3aed}
+
+  /* 經典對決：復古雙線框 + 半調網點 + 暖色調 */
+  .pcard.ed-classic .photo{box-shadow:inset 0 0 0 5px #efe3c8,inset 0 0 0 7px #8a6d3b,inset 0 0 0 12px rgba(239,227,200,.55)}
+  .pcard.ed-classic .framefx{
+    background-image:radial-gradient(rgba(40,26,8,.28) 1px,transparent 1.15px);
+    background-size:5px 5px;mix-blend-mode:multiply;
+  }
+  .pcard.ed-classic .body{background:#f7efdb;color:#2b2110}
+  .pcard.ed-classic .en,.pcard.ed-classic .costrow{color:#7a6742}
+  .pcard.ed-classic .stats div{background:#efe3c8}
+  .pcard.ed-classic .stats i{color:#7a6742}
+  .pcard.ed-classic .cost{color:#2b2110}
+  .pcard.ed-classic .seriestag{color:#8a6d3b}
+
+  /* 季後賽英雄：暗場聚光 + 金色內框 */
+  .pcard.ed-playoff{border-color:#d9a521}
+  .pcard.ed-playoff .photo{box-shadow:inset 0 0 0 3px #f5c542}
+  .pcard.ed-playoff .framefx{
+    background:radial-gradient(ellipse 78% 62% at 50% 30%,transparent 46%,rgba(3,6,14,.62) 100%),
+               linear-gradient(180deg,rgba(245,197,66,.16),transparent 34%);
+  }
+  .pcard.ed-playoff .seriestag{color:#b8860b}
+
+  /* 告別球季／近年系列：Heritage 米色厚邊 + 復古色帶 */
+  .pcard.ed-late .photo{box-shadow:inset 0 0 0 10px #f3ead2,inset 0 0 0 12px var(--c1)}
+  .pcard.ed-late .toprow{padding:16px 17px}
+  .pcard.ed-late .raritytag{left:17px;bottom:15px}
+  .pcard.ed-late .posetag{right:17px;bottom:15px}
+  .pcard.ed-late .countbadge{left:17px;top:74px}
+  .pcard.ed-late .body{background:#faf3df;color:#2b2110}
+  .pcard.ed-late .en,.pcard.ed-late .costrow{color:#7a6742}
+  .pcard.ed-late .stats div{background:#f0e4c4}
+  .pcard.ed-late .stats i{color:#7a6742}
+  .pcard.ed-late .cost{color:#2b2110}
+  .pcard.ed-late .nm{font-family:Georgia,"Noto Serif TC","Songti TC",serif;letter-spacing:.02em}
+
+  /* 金閃平行版：金色折射稜鏡（Refractor） */
+  .pcard.ed-parallel .photo{box-shadow:inset 0 0 0 3px #ffe9a8,inset 0 0 0 6px #d9a521}
+  .pcard.ed-parallel .framefx{
+    background:
+      repeating-linear-gradient(115deg,rgba(255,233,168,.14) 0 7px,rgba(190,140,255,.10) 7px 14px,rgba(120,220,255,.10) 14px 21px),
+      linear-gradient(115deg,transparent 30%,rgba(255,240,190,.5) 48%,rgba(190,140,255,.3) 58%,transparent 72%);
+  }
+  .pcard.ed-parallel .seriestag{color:#b8860b}
+  .reveal-card .pcard.ed-parallel .framefx{animation:foil 2.8s ease infinite}
+  @media (prefers-reduced-motion: reduce){.reveal-card .pcard.ed-parallel .framefx{animation:none}}
+  @media(max-width:560px){
+    .pcard .seriestag{font-size:11px;letter-spacing:.04em}
+    .pcard .teamtag{font-size:12px}
+    .pcard .posetag,.pcard .raritytag{font-size:10.5px;padding:2px 8px}
+  }
+
+  /* ---------- draft tray ---------- */
+  .tray{
+    position:sticky;bottom:0;z-index:20;margin-top:16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:16px 16px 0 0;
+    box-shadow:0 -8px 30px rgba(10,15,26,.16);padding:12px 14px;
+    padding-bottom:calc(12px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .slots{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  .slot{
+    border:1.5px dashed var(--line);border-radius:11px;min-height:52px;padding:6px 8px;
+    display:flex;flex-direction:row;align-items:center;gap:7px;background:var(--surface2);
+    font-size:12px;color:var(--muted);font-weight:700;text-align:left;width:100%;min-width:0;
+  }
+  .slot .sph{width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:center 14%;flex:none;border:2px solid var(--c1,#ccc)}
+  .slot .stx{display:flex;flex-direction:column;justify-content:center;min-width:0}
+  .slot.filled{border-style:solid;border-color:var(--c1);color:var(--ink);background:var(--surface)}
+  .slot .spos{font-size:10px;font-weight:900;letter-spacing:.06em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot .snm{font-weight:900;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .slot .scost{font-size:11px;color:var(--muted)}
+  .trayrow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:11px}
+  .capwrap{flex:1 1 220px;min-width:200px}
+  .caplabel{display:flex;justify-content:space-between;font-size:12.5px;font-weight:800;color:var(--muted);margin-bottom:4px}
+  .caplabel b{color:var(--ink)}
+  .capbar{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .capfill{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#e85d04);border-radius:99px;transition:width .25s ease}
+  .capfill.over{background:var(--bad)}
+  .synergy{font-size:12px;color:var(--muted);font-weight:700;margin-top:6px;line-height:1.5}
+  .synergy b{color:var(--good)}
+  .traybtns{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    font-weight:900;font-size:14.5px;border-radius:12px;padding:11px 18px;min-height:46px;
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-size:16px;padding:11px 26px;box-shadow:0 8px 20px rgba(232,93,4,.35)}
+  .btn.primary:disabled{box-shadow:none}
+  .trayhint{font-size:12.5px;font-weight:800;color:var(--bad);width:100%}
+  .trayhint:empty{display:none}
+
+  /* ---------- battle ---------- */
+  .hidden{display:none !important}
+  .scoreboard{
+    background:linear-gradient(120deg,#0d1526,#1a2c4f);color:#fff;border-radius:16px;
+    padding:12px 16px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .sb-team{font-weight:900;font-size:15px}
+  .sb-team small{display:block;color:#9db4d8;font-weight:700;font-size:11px;letter-spacing:.14em}
+  .sb-right{text-align:right}
+  .sb-score{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:clamp(38px,8vw,56px);line-height:1;text-align:center}
+  .sb-score .dash{color:#5f7aa8;margin:0 6px}
+  .sb-mid{text-align:center}
+  .sb-clock{font-weight:900;font-size:13px;color:#ffb25e;letter-spacing:.08em}
+  .mombar{height:6px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:6px;overflow:hidden}
+  .momfill{height:100%;width:0;background:linear-gradient(90deg,#ffb25e,#ff5d1a);transition:width .4s ease}
+  .momlabel{font-size:10px;color:#9db4d8;font-weight:800;letter-spacing:.1em;margin-top:3px}
+  .scorepop{animation:pop .45s ease}
+  @keyframes pop{40%{transform:scale(1.22);color:#ffb25e}}
+
+  .stage{
+    margin-top:12px;border-radius:18px;position:relative;overflow:hidden;color:#fff;
+    background:
+      radial-gradient(ellipse 90% 55% at 50% -10%, rgba(255,190,110,.28), transparent 60%),
+      linear-gradient(180deg,#0a1222 0%,#12203c 52%,#3a2413 52.2%,#6b4423 100%);
+    min-height:330px;box-shadow:var(--shadow);
+  }
+  .stage .floor{
+    position:absolute;left:-10%;right:-10%;bottom:-46%;height:78%;
+    background:
+      repeating-linear-gradient(90deg, rgba(0,0,0,.13) 0 2px, transparent 2px 74px),
+      linear-gradient(180deg,#8a5a30,#5f3c1d);
+    transform:perspective(420px) rotateX(58deg);transform-origin:top;
+    border-top:3px solid rgba(255,255,255,.55);
+  }
+  .stage .circle{
+    position:absolute;left:50%;bottom:6%;width:190px;height:190px;border:3px solid rgba(255,255,255,.5);
+    border-radius:50%;transform:translateX(-50%) scaleY(.42);
+  }
+  .hoop{position:absolute;left:50%;top:26px;transform:translateX(-50%);z-index:3;text-align:center}
+  .hoop .board{width:86px;height:52px;border:3px solid rgba(255,255,255,.85);border-radius:4px;background:rgba(190,220,255,.16);margin:0 auto;position:relative}
+  .hoop .board::after{content:"";position:absolute;left:50%;bottom:6px;width:34px;height:24px;border:2.5px solid #ff7a1a;transform:translateX(-50%)}
+  .hoop .rim{width:40px;height:9px;border:3.5px solid #ff5d1a;border-radius:50%;margin:-4px auto 0;background:rgba(255,93,26,.15)}
+  .hoop .net{width:30px;height:30px;margin:0 auto;background:
+    repeating-linear-gradient(115deg,transparent 0 5px,rgba(255,255,255,.75) 5px 6.5px),
+    repeating-linear-gradient(-115deg,transparent 0 5px,rgba(255,255,255,.75) 5px 6.5px);
+    clip-path:polygon(0 0,100% 0,78% 100%,22% 100%);}
+  .stagecards{
+    position:relative;z-index:4;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;
+    align-items:end;padding:118px 14px 20px;max-width:760px;margin:0 auto;
+  }
+  .stagecard{max-width:202px;width:100%;min-width:0}
+  .stagecard.right{justify-self:end}
+  .stagecard .pcard{aspect-ratio:5/6.1;cursor:pointer}
+  .stagecard .pcard:hover{transform:none}
+  .stagecard .vertname,.stagecard .rcshield{display:none}
+  .stagecard .ovr{font-size:27px;padding:4px 8px 3px}
+  .stagecard .skill{display:none}
+  .stagecard .yearbadge{font-size:13px}
+  .stagecard .costrow{font-size:11.5px;white-space:nowrap}
+  .stagecard .en{font-size:10.5px}
+  .stagecard .stats{display:none}
+  .stagecard .role{
+    text-align:center;font-weight:900;font-size:12px;letter-spacing:.14em;margin-bottom:6px;
+    color:#ffd9ad;text-shadow:0 2px 6px rgba(0,0,0,.6);
+  }
+  .stagecard.atk .pcard{box-shadow:0 0 0 3px #ffb25e,0 14px 34px rgba(0,0,0,.5)}
+  .stagecard.def .pcard{box-shadow:0 0 0 3px #5b8cff,0 14px 34px rgba(0,0,0,.5)}
+  .vsbadge{
+    align-self:center;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:30px;
+    width:56px;height:56px;border-radius:50%;background:#e85d04;color:#fff;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(0,0,0,.45);
+    border:3px solid rgba(255,255,255,.8);
+  }
+  #ball{
+    position:absolute;z-index:6;width:28px;height:28px;border-radius:50%;left:24%;top:62%;
+    background:
+      linear-gradient(90deg,transparent 46%,rgba(60,25,0,.75) 46% 54%,transparent 54%),
+      linear-gradient(0deg,transparent 46%,rgba(60,25,0,.75) 46% 54%,transparent 54%),
+      radial-gradient(circle at 34% 30%,#ffb25e,#e85d04 62%,#b44402);
+    border:1.5px solid rgba(60,25,0,.7);box-shadow:0 6px 14px rgba(0,0,0,.45);
+    opacity:0;pointer-events:none;
+  }
+  #splash{
+    position:absolute;z-index:7;left:0;right:0;top:38%;text-align:center;pointer-events:none;
+    font-weight:900;font-size:clamp(30px,7.5vw,54px);letter-spacing:.04em;color:#fff;
+    text-shadow:0 4px 0 rgba(0,0,0,.35),0 10px 34px rgba(0,0,0,.65);opacity:0;
+  }
+  #splash.show{animation:splash .95s ease forwards}
+  #splash.good{color:#ffd166}
+  #splash.bad{color:#ff8fa3}
+  @keyframes splash{0%{opacity:0;transform:scale(.6)}22%{opacity:1;transform:scale(1.12)}40%{transform:scale(1)}78%{opacity:1}100%{opacity:0;transform:scale(1.02) translateY(-8px)}}
+  @media (prefers-reduced-motion: reduce){#splash.show{animation-duration:.01s}.scorepop{animation:none}}
+
+  .turnpanel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;box-shadow:var(--shadow)}
+  .turnhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .turntitle{font-size:19px;font-weight:900;margin:0}
+  .turnhint{color:var(--muted);font-size:13.5px;margin:3px 0 0;line-height:1.55}
+  .minibtns{display:flex;gap:7px}
+  .minibtn{border:1px solid var(--line);background:var(--surface2);color:var(--muted);border-radius:9px;font-weight:800;font-size:12.5px;padding:6px 12px;min-height:36px}
+  .picklabel{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.12em;margin:14px 0 7px}
+  .lineup{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  .mini{
+    border:2px solid var(--line);background:var(--surface2);border-radius:12px;padding:8px 6px 7px;
+    text-align:center;color:var(--ink);position:relative;min-height:74px;width:100%;
+  }
+  .mini .mph{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 14%;display:block;margin:0 auto 4px;border:2px solid var(--line);background:var(--surface)}
+  .mini .mpos{font-size:9.5px;font-weight:900;letter-spacing:.02em;color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .mnm{font-weight:900;font-size:13.5px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .movr{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:14px;color:var(--muted)}
+  .mini .mpts{position:absolute;top:5px;right:6px;background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:900;border-radius:99px;padding:1px 7px}
+  .mini .stam{height:5px;border-radius:99px;background:var(--line);margin-top:6px;overflow:hidden}
+  .mini .stam i{display:block;height:100%;background:var(--good);border-radius:99px;transition:width .3s ease}
+  .mini .stam i.low{background:var(--bad)}
+  .mini.sel{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 1px var(--accent)}
+  .mini:disabled{opacity:.85;cursor:default}
+  .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:12px}
+  @media(min-width:720px){.actions{grid-template-columns:repeat(4,1fr)}}
+  .act{
+    text-align:left;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:14px;padding:12px 13px;min-height:88px;transition:transform .12s ease,border-color .12s ease;
+  }
+  .act:hover:not(:disabled){transform:translateY(-2px);border-color:var(--accent)}
+  .act .at{font-weight:900;font-size:16.5px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .act .pct{font-family:"Barlow Condensed",sans-serif;font-size:23px;color:var(--accent);font-weight:800;white-space:nowrap}
+  .act .ad{font-size:12px;color:var(--muted);line-height:1.5;margin-top:4px;font-weight:600}
+  .act .am{font-size:11px;font-weight:900;color:var(--muted);margin-top:7px;letter-spacing:.05em}
+  .acebtn{
+    width:100%;margin-top:10px;border:0;border-radius:14px;padding:13px;min-height:52px;
+    background:linear-gradient(90deg,#b8860b,#e85d04);color:#fff;font-weight:900;font-size:16px;
+    box-shadow:0 8px 22px rgba(232,93,4,.4);
+  }
+  .acebtn.armed{background:linear-gradient(90deg,#15803d,#16a34a)}
+  .acebtn small{display:block;font-size:12px;font-weight:700;opacity:.9}
+
+  .below{display:grid;gap:12px;margin-top:12px}
+  @media(min-width:860px){.below{grid-template-columns:1fr 1.25fr}}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .panel h3{margin:0 0 10px;font-size:15px;font-weight:900;letter-spacing:.04em}
+  .cpurow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+  .log{list-style:none;margin:0;padding:0;max-height:264px;overflow-y:auto;display:flex;flex-direction:column;gap:7px}
+  .log li{background:var(--surface2);border-radius:10px;padding:8px 11px;font-size:13.5px;line-height:1.55;font-weight:600}
+  .log li .q{font-size:10.5px;font-weight:900;color:var(--accent);letter-spacing:.1em;display:block}
+  .log li.good{box-shadow:inset 3px 0 0 var(--good)}
+  .log li.bad{box-shadow:inset 3px 0 0 var(--bad)}
+  .log li.sys{box-shadow:inset 3px 0 0 var(--accent2);color:var(--muted)}
+
+  /* ---------- modal ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:50;background:rgba(6,10,20,.68);backdrop-filter:blur(3px);
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    padding-bottom:calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .modal{
+    background:var(--surface);color:var(--ink);border-radius:20px;max-width:560px;width:100%;
+    max-height:88vh;overflow-y:auto;padding:24px 22px;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center;
+  }
+  .modal h2{margin:0;font-size:30px;font-weight:900}
+  .modal .bigscore{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:64px;line-height:1.05;margin:8px 0}
+  .modal .sub{color:var(--muted);font-weight:700;line-height:1.6}
+  .modal .mvp{
+    margin:14px auto 4px;background:linear-gradient(120deg,rgba(217,165,33,.16),rgba(232,93,4,.14));
+    border:1.5px solid #d9a521;border-radius:14px;padding:11px 14px;font-weight:900;
+  }
+  .statcols{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin-top:16px}
+  .statcols h4{margin:0 0 7px;font-size:13px;letter-spacing:.1em;color:var(--muted)}
+  .statcols table{width:100%;border-collapse:collapse;font-size:13px}
+  .statcols td,.statcols th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:700}
+  .statcols td:first-child,.statcols th:first-child{text-align:left;font-weight:900}
+  .modalbtns{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    transform:translateX(-50%) translateY(20px);z-index:60;background:#131a28;color:#fff;font-weight:800;
+    padding:11px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s ease;font-size:14px;
+    box-shadow:0 14px 34px rgba(0,0,0,.4);max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:560px){
+    .stage{min-height:300px}
+    .stagecards{padding:104px 8px 16px;gap:4px}
+    .vsbadge{width:42px;height:42px;font-size:22px}
+    .pcard .nm{font-size:14.5px}
+    .mini .mnm{font-size:11.5px}
+    .slot .snm{font-size:11.5px}
+    .slot .sph{display:none}
+    .slot{padding:6px 5px;gap:0}
+    .slot .spos{font-size:9px;letter-spacing:0}
+    .slot .scost{font-size:10px}
+    .slots{gap:5px}
+    .statcols{grid-template-columns:1fr}
+  }
+
+  /* ---------- mode tabs ---------- */
+  .modetabs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .modetabs .mtab{
+    border:1.5px solid var(--line);background:var(--surface);color:var(--muted);
+    font-weight:900;font-size:15px;border-radius:999px;padding:9px 20px;min-height:44px;
+  }
+  .modetabs .mtab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .coinpill{
+    margin-left:auto;background:linear-gradient(120deg,#8a6108,#d9a521);color:#fff8e1;
+    font-weight:900;border-radius:999px;padding:8px 16px;font-size:14.5px;box-shadow:0 6px 16px rgba(217,165,33,.35);
+  }
+  .gridcount{font-size:12.5px;font-weight:800;color:var(--muted);margin:0 2px 10px}
+  .emptybox{
+    grid-column:1/-1;text-align:center;background:var(--surface);border:1.5px dashed var(--line);
+    border-radius:16px;padding:30px 18px;color:var(--muted);font-weight:700;line-height:1.7;
+  }
+
+  /* ---------- gacha ---------- */
+  .packgrid{display:grid;grid-template-columns:1fr;gap:11px;margin-top:14px}
+  @media(min-width:720px){.packgrid{grid-template-columns:repeat(3,1fr)}}
+  .packopt{
+    text-align:left;border:2px solid var(--line);border-radius:16px;padding:16px;color:#fff;position:relative;overflow:hidden;
+    min-height:118px;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease;
+  }
+  .packopt:hover{transform:translateY(-2px)}
+  .packopt.on{border-color:#f5c542;box-shadow:0 0 0 2px #f5c542,0 14px 30px rgba(0,0,0,.28)}
+  .packopt .pk-years{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:15px;letter-spacing:.14em;color:#ffd166}
+  .packopt .pk-name{font-weight:900;font-size:21px;margin:2px 0 4px}
+  .packopt .pk-desc{font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.86);font-weight:600}
+  .packopt .pk-price{margin-top:9px;font-weight:900;font-size:13.5px;color:#ffd166}
+  .pack-all{background:linear-gradient(135deg,#16294d,#7a2d05)}
+  .pack-classic{background:linear-gradient(135deg,#3b2a05,#8a6108 70%,#5c051f)}
+  .pack-modern{background:linear-gradient(135deg,#0c2d4d,#0077c0 75%,#e85d04 140%)}
+  .drawrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+  .drawbtn{
+    border:0;border-radius:14px;padding:14px 28px;min-height:56px;font-weight:900;font-size:17px;color:#fff;
+    background:linear-gradient(90deg,#b8860b,#e85d04);box-shadow:0 10px 24px rgba(232,93,4,.38);
+  }
+  .drawbtn.single{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);box-shadow:none}
+  .drawbtn small{display:block;font-size:12px;font-weight:800;opacity:.88}
+  .gachainfo{font-size:13px;color:var(--muted);font-weight:700;line-height:1.75;margin-top:12px}
+  .gachainfo b{color:var(--ink)}
+  .pitybar{height:10px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden;margin-top:5px}
+  .pityfill{height:100%;background:linear-gradient(90deg,#d9a521,#ff5d1a);border-radius:99px;transition:width .35s ease}
+  .revealhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:20px 2px 12px}
+  .revealhead h2{margin:0;font-size:21px;font-weight:900}
+  .revealgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  @media(min-width:720px){.revealgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:1020px){.revealgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .revealgrid.single{grid-template-columns:minmax(0,280px);justify-content:center}
+  .flipwrap{perspective:1000px;min-width:0;position:relative}
+  .flipinner{position:relative;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,.7,.3,1)}
+  .flipwrap.flipped .flipinner{transform:rotateY(180deg)}
+  .flipface{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .flipfront{transform:rotateY(180deg)}
+  .flipback{
+    position:absolute;inset:0;border-radius:16px;cursor:pointer;border:2px solid #d9a521;
+    background:
+      radial-gradient(circle at 50% 38%,rgba(255,178,94,.35),transparent 46%),
+      repeating-linear-gradient(45deg,rgba(255,255,255,.045) 0 10px,transparent 10px 20px),
+      linear-gradient(150deg,#0d1526,#1d3560 60%,#7a2d05);
+    color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    padding:16px;text-align:center;width:100%;font-family:inherit;
+  }
+  .flipback .ballmark{
+    width:74px;height:74px;border-radius:50%;border:3px solid #ffb25e;position:relative;
+    background:radial-gradient(circle at 34% 30%,#ffb25e,#e85d04 62%,#b44402);
+  }
+  .flipback .ballmark::before,.flipback .ballmark::after{content:"";position:absolute;background:rgba(60,25,0,.75)}
+  .flipback .ballmark::before{left:50%;top:0;bottom:0;width:3px;transform:translateX(-50%)}
+  .flipback .ballmark::after{top:50%;left:0;right:0;height:3px;transform:translateY(-50%)}
+  .flipback .bk-title{font-weight:900;font-size:18px;letter-spacing:.1em}
+  .flipback .bk-years{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.2em;color:#ffd166;font-size:14px}
+  .flipback .bk-hint{font-size:12px;color:#c7d5ec;font-weight:700}
+  .flipwrap .newbadge{
+    position:absolute;top:-9px;left:-6px;z-index:6;background:#dc2626;color:#fff;font-weight:900;font-size:12px;
+    border-radius:999px;padding:3px 12px;transform:rotate(-7deg);box-shadow:0 6px 14px rgba(0,0,0,.35);
+    opacity:0;transition:opacity .3s ease .35s;pointer-events:none;
+  }
+  .flipwrap.flipped .newbadge{opacity:1}
+  .flipwrap.legend-glow .pcard{box-shadow:0 0 0 2px #f5c542,0 0 34px rgba(245,197,66,.75)}
+  .reveal-card .pcard.r-legend .photo::after,.reveal-card .pcard.r-star .photo::after{
+    content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+    background:linear-gradient(115deg,transparent 32%,rgba(255,255,255,.42) 48%,transparent 62%);
+    transform:translateX(-130%);animation:foil 2.8s ease infinite;
+  }
+  @keyframes foil{55%,100%{transform:translateX(130%)}}
+  @media (prefers-reduced-motion: reduce){
+    .flipinner{transition:none}
+    .reveal-card .pcard .photo::after{animation:none}
+  }
+  .collecthead{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 2px 6px}
+  .collecthead .prog{flex:1 1 240px}
+
+  /* ---------- 卡片詳情：點卡放大看整張卡面、數值與技能 ---------- */
+  #cardOverlay{z-index:55}
+  .cardmodal{
+    position:relative;background:var(--surface);color:var(--ink);border-radius:20px;
+    max-width:740px;width:100%;max-height:92dvh;overflow-y:auto;padding:22px;
+    box-shadow:0 30px 80px rgba(0,0,0,.5);
+  }
+  .cd-close{
+    position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    font-size:17px;font-weight:900;line-height:1;
+  }
+  .cd-layout{display:flex;gap:22px;align-items:flex-start}
+  .cd-card{flex:0 0 300px;width:300px}
+  .cd-card .pcard{cursor:default}
+  .cd-card .pcard:hover{transform:none}
+  .cd-info{flex:1 1 auto;min-width:0;padding-top:2px}
+  .cd-name{margin:0;font-size:30px;font-weight:900;line-height:1.2;padding-right:44px}
+  .cd-en{margin:3px 0 0;color:var(--muted);font-weight:700;font-size:14px}
+  .cd-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .cd-chips span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12.5px;font-weight:800}
+  .cd-ovrrow{display:flex;gap:12px;margin-top:16px}
+  .cd-ovr{flex:1;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:10px 0 8px;text-align:center}
+  .cd-ovr b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:40px;font-weight:800;line-height:1;color:var(--accent)}
+  .cd-ovr small{font-size:11.5px;font-weight:900;color:var(--muted);letter-spacing:.1em}
+  .cd-skill{margin-top:12px;border:1.5px solid var(--accent);border-radius:14px;padding:10px 14px;background:var(--surface2)}
+  .cd-skill small{display:block;font-size:11px;font-weight:900;letter-spacing:.14em;color:var(--accent)}
+  .cd-skill b{font-size:19px;font-weight:900}
+  .cd-stats{margin-top:16px;display:flex;flex-direction:column;gap:9px}
+  .cd-stat{display:flex;align-items:center;gap:10px}
+  .cd-statlabel{flex:0 0 34px;font-weight:900;font-size:13.5px}
+  .cd-track{flex:1;height:12px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .cd-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--c1,#2563eb),var(--accent))}
+  .cd-fill.hi{background:linear-gradient(90deg,#b8860b,#f5c542)}
+  .cd-statval{flex:0 0 34px;text-align:right;font-family:"Barlow Condensed",sans-serif;font-size:21px;font-weight:800}
+  .cd-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
+  .cd-btns .btn{flex:1 1 140px}
+  .flipwrap.flipped .reveal-card{cursor:pointer}
+  /* ---------- 即時對戰（WebRTC） ---------- */
+  .netgrid{display:grid;gap:12px;margin-top:14px}
+  @media(min-width:860px){.netgrid{grid-template-columns:1fr 1.35fr}}
+  .netpanel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
+  .netpanel h3{margin:0 0 10px;font-size:16px;font-weight:900}
+  .netpanel label{display:block;font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.1em;margin:10px 0 5px}
+  .netpanel input[type="text"]{
+    width:100%;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);
+    border-radius:12px;padding:11px 14px;font-size:16px;font-family:inherit;font-weight:700;min-height:48px;
+  }
+  .netpanel input#roomInput{text-transform:uppercase;letter-spacing:.3em;font-family:"Barlow Condensed",sans-serif;font-size:22px;text-align:center}
+  .netbtns{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+  .netbtns .btn{flex:1 1 140px}
+  .orline{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:900;font-size:12px;margin:16px 0 2px}
+  .orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+  .netstatus{
+    margin-top:14px;border-radius:12px;padding:11px 14px;font-weight:800;font-size:14px;line-height:1.6;
+    background:var(--surface2);border:1.5px solid var(--line);color:var(--muted);
+  }
+  .netstatus.ok{border-color:var(--good);color:var(--good)}
+  .netstatus.warn{border-color:var(--accent);color:var(--accent)}
+  .netstatus.err{border-color:var(--bad);color:var(--bad)}
+  .roomcodebox{margin-top:14px;text-align:center;background:linear-gradient(120deg,#0d1526,#1d3560);color:#fff;border-radius:16px;padding:16px 14px}
+  .roomcodebox small{display:block;color:#9db4d8;font-weight:900;letter-spacing:.2em;font-size:11px}
+  .roomcode{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:52px;letter-spacing:.28em;line-height:1.1;color:#ffd166}
+  .roomcodebox p{margin:6px 0 0;color:#c7d5ec;font-size:13px;font-weight:700;line-height:1.65}
+  .roomcodebox .netbtns{justify-content:center}
+  .roomcodebox .btn{flex:0 1 200px}
+  .lobbyrow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:8px}
+  .lobbyhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .lobbyhead b{font-size:15px}
+  .readybadge{font-size:12px;font-weight:900;border-radius:999px;padding:3px 12px;background:var(--surface2);border:1.5px solid var(--line);color:var(--muted)}
+  .readybadge.on{background:var(--good);border-color:var(--good);color:#fff}
+  .netbanner{
+    margin-bottom:12px;border-radius:14px;padding:12px 16px;font-weight:900;font-size:14.5px;line-height:1.6;
+    background:#7a2d05;color:#ffe9d6;border:1.5px solid #ffb25e;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
+  }
+  .netbanner button{border:0;background:#fff;color:#7a2d05;font-weight:900;border-radius:10px;padding:8px 16px;min-height:40px}
+  @media(max-width:640px){
+    .cardmodal{padding:18px 16px}
+    .cd-layout{flex-direction:column;align-items:center}
+    .cd-card{flex:none;width:min(300px,82vw)}
+    .cd-info{width:100%}
+    .cd-name{font-size:26px}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <nav class="modetabs" id="modeTabs" aria-label="遊戲模式">
+    <button type="button" class="mtab on" data-screen="draft">組隊對戰</button>
+    <button type="button" class="mtab" data-screen="gacha">抽卡模式</button>
+    <button type="button" class="mtab" data-screen="collection">收藏冊 <span id="tabCollectCount"></span></button>
+    <button type="button" class="mtab" data-screen="online">即時對戰</button>
+    <span class="coinpill" id="coinPill">金幣 5000</span>
+  </nav>
+
+  <!-- ================= DRAFT ================= -->
+  <section id="screen-draft">
+    <div class="hero">
+      <h1>組你的<span class="hl">先發五人</span>，打爆電腦</h1>
+      <p>卡池深達 <b>1248 張</b>：156 位球星每人 8 種版本——新秀卡、崛起、全明星、經典對決、季後賽英雄、告別球季到金閃平行版，從 1990 年排到 2026 年。其中 <b>51 位是名人堂成員</b>（卡面有金色「名人堂」標籤，篩選列也能只看名人堂），其餘是準名人堂傳奇與現役球星，伊塞亞·湯瑪斯、培頓、基德、羅德曼、穆湯波、皮爾斯、雷·艾倫、保羅·喬治、弗拉格全都入列。比照 Topps 的做法，每個版本都是<b>不同動作的照片＋不同的卡面設計</b>：新秀卡是年輕時的樣子配 RC 盾牌，全明星是跳投、經典對決是防守對位、季後賽英雄是關鍵時刻、金閃平行版是金色折射框。在薪資上限內挑 5 張組隊（同一位球員只能上一張），或先去抽卡模式開包收藏。點任一張卡會放大顯示整張卡面與數值、技能，確認後再加入先發。</p>
+      <div class="rules">
+        <span>1990–2026 共 1248 張</span><span>156 位球星 × 8 版本</span><span>名人堂成員 51 位</span><span>每版不同動作＋不同卡面</span><span>薪資上限 102（收藏組隊 130）</span><span>點卡看數值與技能</span><span>選 5 人</span><span>回合制攻防</span>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctl">
+        <label>電腦難度</label>
+        <div class="seg" id="diffSeg" role="group" aria-label="電腦難度">
+          <button type="button" data-diff="rookie">新秀<small>輕鬆練手</small></button>
+          <button type="button" data-diff="starter" class="on">先發<small>勢均力敵</small></button>
+          <button type="button" data-diff="allstar">全明星<small>電腦更強更聰明</small></button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>賽制</label>
+        <div class="seg" id="lenSeg" role="group" aria-label="賽制">
+          <button type="button" data-len="2">快速賽<small>2 節</small></button>
+          <button type="button" data-len="4" class="on">標準賽<small>4 節</small></button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>卡池來源</label>
+        <div class="seg" id="sourceSeg" role="group" aria-label="卡池來源">
+          <button type="button" data-source="all" class="on">全部球員</button>
+          <button type="button" data-source="collection">我的收藏</button>
+        </div>
+      </div>
+      <div class="ctl">
+        <label>音效</label>
+        <div class="seg" id="soundSeg" role="group" aria-label="音效">
+          <button type="button" data-sound="on" class="on">開</button>
+          <button type="button" data-sound="off">關</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="searchrow">
+      <input type="search" id="draftSearch" placeholder="搜尋球員、球隊、年份、版本或動作（例：喬丹、1996、新秀、灌籃、名人堂）" aria-label="搜尋球員卡">
+      <select id="raritySel" aria-label="依稀有度篩選">
+        <option value="ALL">全部稀有度</option>
+        <option value="legend">傳奇金卡</option>
+        <option value="star">明星閃卡</option>
+        <option value="elite">菁英卡</option>
+        <option value="pro">職業卡</option>
+      </select>
+      <select id="sortSel" aria-label="排序方式">
+        <option value="ovr">OVR 高→低</option>
+        <option value="yearAsc">年份 舊→新</option>
+        <option value="yearDesc">年份 新→舊</option>
+        <option value="costAsc">薪資 低→高</option>
+      </select>
+    </div>
+    <div class="filters" id="posFilters" role="group" aria-label="依位置篩選"></div>
+    <div class="filters" id="eraFilters" role="group" aria-label="依年代篩選" style="margin-top:-4px"></div>
+    <p class="gridcount" id="gridCount"></p>
+    <div class="grid" id="cardGrid"></div>
+    <div class="loadmore" id="gridLoadMore"></div>
+
+    <div class="tray" id="tray">
+      <div class="slots" id="slots"></div>
+      <div class="trayrow">
+        <div class="capwrap">
+          <div class="caplabel"><span>薪資 <b id="capNow">0</b> / <b id="capMax">102</b></span><span>團隊戰力 <b id="teamOvr">—</b></span></div>
+          <div class="capbar"><div class="capfill" id="capFill"></div></div>
+          <div class="synergy" id="synergyBox">湊齊不同位置、射手或防守悍將可以觸發團隊加成。</div>
+        </div>
+        <div class="traybtns">
+          <button type="button" class="btn" id="autoBtn">一鍵組隊</button>
+          <button type="button" class="btn" id="clearBtn">清空</button>
+          <button type="button" class="btn hidden" id="onlineTeamBtn">用這隊打即時對戰</button>
+          <button type="button" class="btn primary" id="startBtn">開賽</button>
+        </div>
+        <div class="trayhint" id="trayHint" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GACHA ================= -->
+  <section id="screen-gacha" class="hidden">
+    <div class="hero">
+      <h1>抽卡<span class="hl">開包</span>，收藏你的傳奇</h1>
+      <p>卡池共 <b>1248 張</b>：156 位球星每人 8 種版本，其中 51 位是名人堂成員。從 1990-91 球季的魔術強森、大鳥柏德、伊塞亞·湯瑪斯，新秀卡、經典對決、季後賽英雄，一路到 2026-27 現役球星與金閃平行版。每個版本都是不同動作的照片與不同的卡面設計，像開真的 Topps 卡包一樣。抽到的卡會進收藏冊，可以用收藏組隊打電腦；打贏比賽還能賺金幣回來再抽。翻開卡片後點它，可以放大看整張卡面、數值與技能。</p>
+      <div class="rules">
+        <span>共 1248 張</span><span>名人堂 51 位</span><span>傳奇金卡 3%</span><span>明星閃卡 12%</span><span>五連／十連保底菁英卡</span><span>30 抽保底傳奇金卡</span>
+      </div>
+    </div>
+
+    <div class="packgrid" id="packGrid" role="group" aria-label="選擇卡包"></div>
+
+    <div class="drawrow">
+      <button type="button" class="drawbtn single" id="drawOneBtn">單抽<small id="drawOnePrice"></small></button>
+      <button type="button" class="drawbtn" id="drawFiveBtn">五連抽<small id="drawFivePrice"></small></button>
+      <button type="button" class="drawbtn" id="drawTenBtn">十連抽<small id="drawTenPrice"></small></button>
+      <button type="button" class="btn hidden" id="reliefBtn">金幣不足，領免費補給 +500</button>
+    </div>
+
+    <div class="gachainfo" id="gachaInfo"></div>
+    <div class="gachainfo" style="margin-top:4px">
+      傳奇保底進度 <b id="pityText">0 / 30</b>（抽到傳奇金卡後歸零）
+      <div class="pitybar"><div class="pityfill" id="pityFill" style="width:0%"></div></div>
+    </div>
+
+    <div id="revealArea" class="hidden">
+      <div class="revealhead">
+        <h2 id="revealTitle">開包結果</h2>
+        <div class="traybtns">
+          <button type="button" class="btn" id="flipAllBtn">全部翻開</button>
+          <button type="button" class="btn" id="goCollectBtn">看收藏冊</button>
+          <button type="button" class="btn primary" id="goTeamBtn">用收藏組隊</button>
+        </div>
+      </div>
+      <p class="gridcount" id="revealSummary"></p>
+      <div class="revealgrid" id="revealGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= COLLECTION ================= -->
+  <section id="screen-collection" class="hidden">
+    <div class="hero">
+      <h1>收藏冊<span class="hl" id="collectTitleCount"></span></h1>
+      <p>1248 張球員卡依年份從 1990 年排到 2026 年：156 位球星每人 8 種版本，其中 51 位是名人堂成員（金色標籤），每版都是不同動作的照片與不同的卡面設計（新秀 RC 盾牌、全明星星點框、季後賽金框、告別版復古米邊、金閃折射框）。還沒抽到的卡是灰色的，抽到後照片就會亮起來；重複抽到的卡會自動換成金幣返還。集齊同一位球員的 8 個版本是終極挑戰。點任一張卡可以放大看整張卡面、數值與技能，還沒抽到的只會看到剪影。</p>
+      <div class="rules"><span>共 1248 張</span><span>名人堂成員 51 位</span><span>1990s 傳奇</span><span>2000s 黃金世代</span><span>2010s 球星</span><span>2020s 現役</span></div>
+    </div>
+    <div class="collecthead">
+      <div class="prog">
+        <div class="caplabel"><span>收藏進度 <b id="collectProgText">0 / 1248</b></span><span id="collectPct">0%</span></div>
+        <div class="capbar"><div class="capfill" id="collectProgFill" style="width:0%"></div></div>
+      </div>
+      <div class="traybtns">
+        <button type="button" class="btn" id="collectDrawBtn">去抽卡</button>
+        <button type="button" class="btn primary" id="collectTeamBtn">用收藏組隊</button>
+      </div>
+    </div>
+    <div class="searchrow">
+      <input type="search" id="collectSearch" placeholder="搜尋收藏：球員、球隊、年份、版本或名人堂" aria-label="搜尋收藏冊">
+      <select id="collectOwnedSel" aria-label="依收藏狀態篩選">
+        <option value="ALL">全部卡片</option>
+        <option value="owned">只看已收藏</option>
+        <option value="missing">只看未收藏</option>
+      </select>
+    </div>
+    <div class="filters" id="collectEraFilters" role="group" aria-label="收藏冊依年代篩選"></div>
+    <p class="gridcount" id="collectCount"></p>
+    <div class="grid" id="collectGrid"></div>
+    <div class="loadmore" id="collectLoadMore"></div>
+  </section>
+
+
+  <!-- ================= ONLINE (WebRTC 即時對戰) ================= -->
+  <section id="screen-online" class="hidden">
+    <div class="hero">
+      <h1>即時對戰：<span class="hl">開房間</span>，朋友進來同步打</h1>
+      <p>你開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自組好先發五人、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
+      <div class="rules">
+        <span>1. 開房間拿房間碼</span><span>2. 朋友輸入房間碼進房</span><span>3. 各自組隊按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
+      </div>
+    </div>
+
+    <div class="netgrid">
+      <div class="netpanel">
+        <h3>房間</h3>
+        <label for="netName">你的名字</label>
+        <input type="text" id="netName" maxlength="12" value="玩家" autocomplete="off">
+        <div class="netbtns">
+          <button type="button" class="btn primary" id="createRoomBtn">開房間（我是房主）</button>
+        </div>
+        <div class="orline">或加入朋友的房間</div>
+        <label for="roomInput">房間碼</label>
+        <input type="text" id="roomInput" maxlength="6" placeholder="ABC123" autocomplete="off" autocapitalize="characters">
+        <div class="netbtns">
+          <button type="button" class="btn" id="joinRoomBtn">加入房間</button>
+          <button type="button" class="btn hidden" id="reconnectBtn">重新連線</button>
+          <button type="button" class="btn hidden" id="leaveRoomBtn">離開房間</button>
+        </div>
+        <div class="roomcodebox hidden" id="roomCodeBox">
+          <small>房間碼</small>
+          <div class="roomcode" id="roomCodeText">------</div>
+          <p>把這一頁分享給朋友，再把房間碼給他輸入；<br>或在分享連結後面加上 <b id="roomSuffix">?room=------</b>，朋友點開自動進房。</p>
+          <div class="netbtns">
+            <button type="button" class="btn" id="copyCodeBtn">複製房間碼</button>
+            <button type="button" class="btn" id="copySuffixBtn">複製 ?room= 連結尾巴</button>
+          </div>
+        </div>
+        <div class="netstatus" id="netStatus" role="status">尚未連線。開一個房間，或輸入朋友給你的房間碼加入。</div>
+      </div>
+
+      <div class="netpanel hidden" id="lobbyBox">
+        <h3>對戰大廳</h3>
+        <div class="ctl">
+          <label>賽制（房主決定）</label>
+          <div class="seg" id="netLenSeg" role="group" aria-label="即時對戰賽制">
+            <button type="button" data-netlen="2">快速賽<small>2 節</small></button>
+            <button type="button" data-netlen="4" class="on">標準賽<small>4 節</small></button>
+          </div>
+        </div>
+
+        <div class="lobbyhead"><b>你的先發五人</b><span class="readybadge" id="myReadyBadge">未準備</span></div>
+        <div class="lobbyrow" id="myTeamRow"></div>
+        <p class="turnhint" id="myTeamInfo"></p>
+        <div class="netbtns">
+          <button type="button" class="btn" id="netAutoBtn">一鍵組隊</button>
+          <button type="button" class="btn" id="netDraftBtn">手動組隊</button>
+          <button type="button" class="btn primary" id="readyBtn">準備好了</button>
+        </div>
+
+        <div class="lobbyhead"><b id="oppLobbyName">對手</b><span class="readybadge" id="oppReadyBadge">等待對手進房…</span></div>
+        <div class="lobbyrow" id="oppTeamRow"></div>
+        <p class="turnhint" id="oppTeamInfo"></p>
+
+        <div class="netbtns">
+          <button type="button" class="btn primary hidden" id="netStartBtn">雙方就緒，開賽！</button>
+        </div>
+        <p class="turnhint" id="lobbyHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= BATTLE ================= -->
+  <section id="screen-battle" class="hidden">
+    <div class="netbanner hidden" id="netBanner" role="status"><span id="netBannerText"></span><button type="button" id="netBannerBtn">重新連線</button></div>
+    <div class="scoreboard" aria-live="polite">
+      <div>
+        <div class="sb-team"><span id="sbNameP">你的隊伍</span><small id="sbTagP">YOU</small></div>
+        <div class="mombar"><div class="momfill" id="momP"></div></div>
+        <div class="momlabel">氣勢 <span id="momPNum">0</span>%</div>
+      </div>
+      <div class="sb-mid">
+        <div class="sb-clock" id="clockLabel">第 1 節</div>
+        <div class="sb-score"><span id="scoreP">0</span><span class="dash">:</span><span id="scoreC">0</span></div>
+        <div class="sb-clock" id="possLabel" style="color:#9db4d8"></div>
+      </div>
+      <div class="sb-right">
+        <div class="sb-team"><span id="sbNameC">電腦隊</span><small id="sbTagC">CPU</small></div>
+        <div class="mombar"><div class="momfill" id="momC"></div></div>
+        <div class="momlabel">氣勢 <span id="momCNum">0</span>%</div>
+      </div>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="floor"></div>
+      <div class="circle"></div>
+      <div class="hoop"><div class="board"></div><div class="rim"></div><div class="net"></div></div>
+      <div id="ball"></div>
+      <div id="splash"></div>
+      <div class="stagecards">
+        <div class="stagecard" id="stageLeft"></div>
+        <div class="vsbadge">VS</div>
+        <div class="stagecard right" id="stageRight"></div>
+      </div>
+    </div>
+
+    <div class="turnpanel">
+      <div class="turnhead">
+        <div>
+          <h2 class="turntitle" id="turnTitle">你的進攻回合</h2>
+          <p class="turnhint" id="turnHint"></p>
+        </div>
+        <div class="minibtns">
+          <button type="button" class="minibtn" id="soundBtn2">音效：開</button>
+          <button type="button" class="minibtn" id="quitBtn">重新組隊</button>
+        </div>
+      </div>
+      <div class="picklabel" id="pickLabel">選擇出手球員</div>
+      <div class="lineup" id="lineupRow"></div>
+      <div id="aceBox"></div>
+      <div class="actions" id="actionGrid"></div>
+    </div>
+
+    <div class="below">
+      <div class="panel">
+        <h3 id="oppTitle">電腦陣容</h3>
+        <div class="cpurow" id="cpuRow"></div>
+        <p class="turnhint" id="cpuInfo" style="margin-top:10px"></p>
+      </div>
+      <div class="panel">
+        <h3>戰況紀錄</h3>
+        <ul class="log" id="logList" aria-live="polite"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay hidden" id="overlay">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div class="overlay hidden" id="cardOverlay">
+  <div class="cardmodal" id="cardModal" role="dialog" aria-modal="true" aria-label="球員卡詳情"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="assets-data-01.js"></script>
+<script src="assets-data-02.js"></script>
+<script src="assets-data-03.js"></script>
+<script src="assets-data-04.js"></script>
+<script src="assets-data-05.js"></script>
+<script src="assets-data-06.js"></script>
+<script src="assets-data-07.js"></script>
+<script src="assets-data-08.js"></script>
+<script src="assets-data-09.js"></script>
+<script src="assets-data-10.js"></script>
+<script src="assets-data-11.js"></script>
+<script src="assets-data-12.js"></script>
+<script src="assets-data-13.js"></script>
+<script src="assets-data-14.js"></script>
+<script src="assets-data-15.js"></script>
+<script src="assets-data-16.js"></script>
+<script src="assets-data-17.js"></script>
+<script src="assets-data-18.js"></script>
+<script src="assets-data-19.js"></script>
+<script src="assets-data-20.js"></script>
+<script>
+"use strict";
+function imgUrl(p){return (window.__IMG&&window.__IMG[p])||p;}
+/* ===================== data ===================== */
+function slugify(name){
+  return name.toLowerCase().replace(/'/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+}
+function P(name,cn,pos,team,num,ovr,off,tpt,ply,def,reb,skill,c1,c2,year){
+  year=year||"2026-27";
+  return {id:name,name:name,cn:cn,pos:pos,team:team,num:num,ovr:ovr,off:off,tpt:tpt,ply:ply,def:def,reb:reb,
+    skill:skill,c1:c1,c2:c2,year:year,yearStart:parseInt(year,10),
+    img:imgUrl("assets/"+slugify(name)+".jpg"),
+    cost:Math.max(6,Math.round((ovr-79)*1.7))};
+}
+var PLAYERS=[
+  P("Shai Gilgeous-Alexander","亞歷山大","PG","OKC",2,97,97,86,92,88,78,"切入節奏大師","#007ac1","#002d62"),
+  P("Luka Doncic","東契奇","PG","LAL",77,96,96,88,97,74,86,"後撤步三分","#552583","#2a1245"),
+  P("Stephen Curry","柯瑞","PG","GSW",30,95,94,99,90,76,70,"無限射程","#1d428a","#0a1e42"),
+  P("Jalen Brunson","布朗森","PG","NYK",11,93,93,87,89,76,64,"中距離殺手","#f58426","#9a4a05"),
+  P("Tyrese Haliburton","哈利伯頓","PG","IND",0,91,89,89,96,74,68,"魔術傳球","#002d62","#b8860b"),
+  P("Tyrese Maxey","馬克西","PG","PHI",0,91,92,88,86,74,62,"閃電第一步","#006bb6","#002b4d"),
+  P("Ja Morant","莫蘭特","PG","MEM",12,90,92,78,90,72,66,"飛天爆扣","#5d76a9","#12173f"),
+  P("Derrick White","懷特","PG","BOS",9,86,84,87,84,88,70,"攻守兼備","#007a33","#003d1a"),
+  P("Kris Dunn","鄧恩","PG","DEN",8,80,74,72,80,90,66,"外線大鎖","#0e2240","#fec524"),
+
+  P("Anthony Edwards","愛德華茲","SG","MIN",5,95,96,88,84,84,76,"暴力切入","#0c2340","#236192"),
+  P("Donovan Mitchell","米契爾","SG","CLE",45,93,94,88,86,78,68,"爆發得分手","#860038","#3d001b"),
+  P("Devin Booker","布克","SG","PHX",1,92,93,87,84,74,66,"中投美學","#1d1160","#e56020"),
+  P("Jaylen Brown","布朗","SG","BOS",7,92,92,85,80,86,78,"攻防一體","#007a33","#003d1a"),
+  P("Desmond Bane","貝恩","SG","ORL",3,88,87,90,82,78,72,"神射手","#0077c0","#00223a"),
+  P("Austin Reaves","里夫斯","SG","LAL",15,88,88,86,85,72,70,"詭異節奏","#552583","#8a6d00"),
+  P("Alex Caruso","卡魯索","SG","OKC",9,84,78,82,80,92,68,"防守黏人精","#007ac1","#ef3b24"),
+
+  P("Jayson Tatum","泰坦","SF","BOS",0,95,95,89,88,86,84,"全能前鋒","#007a33","#003d1a"),
+  P("LeBron James","詹姆斯","SF","LAL",23,94,94,84,95,82,86,"坦克切入","#552583","#2a1245"),
+  P("Kevin Durant","杜蘭特","SF","HOU",7,94,96,90,82,80,76,"死神中投","#ce1148","#5c051f"),
+  P("Kawhi Leonard","雷納德","SF","LAC",2,92,93,88,80,92,80,"死亡纏繞","#c8102e","#1d1d1d"),
+  P("Jimmy Butler","巴特勒","SF","GSW",10,90,90,82,86,86,76,"硬漢打法","#1d428a","#ffc72c"),
+  P("Franz Wagner","華格納","SF","ORL",22,90,90,84,84,78,74,"歐洲步","#0077c0","#00223a"),
+  P("Mikal Bridges","布里吉斯","SF","NYK",25,87,86,86,78,84,66,"鐵人側翼","#f58426","#006bb6"),
+  P("OG Anunoby","阿努諾比","SF","NYK",8,87,84,86,74,90,74,"側翼大鎖","#006bb6","#f58426"),
+
+  P("Giannis Antetokounmpo","字母哥","PF","MIL",34,97,97,72,88,90,92,"希臘怪物","#00471b","#00240e"),
+  P("Anthony Davis","戴維斯","PF","DAL",3,94,93,80,82,95,90,"禁區守護神","#00538c","#002b4d"),
+  P("Paolo Banchero","班凱羅","PF","ORL",5,91,92,82,86,78,84,"力量前鋒","#0077c0","#00223a"),
+  P("Evan Mobley","莫布里","PF","CLE",4,90,88,76,80,92,88,"機動護框","#860038","#fdbb30"),
+  P("Scottie Barnes","巴恩斯","PF","TOR",4,89,88,80,88,84,86,"全能工兵","#ce1148","#1d1d1d"),
+  P("Aaron Gordon","戈登","PF","LAC",32,86,86,76,78,84,80,"空接終結者","#c8102e","#1d428a"),
+  P("Rui Hachimura","八村壘","PF","DEN",28,84,84,86,72,76,72,"中距離穩健","#0e2240","#fec524"),
+  P("Derrick Jones Jr.","瓊斯","PF","DEN",55,82,80,78,70,86,70,"飛天防守者","#0e2240","#fec524"),
+
+  P("Nikola Jokic","約基奇","C","DEN",15,98,97,86,98,84,94,"魔術中鋒","#0e2240","#fec524"),
+  P("Victor Wembanyama","文班亞馬","C","SAS",1,96,94,86,84,98,90,"外星封蓋","#1d1d1d","#5a5a5a"),
+  P("Joel Embiid","恩比德","C","PHI",21,93,95,82,80,88,90,"低位單打","#006bb6","#ed174c"),
+  P("Karl-Anthony Towns","唐斯","C","NYK",32,92,93,90,84,80,92,"大個射手","#f58426","#006bb6"),
+  P("Domantas Sabonis","沙波尼斯","C","SAC",10,90,90,76,90,78,96,"籃板機器","#5a2d81","#2a1245"),
+  P("Bam Adebayo","阿德巴約","C","MIA",13,90,88,72,86,90,88,"換防中鋒","#98002e","#1d1d1d"),
+  P("Chet Holmgren","霍姆葛倫","C","OKC",7,89,87,84,78,90,84,"伸縮長臂","#007ac1","#002d62"),
+  P("Rudy Gobert","戈貝爾","C","MIN",27,87,82,40,66,96,94,"護框高塔","#0c2340","#78be20"),
+  /* ===== 傳奇球員卡 1990–2018（巔峰球季） ===== */
+  P("Magic Johnson","魔術強森","PG","LAL",32,97,94,78,99,80,86,"魔術傳球","#552583","#8a6d00","1990-91"),
+  P("John Stockton","史塔克頓","PG","UTA",12,93,88,84,97,88,62,"助攻王","#002b5c","#f9a01b","1996-97"),
+  P("Allen Iverson","艾佛森","PG","PHI",3,94,97,82,88,80,62,"閃電變向","#006bb6","#ed174c","2000-01"),
+  P("Steve Nash","納許","PG","PHX",13,94,92,92,98,70,62,"跑轟指揮官","#1d1160","#e56020","2005-06"),
+  P("Chris Paul","保羅","PG","NOH",3,95,92,86,97,88,70,"控場大師","#002b5c","#007a87","2007-08"),
+  P("Derrick Rose","羅斯","PG","CHI",1,93,95,80,90,76,66,"最年輕MVP","#ce1148","#1d1d1d","2010-11"),
+  P("Michael Jordan","喬丹","SG","CHI",23,99,99,84,88,95,82,"籃球之神","#ce1148","#5c051f","1991-92"),
+  P("Clyde Drexler","崔斯勒","SG","POR",22,93,93,80,88,84,80,"滑翔機","#e03a3e","#1d1d1d","1991-92"),
+  P("Reggie Miller","米勒","SG","IND",31,90,90,94,78,76,62,"米勒時刻","#002d62","#b8860b","1994-95"),
+  P("Kobe Bryant","柯比","SG","LAL",8,97,98,84,86,88,76,"曼巴精神","#552583","#2a1245","2005-06"),
+  P("Tracy McGrady","麥格瑞迪","SG","ORL",1,95,97,86,88,78,78,"得分王","#0077c0","#00223a","2002-03"),
+  P("Dwyane Wade","韋德","SG","MIA",3,96,96,78,88,86,74,"閃電俠","#98002e","#1d1d1d","2008-09"),
+  P("James Harden","哈登","SG","HOU",13,96,97,88,94,74,76,"後撤步三分","#ce1148","#5c051f","2018-19"),
+  P("Larry Bird","大鳥柏德","SF","BOS",33,95,96,90,92,84,90,"大鳥傳說","#007a33","#003d1a","1990-91"),
+  P("Dominique Wilkins","威金斯","SF","ATL",21,93,96,76,74,76,82,"人類精華影片","#e03a3e","#26282a","1992-93"),
+  P("Scottie Pippen","皮朋","SF","CHI",33,94,90,80,90,96,84,"最強副手","#ce1148","#1d1d1d","1995-96"),
+  P("Grant Hill","希爾","SF","DET",33,93,92,74,90,84,84,"全能前鋒","#c8102e","#1d428a","1996-97"),
+  P("Vince Carter","卡特","SF","TOR",15,93,95,86,82,76,72,"半人半神","#ce1148","#393939","2000-01"),
+  P("Carmelo Anthony","安東尼","SF","NYK",7,92,95,84,76,72,76,"進攻萬花筒","#f58426","#006bb6","2012-13"),
+  P("Charles Barkley","巴克利","PF","PHX",34,96,96,72,82,80,94,"惡漢","#1d1160","#e56020","1992-93"),
+  P("Karl Malone","馬龍","PF","UTA",32,96,96,60,80,84,90,"郵差","#002b5c","#f9a01b","1996-97"),
+  P("Chris Webber","韋伯","PF","SAC",4,92,92,66,88,80,90,"國王核心","#5a2d81","#2a1245","2000-01"),
+  P("Tim Duncan","鄧肯","PF","SAS",21,97,93,40,82,96,94,"石佛","#1d1d1d","#5a5a5a","2002-03"),
+  P("Kevin Garnett","賈奈特","PF","MIN",21,96,92,72,86,96,92,"狼王","#0c2340","#236192","2003-04"),
+  P("Dirk Nowitzki","諾威斯基","PF","DAL",41,95,96,88,80,76,84,"金雞獨立","#00538c","#002b4d","2006-07"),
+  P("Patrick Ewing","尤英","C","NYK",33,94,93,40,72,92,90,"大猩猩","#f58426","#006bb6","1992-93"),
+  P("Hakeem Olajuwon","歐拉朱萬","C","HOU",34,97,95,40,80,97,92,"夢幻步","#ce1148","#5c051f","1993-94"),
+  P("David Robinson","羅賓森","C","SAS",50,96,94,50,78,95,92,"海軍上將","#1d1d1d","#5a5a5a","1994-95"),
+  P("Alonzo Mourning","莫寧","C","MIA",33,92,90,40,70,94,88,"鐵血中鋒","#98002e","#1d1d1d","1998-99"),
+  P("Shaquille O'Neal","歐尼爾","C","LAL",34,98,98,30,76,88,94,"大鯊魚","#552583","#8a6d00","1999-00"),
+  P("Yao Ming","姚明","C","HOU",11,91,92,50,74,84,88,"移動長城","#ce1148","#8a6d00","2006-07"),
+  P("Dwight Howard","霍華德","C","ORL",12,93,90,30,70,96,96,"魔獸","#0077c0","#00223a","2008-09")
+];
+/* ===== 卡池擴充：156 位球星 × 8 版本 = 1248 張 =====
+   CAREER: [出道年, 最後球季起始年, 巔峰年, 巔峰OVR, "年份:球隊,..."] */
+var CAREER={
+  "Shai Gilgeous-Alexander":[2018,2026,2026,97,"2018:LAC,2019:OKC"],
+  "Luka Doncic":[2018,2026,2026,96,"2018:DAL,2025:LAL"],
+  "Stephen Curry":[2009,2026,2015,97,"2009:GSW"],
+  "Jalen Brunson":[2018,2026,2026,93,"2018:DAL,2022:NYK"],
+  "Tyrese Haliburton":[2020,2026,2026,91,"2020:SAC,2022:IND"],
+  "Tyrese Maxey":[2020,2026,2026,91,"2020:PHI"],
+  "Ja Morant":[2019,2026,2021,92,"2019:MEM"],
+  "Derrick White":[2017,2026,2026,86,"2017:SAS,2022:BOS"],
+  "Kris Dunn":[2016,2026,2019,82,"2016:MIN,2017:CHI,2020:ATL,2021:POR,2022:UTA,2024:LAC,2026:DEN"],
+  "Anthony Edwards":[2020,2026,2026,95,"2020:MIN"],
+  "Donovan Mitchell":[2017,2026,2026,93,"2017:UTA,2022:CLE"],
+  "Devin Booker":[2015,2026,2022,93,"2015:PHX"],
+  "Jaylen Brown":[2016,2026,2026,92,"2016:BOS"],
+  "Desmond Bane":[2020,2026,2026,88,"2020:MEM,2025:ORL"],
+  "Austin Reaves":[2021,2026,2026,88,"2021:LAL"],
+  "Alex Caruso":[2017,2026,2026,84,"2017:LAL,2021:CHI,2024:OKC"],
+  "Jayson Tatum":[2017,2026,2023,96,"2017:BOS"],
+  "LeBron James":[2003,2026,2012,98,"2003:CLE,2010:MIA,2014:CLE,2018:LAL"],
+  "Kevin Durant":[2007,2026,2013,97,"2007:SEA,2008:OKC,2016:GSW,2019:BKN,2023:PHX,2025:HOU"],
+  "Kawhi Leonard":[2011,2026,2016,96,"2011:SAS,2018:TOR,2019:LAC"],
+  "Jimmy Butler":[2011,2026,2022,93,"2011:CHI,2017:MIN,2018:PHI,2019:MIA,2025:GSW"],
+  "Franz Wagner":[2021,2026,2026,90,"2021:ORL"],
+  "Mikal Bridges":[2018,2026,2022,88,"2018:PHX,2023:BKN,2024:NYK"],
+  "OG Anunoby":[2017,2026,2026,87,"2017:TOR,2024:NYK"],
+  "Giannis Antetokounmpo":[2013,2026,2019,98,"2013:MIL"],
+  "Anthony Davis":[2012,2026,2019,96,"2012:NOH,2013:NOP,2019:LAL,2025:DAL"],
+  "Paolo Banchero":[2022,2026,2026,91,"2022:ORL"],
+  "Evan Mobley":[2021,2026,2026,90,"2021:CLE"],
+  "Scottie Barnes":[2021,2026,2026,89,"2021:TOR"],
+  "Aaron Gordon":[2014,2026,2022,88,"2014:ORL,2021:DEN,2026:LAC"],
+  "Rui Hachimura":[2019,2026,2026,84,"2019:WAS,2023:LAL,2026:DEN"],
+  "Derrick Jones Jr.":[2016,2026,2023,84,"2016:PHX,2018:MIA,2020:POR,2021:CHI,2023:DAL,2024:LAC,2026:DEN"],
+  "Nikola Jokic":[2015,2026,2026,98,"2015:DEN"],
+  "Victor Wembanyama":[2023,2026,2026,96,"2023:SAS"],
+  "Joel Embiid":[2016,2026,2022,96,"2016:PHI"],
+  "Karl-Anthony Towns":[2015,2026,2021,93,"2015:MIN,2024:NYK"],
+  "Domantas Sabonis":[2016,2026,2023,91,"2016:OKC,2017:IND,2022:SAC"],
+  "Bam Adebayo":[2017,2026,2022,91,"2017:MIA"],
+  "Chet Holmgren":[2023,2026,2026,89,"2023:OKC"],
+  "Rudy Gobert":[2013,2026,2020,89,"2013:UTA,2022:MIN"],
+  "Magic Johnson":[1979,1995,1990,97,"1979:LAL"],
+  "John Stockton":[1984,2002,1996,93,"1984:UTA"],
+  "Allen Iverson":[1996,2009,2000,94,"1996:PHI,2006:DEN,2008:DET,2009:MEM"],
+  "Steve Nash":[1996,2013,2005,94,"1996:PHX,1998:DAL,2004:PHX,2012:LAL"],
+  "Chris Paul":[2005,2025,2007,95,"2005:NOH,2011:LAC,2017:HOU,2019:OKC,2020:PHX,2023:GSW,2024:SAS"],
+  "Derrick Rose":[2008,2023,2010,93,"2008:CHI,2016:NYK,2017:CLE,2018:MIN,2019:DET,2021:NYK,2023:MEM"],
+  "Michael Jordan":[1984,2002,1991,99,"1984:CHI,2001:WAS"],
+  "Clyde Drexler":[1983,1997,1991,93,"1983:POR,1995:HOU"],
+  "Reggie Miller":[1987,2004,1994,90,"1987:IND"],
+  "Kobe Bryant":[1996,2015,2005,97,"1996:LAL"],
+  "Tracy McGrady":[1997,2012,2002,95,"1997:TOR,2000:ORL,2004:HOU,2009:NYK,2010:DET,2011:ATL,2012:SAS"],
+  "Dwyane Wade":[2003,2018,2008,96,"2003:MIA,2016:CHI,2017:CLE,2018:MIA"],
+  "James Harden":[2009,2026,2018,96,"2009:OKC,2012:HOU,2020:BKN,2021:PHI,2023:LAC"],
+  "Larry Bird":[1979,1991,1990,95,"1979:BOS"],
+  "Dominique Wilkins":[1982,1998,1992,93,"1982:ATL,1994:BOS,1996:SAS,1998:ORL"],
+  "Scottie Pippen":[1987,2003,1995,94,"1987:CHI,1998:HOU,1999:POR,2003:CHI"],
+  "Grant Hill":[1994,2012,1996,93,"1994:DET,2000:ORL,2007:PHX,2012:LAC"],
+  "Vince Carter":[1998,2019,2000,93,"1998:TOR,2004:NJN,2009:ORL,2010:PHX,2011:DAL,2014:MEM,2017:SAC,2018:ATL"],
+  "Carmelo Anthony":[2003,2021,2012,92,"2003:DEN,2011:NYK,2017:OKC,2018:HOU,2019:POR,2021:LAL"],
+  "Charles Barkley":[1984,1999,1992,96,"1984:PHI,1992:PHX,1996:HOU"],
+  "Karl Malone":[1985,2003,1996,96,"1985:UTA,2003:LAL"],
+  "Chris Webber":[1993,2007,2000,92,"1993:GSW,1994:WAS,1998:SAC,2005:PHI,2007:DET"],
+  "Tim Duncan":[1997,2015,2002,97,"1997:SAS"],
+  "Kevin Garnett":[1995,2015,2003,96,"1995:MIN,2007:BOS,2013:BKN,2014:MIN"],
+  "Dirk Nowitzki":[1998,2018,2006,95,"1998:DAL"],
+  "Patrick Ewing":[1985,2001,1992,94,"1985:NYK,2000:SEA,2001:ORL"],
+  "Hakeem Olajuwon":[1984,2001,1993,97,"1984:HOU,2001:TOR"],
+  "David Robinson":[1989,2002,1994,96,"1989:SAS"],
+  "Alonzo Mourning":[1992,2007,1998,92,"1992:CHA,1995:MIA,2003:NJN,2005:MIA"],
+  "Shaquille O'Neal":[1992,2010,1999,98,"1992:ORL,1996:LAL,2004:MIA,2008:PHX,2009:CLE,2010:BOS"],
+  "Yao Ming":[2002,2010,2006,91,"2002:HOU"],
+  "Dwight Howard":[2004,2021,2008,93,"2004:ORL,2012:LAL,2013:HOU,2016:ATL,2017:CHA,2018:WAS,2019:LAL,2020:PHI,2021:LAL"]
+};
+var TEAM_COLORS={
+  ATL:["#e03a3e","#26282a"],BOS:["#007a33","#003d1a"],BKN:["#1d1d1d","#444444"],NJN:["#002a5c","#8a0f2e"],
+  CHA:["#00788c","#1d1160"],CHI:["#ce1148","#1d1d1d"],CLE:["#860038","#fdbb30"],DAL:["#00538c","#002b4d"],
+  DEN:["#0e2240","#fec524"],DET:["#c8102e","#1d428a"],GSW:["#1d428a","#ffc72c"],HOU:["#ce1148","#5c051f"],
+  IND:["#002d62","#b8860b"],LAC:["#c8102e","#1d428a"],LAL:["#552583","#8a6d00"],MEM:["#5d76a9","#12173f"],
+  MIA:["#98002e","#1d1d1d"],MIL:["#00471b","#00240e"],MIN:["#0c2340","#236192"],NOH:["#002b5c","#007a87"],
+  NOP:["#0c2340","#85714d"],NYK:["#f58426","#006bb6"],OKC:["#007ac1","#002d62"],ORL:["#0077c0","#00223a"],
+  PHI:["#006bb6","#ed174c"],PHX:["#1d1160","#e56020"],POR:["#e03a3e","#1d1d1d"],SAC:["#5a2d81","#2a1245"],
+  SAS:["#1d1d1d","#5a5a5a"],SEA:["#00653a","#ffc72c"],TOR:["#ce1148","#393939"],UTA:["#002b5c","#f9a01b"],
+  WAS:["#002b5c","#e31837"]
+};
+function seasonLabel(y){var n=(y+1)%100;return y+"-"+(n<10?"0":"")+n}
+function teamAtYear(segs,year){
+  var team=segs[0][1];
+  for(var i=0;i<segs.length;i++){if(year>=segs[i][0])team=segs[i][1]}
+  return team;
+}
+function fxFor(year,parallel){
+  if(parallel)return "saturate(1.3) contrast(1.06) brightness(1.04)";
+  if(year<2000)return "sepia(.3) saturate(1.08) contrast(1.03)";
+  if(year<2010)return "saturate(1.16) contrast(1.04)";
+  if(year<2020)return "saturate(1.1)";
+  return "none";
+}
+/* ===== 名人堂擴充：新增 84 位球星（其中 22 位名人堂成員），總計 156 位 × 8 版本 = 1248 張 =====
+   [name,中文,pos,巔峰球隊,背號,巔峰OVR,進攻,三分,組織,防守,籃板,skill,出道年,最後球季,巔峰年,"年份:球隊,...",名人堂] */
+var EXTRA_STARS=[
+  ["Isiah Thomas", "伊塞亞·湯瑪斯", "PG", "DET", 11, 95, 94, 76, 93, 84, 68, "微笑刺客", 1981, 1993, 1990, "1981:DET", 1],
+  ["Gary Payton", "培頓", "PG", "SEA", 20, 95, 90, 78, 90, 96, 72, "手套", 1990, 2006, 1995, "1990:SEA,2002:MIL,2003:LAL,2004:BOS,2005:MIA", 1],
+  ["Jason Kidd", "基德", "PG", "NJN", 5, 95, 88, 80, 97, 88, 84, "大三元製造機", 1994, 2012, 2001, "1994:DAL,1996:PHX,2001:NJN,2007:DAL,2012:NYK", 1],
+  ["Russell Westbrook", "衛斯特布魯克", "PG", "OKC", 0, 95, 95, 78, 94, 80, 88, "大三元怪物", 2008, 2026, 2016, "2008:OKC,2019:HOU,2020:WAS,2021:LAL,2022:LAC,2024:DEN,2025:SAC", 0],
+  ["Damian Lillard", "里拉德", "PG", "POR", 0, 94, 95, 92, 88, 72, 66, "Logo 三分", 2012, 2026, 2019, "2012:POR,2023:MIL,2025:POR", 0],
+  ["Kyrie Irving", "厄文", "PG", "CLE", 2, 94, 95, 88, 86, 72, 62, "運球魔術師", 2011, 2026, 2016, "2011:CLE,2017:BOS,2019:BKN,2022:DAL", 0],
+  ["Tony Parker", "帕克", "PG", "SAS", 9, 92, 91, 72, 88, 74, 60, "法國跑車", 2001, 2018, 2012, "2001:SAS,2018:CHA", 1],
+  ["Chauncey Billups", "畢拉普斯", "PG", "DET", 1, 91, 89, 86, 88, 82, 62, "關鍵先生", 1997, 2013, 2005, "1997:BOS,1998:DEN,2000:MIN,2002:DET,2008:DEN,2011:LAC,2013:DET", 1],
+  ["Tim Hardaway", "提姆·哈達威", "PG", "GSW", 10, 92, 92, 84, 90, 76, 62, "胯下變向始祖", 1989, 2002, 1991, "1989:GSW,1995:MIA,2001:DAL,2002:IND", 1],
+  ["Kevin Johnson", "凱文·強森", "PG", "PHX", 7, 91, 92, 76, 92, 76, 62, "閃電切入", 1987, 1999, 1990, "1987:CLE,1988:PHX", 0],
+  ["Gilbert Arenas", "亞瑞納斯", "PG", "WAS", 0, 93, 94, 86, 86, 72, 62, "大將軍", 2001, 2011, 2005, "2001:GSW,2003:WAS,2010:ORL,2011:MEM", 0],
+  ["Rajon Rondo", "朗多", "PG", "BOS", 9, 90, 84, 72, 96, 86, 76, "傳球藝術家", 2006, 2021, 2011, "2006:BOS,2014:DAL,2015:SAC,2016:CHI,2017:NOP,2018:LAL,2019:ATL,2020:LAC,2021:CLE", 0],
+  ["Kyle Lowry", "羅瑞", "PG", "TOR", 7, 89, 87, 86, 88, 82, 68, "小鋼炮", 2006, 2026, 2018, "2006:MEM,2009:HOU,2012:TOR,2021:MIA,2023:PHI", 0],
+  ["Jrue Holiday", "哈勒戴", "PG", "MIL", 21, 89, 86, 82, 86, 92, 66, "外線鐵閘", 2009, 2026, 2022, "2009:PHI,2013:NOP,2020:MIL,2023:BOS,2025:POR", 0],
+  ["Trae Young", "楊恩", "PG", "ATL", 11, 91, 92, 88, 94, 66, 56, "超遠三分", 2018, 2026, 2021, "2018:ATL", 0],
+  ["De'Aaron Fox", "福克斯", "PG", "SAC", 5, 91, 92, 82, 86, 78, 62, "速度之王", 2017, 2026, 2022, "2017:SAC,2024:SAS", 0],
+  ["Cade Cunningham", "康寧漢", "PG", "DET", 2, 92, 91, 84, 90, 78, 76, "全能指揮官", 2021, 2026, 2026, "2021:DET", 0],
+  ["Ray Allen", "雷·艾倫", "SG", "SEA", 34, 93, 92, 94, 78, 76, 64, "三分王傳奇", 1996, 2013, 2005, "1996:MIL,2002:SEA,2007:BOS,2012:MIA", 1],
+  ["Klay Thompson", "湯普森", "SG", "GSW", 11, 92, 92, 94, 76, 82, 62, "水花兄弟", 2011, 2026, 2015, "2011:GSW,2024:DAL", 0],
+  ["Manu Ginobili", "吉諾比利", "SG", "SAS", 20, 92, 90, 84, 86, 80, 62, "歐洲步始祖", 2002, 2017, 2007, "2002:SAS", 1],
+  ["Joe Dumars", "杜馬斯", "SG", "DET", 4, 91, 89, 82, 84, 88, 58, "壞孩子軍團", 1985, 1998, 1992, "1985:DET", 1],
+  ["Mitch Richmond", "里奇蒙", "SG", "SAC", 2, 91, 92, 84, 78, 78, 66, "岩石", 1988, 2001, 1996, "1988:GSW,1991:SAC,1998:WAS,2001:LAL", 1],
+  ["DeMar DeRozan", "迪羅展", "SG", "CHI", 10, 91, 92, 80, 82, 74, 68, "中距離大師", 2009, 2026, 2021, "2009:TOR,2018:SAS,2021:CHI,2024:SAC", 0],
+  ["Bradley Beal", "比爾", "SG", "WAS", 3, 90, 92, 86, 82, 70, 62, "得分機器", 2012, 2026, 2020, "2012:WAS,2023:PHX,2025:LAC", 0],
+  ["Zach LaVine", "拉文", "SG", "CHI", 8, 89, 91, 86, 80, 70, 66, "飛扣王", 2014, 2026, 2020, "2014:MIN,2017:CHI,2024:SAC", 0],
+  ["CJ McCollum", "麥凱倫", "SG", "POR", 3, 88, 89, 86, 82, 68, 62, "雙槍之一", 2013, 2026, 2020, "2013:POR,2021:NOP,2025:WAS", 0],
+  ["Richard Hamilton", "漢米爾頓", "SG", "DET", 32, 89, 89, 82, 76, 74, 60, "面具俠", 1999, 2012, 2005, "1999:WAS,2002:DET,2011:CHI", 0],
+  ["Allan Houston", "休士頓", "SG", "NYK", 20, 89, 90, 86, 76, 68, 58, "中投教科書", 1993, 2004, 2002, "1993:DET,1996:NYK", 0],
+  ["Michael Finley", "芬利", "SG", "DAL", 4, 89, 89, 82, 80, 74, 70, "全能搖擺人", 1995, 2009, 2000, "1995:PHX,1996:DAL,2005:SAS,2009:BOS", 0],
+  ["Latrell Sprewell", "史普雷威爾", "SG", "GSW", 15, 89, 90, 78, 80, 80, 66, "狂人", 1992, 2004, 1996, "1992:GSW,1998:NYK,2003:MIN", 0],
+  ["Brandon Roy", "羅伊", "SG", "POR", 7, 92, 92, 82, 86, 76, 66, "黃曼巴", 2006, 2012, 2008, "2006:POR,2012:MIN", 0],
+  ["Jamal Crawford", "克勞佛", "SG", "LAC", 11, 88, 88, 84, 82, 68, 56, "板凳暴徒", 2000, 2018, 2013, "2000:CHI,2004:NYK,2008:GSW,2009:ATL,2011:POR,2012:LAC,2017:MIN,2018:PHX", 0],
+  ["Tyler Herro", "希洛", "SG", "MIA", 14, 88, 89, 88, 80, 68, 64, "關鍵射手", 2019, 2026, 2026, "2019:MIA", 0],
+  ["Anfernee Hardaway", "哈德威", "SG", "ORL", 1, 93, 92, 82, 88, 80, 70, "便士", 1993, 2007, 1995, "1993:ORL,1999:PHX,2003:NYK,2007:MIA", 0],
+  ["Paul Pierce", "皮爾斯", "SF", "BOS", 34, 94, 94, 86, 82, 78, 74, "真理", 1998, 2016, 2005, "1998:BOS,2013:BKN,2014:WAS,2015:LAC", 1],
+  ["Paul George", "保羅·喬治", "SF", "OKC", 13, 93, 93, 86, 84, 88, 78, "攻防一體", 2010, 2026, 2018, "2010:IND,2017:OKC,2019:LAC,2024:PHI", 0],
+  ["Shawn Marion", "馬里安", "SF", "PHX", 31, 91, 88, 80, 80, 88, 88, "駭客", 1999, 2014, 2005, "1999:PHX,2007:MIA,2009:DAL,2014:CLE", 0],
+  ["Peja Stojakovic", "史托亞克維奇", "SF", "SAC", 16, 90, 90, 94, 74, 70, 64, "歐洲神射", 1998, 2010, 2003, "1998:SAC,2005:IND,2006:NOH,2010:DAL", 0],
+  ["Rashard Lewis", "路易斯", "SF", "SEA", 9, 89, 89, 88, 74, 72, 72, "高砲塔", 1998, 2013, 2004, "1998:SEA,2007:ORL,2010:WAS,2012:MIA", 0],
+  ["Andre Iguodala", "伊古達拉", "SF", "PHI", 9, 89, 86, 80, 86, 90, 72, "全能防守者", 2004, 2022, 2011, "2004:PHI,2012:DEN,2013:GSW,2019:MIA,2021:GSW", 0],
+  ["Danny Granger", "葛蘭傑", "SF", "IND", 33, 89, 90, 84, 78, 76, 68, "溜馬王牌", 2005, 2014, 2008, "2005:IND,2013:LAC,2014:MIA", 0],
+  ["Gordon Hayward", "海瓦德", "SF", "UTA", 20, 89, 88, 84, 84, 74, 70, "全能前鋒", 2010, 2023, 2016, "2010:UTA,2017:BOS,2020:CHA,2023:OKC", 0],
+  ["Khris Middleton", "米道頓", "SF", "MIL", 22, 89, 88, 86, 82, 76, 68, "關鍵中投", 2012, 2026, 2019, "2012:DET,2013:MIL,2024:WAS", 0],
+  ["Brandon Ingram", "英格倫", "SF", "NOP", 14, 89, 90, 84, 82, 72, 70, "長臂得分手", 2016, 2026, 2022, "2016:LAL,2019:NOP,2024:TOR", 0],
+  ["James Worthy", "沃西", "SF", "LAL", 42, 90, 91, 72, 80, 76, 70, "大場面先生", 1982, 1993, 1990, "1982:LAL", 1],
+  ["Detlef Schrempf", "施倫普夫", "SF", "SEA", 11, 89, 88, 82, 84, 74, 78, "德國戰車", 1985, 2000, 1994, "1985:DAL,1989:IND,1993:SEA,1999:POR", 0],
+  ["Michael Porter Jr.", "波特", "SF", "BKN", 1, 87, 88, 88, 68, 70, 74, "高砲台射手", 2019, 2026, 2026, "2019:DEN,2025:BKN", 0],
+  ["Cooper Flagg", "弗拉格", "SF", "DAL", 32, 89, 88, 82, 82, 84, 80, "狀元郎", 2025, 2026, 2026, "2025:DAL", 0],
+  ["Amen Thompson", "阿門·湯普森", "SF", "HOU", 1, 88, 86, 74, 84, 90, 82, "運動能力怪物", 2023, 2026, 2026, "2023:HOU", 0],
+  ["Tobias Harris", "哈里斯", "SF", "PHI", 12, 86, 86, 82, 76, 72, 74, "穩定得分點", 2011, 2026, 2020, "2011:MIL,2012:ORL,2015:DET,2017:LAC,2018:PHI,2024:DET", 0],
+  ["Dennis Rodman", "羅德曼", "PF", "CHI", 91, 92, 72, 40, 72, 94, 98, "籃板痴漢", 1986, 1999, 1995, "1986:DET,1993:SAS,1995:CHI,1998:LAL,1999:DAL", 1],
+  ["Kevin Love", "樂福", "PF", "MIN", 42, 92, 90, 86, 84, 74, 94, "雙二十機器", 2008, 2026, 2013, "2008:MIN,2014:CLE,2022:MIA,2025:UTA", 0],
+  ["Blake Griffin", "葛里芬", "PF", "LAC", 32, 93, 93, 76, 84, 76, 86, "空拋之城", 2010, 2022, 2013, "2010:LAC,2017:DET,2020:BKN,2022:BOS", 0],
+  ["Chris Bosh", "波許", "PF", "TOR", 4, 92, 91, 80, 80, 82, 86, "龍王", 2003, 2015, 2009, "2003:TOR,2010:MIA", 1],
+  ["LaMarcus Aldridge", "艾德里奇", "PF", "POR", 12, 92, 92, 78, 76, 78, 84, "中投大前鋒", 2006, 2021, 2014, "2006:POR,2015:SAS,2020:BKN", 0],
+  ["Pau Gasol", "蓋索", "PF", "LAL", 16, 93, 91, 72, 84, 82, 88, "西班牙鬥牛士", 2001, 2018, 2009, "2001:MEM,2007:LAL,2014:CHI,2016:SAS,2018:MIL", 1],
+  ["Rasheed Wallace", "希德·華勒斯", "PF", "POR", 30, 91, 90, 80, 78, 86, 82, "怒吼天尊", 1995, 2012, 2000, "1995:WAS,1996:POR,2003:DET,2009:BOS,2012:NYK", 0],
+  ["Shawn Kemp", "坎普", "PF", "SEA", 40, 93, 93, 60, 76, 84, 90, "雨人", 1989, 2002, 1995, "1989:SEA,1997:CLE,2000:POR,2002:ORL", 0],
+  ["Kevin McHale", "麥克海爾", "PF", "BOS", 32, 88, 90, 50, 78, 84, 76, "低位腳步大師", 1980, 1992, 1990, "1980:BOS", 1],
+  ["Horace Grant", "霍瑞斯·格蘭特", "PF", "CHI", 54, 88, 84, 60, 76, 86, 84, "護目鏡悍將", 1987, 2003, 1993, "1987:CHI,1994:ORL,1999:SEA,2000:LAL,2001:ORL,2003:LAL", 0],
+  ["Draymond Green", "格林", "PF", "GSW", 23, 89, 80, 72, 88, 94, 80, "防守指揮官", 2012, 2026, 2016, "2012:GSW", 0],
+  ["Pascal Siakam", "席亞卡姆", "PF", "TOR", 43, 90, 90, 80, 84, 80, 80, "旋轉上籃", 2016, 2026, 2019, "2016:TOR,2023:IND", 0],
+  ["Zion Williamson", "威廉森", "PF", "NOP", 1, 91, 94, 66, 80, 72, 80, "禁區怪獸", 2019, 2026, 2022, "2019:NOP", 0],
+  ["Jaren Jackson Jr.", "傑克森", "PF", "MEM", 13, 90, 88, 82, 74, 92, 76, "火鍋王", 2018, 2026, 2026, "2018:MEM", 0],
+  ["Julius Randle", "藍道", "PF", "NYK", 30, 89, 90, 76, 84, 74, 88, "力量前鋒", 2014, 2026, 2020, "2014:LAL,2018:NOP,2019:NYK,2024:MIN", 0],
+  ["Kristaps Porzingis", "波爾辛吉斯", "PF", "WAS", 6, 90, 90, 86, 76, 86, 80, "獨角獸", 2015, 2026, 2022, "2015:NYK,2018:DAL,2021:WAS,2023:BOS,2025:ATL", 0],
+  ["Zach Randolph", "蘭道夫", "PF", "MEM", 50, 89, 90, 60, 76, 74, 90, "低位推土機", 2001, 2017, 2010, "2001:POR,2007:NYK,2008:LAC,2009:MEM,2017:SAC", 0],
+  ["Dikembe Mutombo", "穆湯波", "C", "DEN", 55, 92, 80, 30, 68, 97, 92, "指搖王", 1991, 2008, 1994, "1991:DEN,1996:ATL,2000:PHI,2002:NJN,2003:NYK,2004:HOU", 1],
+  ["Ben Wallace", "班·華勒斯", "C", "DET", 3, 91, 72, 30, 66, 97, 94, "爆炸頭鐵壁", 1996, 2011, 2003, "1996:WAS,1999:ORL,2000:DET,2006:CHI,2007:CLE,2009:DET", 1],
+  ["Marc Gasol", "馬克·蓋索", "C", "MEM", 33, 91, 88, 76, 84, 88, 82, "西班牙中鋒", 2008, 2020, 2012, "2008:MEM,2018:TOR,2020:LAL", 0],
+  ["Joakim Noah", "諾亞", "C", "CHI", 13, 89, 82, 50, 84, 90, 90, "激情中鋒", 2007, 2020, 2013, "2007:CHI,2016:NYK,2018:MEM,2019:LAC", 0],
+  ["DeMarcus Cousins", "考辛斯", "C", "SAC", 15, 92, 94, 76, 82, 78, 92, "表弟", 2010, 2021, 2016, "2010:SAC,2016:NOP,2018:GSW,2019:HOU,2020:LAC,2021:DEN", 0],
+  ["Amare Stoudemire", "史陶德邁爾", "C", "PHX", 1, 93, 95, 60, 76, 78, 84, "小霸王", 2002, 2015, 2007, "2002:PHX,2010:NYK,2014:DAL,2015:MIA", 0],
+  ["Jermaine O'Neal", "小歐尼爾", "C", "IND", 7, 91, 90, 50, 74, 88, 88, "溜馬門神", 1996, 2013, 2003, "1996:POR,2000:IND,2008:TOR,2009:MIA,2010:BOS,2012:PHX,2013:GSW", 0],
+  ["Al Horford", "霍福德", "C", "ATL", 15, 90, 86, 78, 84, 86, 82, "全能中鋒", 2007, 2026, 2015, "2007:ATL,2016:BOS,2019:PHI,2020:OKC,2021:BOS,2025:GSW", 0],
+  ["Brook Lopez", "布魯克·羅培茲", "C", "MIL", 11, 88, 88, 84, 72, 84, 74, "大個射手", 2008, 2026, 2022, "2008:NJN,2012:BKN,2017:LAL,2018:MIL,2025:LAC", 0],
+  ["Nikola Vucevic", "武切維奇", "C", "ORL", 9, 89, 90, 84, 84, 76, 90, "雙十中鋒", 2011, 2026, 2020, "2011:PHI,2012:ORL,2020:CHI", 0],
+  ["Andre Drummond", "德拉蒙德", "C", "DET", 3, 88, 86, 30, 68, 84, 96, "籃板怪獸", 2012, 2026, 2017, "2012:DET,2019:CLE,2021:LAL,2022:BKN,2023:CHI,2024:PHI", 0],
+  ["DeAndre Jordan", "喬丹", "C", "LAC", 6, 89, 86, 30, 68, 90, 94, "空接之王", 2008, 2026, 2014, "2008:LAC,2018:DAL,2019:BKN,2021:LAL,2022:DEN,2025:NOP", 0],
+  ["Tyson Chandler", "錢德勒", "C", "DAL", 6, 88, 82, 30, 66, 92, 88, "禁區鐵閘", 2001, 2019, 2011, "2001:CHI,2006:NOH,2009:CHA,2010:DAL,2011:NYK,2014:PHX,2018:LAL,2019:HOU", 0],
+  ["Vlade Divac", "迪瓦茲", "C", "SAC", 21, 89, 84, 50, 86, 82, 86, "傳球中鋒", 1989, 2004, 2001, "1989:LAL,1996:CHA,1998:SAC,2004:LAL", 1],
+  ["Arvydas Sabonis", "阿維達斯·薩波尼斯", "C", "POR", 11, 89, 88, 70, 86, 80, 84, "立陶宛巨人", 1995, 2002, 1997, "1995:POR", 1],
+  ["Robert Parish", "派瑞許", "C", "BOS", "00", 86, 84, 40, 70, 84, 84, "酋長", 1976, 1996, 1990, "1976:GSW,1980:BOS,1994:CHA,1996:CHI", 1],
+  ["Moses Malone", "摩西·馬龍", "C", "ATL", 2, 86, 88, 40, 66, 80, 90, "進攻籃板王", 1976, 1994, 1990, "1976:HOU,1982:PHI,1986:WAS,1988:ATL,1991:MIL,1993:PHI", 1],
+];
+EXTRA_STARS.forEach(function(s){
+  var colors=TEAM_COLORS[s[3]]||["#333333","#111111"];
+  var card=P(s[0],s[1],s[2],s[3],s[4],s[5],s[6],s[7],s[8],s[9],s[10],s[11],colors[0],colors[1],seasonLabel(s[14]));
+  card.hof=!!s[16];
+  PLAYERS.push(card);
+  CAREER[s[0]]=[s[12],s[13],s[14],s[5],s[15]];
+});
+/* 既有球星中的名人堂成員（共 51 位，含上方新增的 22 位） */
+var HOF_NAMES={"Magic Johnson":1,"John Stockton":1,"Allen Iverson":1,"Steve Nash":1,"Michael Jordan":1,"Clyde Drexler":1,"Reggie Miller":1,"Kobe Bryant":1,"Tracy McGrady":1,"Dwyane Wade":1,"Larry Bird":1,"Dominique Wilkins":1,"Scottie Pippen":1,"Grant Hill":1,"Vince Carter":1,"Carmelo Anthony":1,"Charles Barkley":1,"Karl Malone":1,"Chris Webber":1,"Tim Duncan":1,"Kevin Garnett":1,"Dirk Nowitzki":1,"Patrick Ewing":1,"Hakeem Olajuwon":1,"David Robinson":1,"Alonzo Mourning":1,"Shaquille O'Neal":1,"Yao Ming":1,"Dwight Howard":1};
+PLAYERS.forEach(function(p){if(HOF_NAMES[p.name])p.hof=true});
+(function expandPool(){
+  var bases=PLAYERS.slice();
+  /* 每個版本一張不同動作的照片（assets/poses/<slug>-<key>.jpg），比照 Topps 不同系列用不同照片 */
+  var POSE_POS={origin:"center 20%",rise:"center 30%",allstar:"center 24%",classic:"center 28%",
+    playoff:"center 26%",late:"center 22%",parallel:"center 26%"};
+  function poseLabel(key,pos,debut){
+    if(key==="origin")return debut>=1990?"新秀時期":"早期英姿";
+    if(key==="rise")return pos==="C"?"低位單打":"切入運球";
+    if(key==="allstar")return (pos==="PF"||pos==="C")?"灌籃出手":"跳投出手";
+    if(key==="classic")return (pos==="PF"||pos==="C")?"護框封阻":"防守對位";
+    if(key==="playoff")return (pos==="PG"||pos==="SG")?"關鍵一擊":"強力灌籃";
+    if(key==="late")return "慶祝時刻";
+    return "經典動作";
+  }
+  bases.forEach(function(base){
+    var car=CAREER[base.name]||[base.yearStart,base.yearStart,base.yearStart,base.ovr,base.yearStart+":"+base.team];
+    var debut=car[0],end=Math.min(car[1],2026),peakYear=car[2],peakOvr=car[3];
+    var segs=car[4].split(",").map(function(s){var a=s.split(":");return [parseInt(a[0],10),a[1]]});
+    var first=Math.max(1990,debut);
+    base.edition=(base.yearStart===peakYear)?"巔峰代表":(base.yearStart>=2026?"現役代表":"代表球季");
+    base.parallel=false;
+    base.edKey="base";
+    base.pose="代表肖像";
+    base.fx=fxFor(base.yearStart,false);
+    base.imgPos="center 16%";
+    base.id=base.name+"|"+base.year+"|"+base.edition;
+    function clampYear(y){return Math.max(first,Math.min(end,y))}
+    var avoid={"Michael Jordan":[1993],"Magic Johnson":[1991,1992,1993,1994]}[base.name]||[];
+    function fixYear(y){
+      y=clampYear(y);
+      var guard=0;
+      while(avoid.indexOf(y)>=0&&guard++<8){
+        y=(y<end)?y+1:y-1;
+      }
+      return clampYear(y);
+    }
+    var specs=[
+      {key:"origin",year:first,mod:debut>=1990?-4:-1,
+       edition:debut>=1990?"新秀卡":"90年代經典",
+       skill:debut>=1990?"新秀潛力":"90年代傳奇",tweak:{ply:-2,def:-2}},
+      {key:"rise",year:clampYear(peakYear-4>first?peakYear-4:first+1),mod:-2,
+       edition:debut>=1990?"崛起系列":"黃金年代",
+       skill:debut>=1990?"崛起之路":"黃金年代",tweak:{off:1}},
+      {key:"allstar",year:clampYear(peakYear-1),mod:-1,
+       edition:"全明星系列",skill:base.skill,tweak:{off:1,tpt:1}},
+      {key:"classic",year:clampYear(peakYear+1<=end?peakYear+1:peakYear-2),mod:-1,
+       edition:"經典對決",skill:"經典對決："+base.skill,tweak:{def:1}},
+      {key:"playoff",year:clampYear(peakYear+2<=end?peakYear+2:Math.max(peakYear-3,Math.min(2025,end))),mod:0,
+       edition:"季後賽英雄",skill:"季後賽模式："+base.skill,tweak:{def:2,reb:1}},
+      {key:"late",year:end>=2026?2025:end,mod:-2,
+       edition:end>=2026?"近年系列":"告別球季",
+       skill:end>=2026?base.skill:"老將智慧",tweak:{ply:3,tpt:1,off:-2}},
+      {key:"parallel",year:clampYear(peakYear),mod:1,
+       edition:"金閃平行版",skill:"金閃限定："+base.skill,tweak:{off:1,tpt:1,ply:1,def:1,reb:1},parallel:true}
+    ];
+    specs.forEach(function(spec,idx){
+      var year=fixYear(spec.year);
+      var ovr;
+      if(spec.key==="late"&&end>=2026){
+        ovr=Math.max(72,base.ovr-1);
+      }else{
+        var dist=Math.abs(year-peakYear);
+        var penalty=Math.round(Math.pow(dist,1.12)*0.72);
+        ovr=Math.max(72,Math.min(99,peakOvr-penalty+spec.mod));
+      }
+      var delta=ovr-base.ovr;
+      var team=teamAtYear(segs,year);
+      var colors=TEAM_COLORS[team]||[base.c1,base.c2];
+      function stat(key){
+        var v=base[key]+delta+(spec.tweak[key]||0);
+        return Math.max(key==="tpt"?25:45,Math.min(99,v));
+      }
+      var card=P(base.name,base.cn,base.pos,team,base.num,ovr,
+        stat("off"),stat("tpt"),stat("ply"),stat("def"),stat("reb"),
+        spec.skill,colors[0],colors[1],seasonLabel(year));
+      card.edition=spec.edition;
+      card.hof=!!base.hof;
+      card.parallel=!!spec.parallel;
+      card.edKey=spec.key;
+      card.rc=(spec.key==="origin"&&debut>=1990);
+      card.pose=poseLabel(spec.key,base.pos,debut);
+      card.img=imgUrl("assets/poses/"+slugify(base.name)+"-"+spec.key+".jpg");
+      card.fx=fxFor(year,card.parallel);
+      card.imgPos=POSE_POS[spec.key]||"center 24%";
+      card.id=base.name+"|"+card.year+"|"+spec.edition;
+      if(card.parallel)card.cost+=4;
+      PLAYERS.push(card);
+    });
+  });
+})();
+var POS_ORDER={PG:1,SG:2,SF:3,PF:4,C:5};
+var CAP=102;
+function capLimit(){return sourceMode==="collection"?130:CAP}
+var MOVES={
+  drive:{label:"突破上籃",pts:2,base:.585,stam:13,foul:.15,to:.05,desc:"殺進禁區終結，容易製造犯規，但怕護框高手。"},
+  mid:{label:"中距離",pts:2,base:.465,stam:8,foul:.06,to:.035,desc:"穩定的跳投選擇，體力消耗最低。"},
+  three:{label:"三分出手",pts:3,base:.375,stam:9,foul:.035,to:.03,desc:"高報酬高風險，射手專屬武器。"},
+  pnr:{label:"擋拆傳導",pts:2,base:.53,stam:10,foul:.07,to:.09,desc:"組織進攻，幫隊友創造空檔出手。"}
+};
+var SCHEMES={
+  man:{label:"貼身盯防",desc:"均衡防守，各種進攻都稍微受限，但較容易犯規。",mod:{drive:-.02,mid:-.02,three:-.02,pnr:-.02},foul:.03},
+  perimeter:{label:"外線封鎖",desc:"撲防三分與中投，但禁區會出現空檔。",mod:{drive:.05,mid:-.04,three:-.09,pnr:.02},foul:0},
+  paint:{label:"收縮禁區",desc:"守住籃下與擋拆，外線會被放投。",mod:{drive:-.09,mid:.03,three:.06,pnr:-.05},foul:0},
+  double:{label:"包夾王牌",desc:"兩人夾擊持球者大幅壓低命中，但可能被傳出空檔。",mod:{drive:-.13,mid:-.13,three:-.13,pnr:-.08},foul:.02}
+};
+var DIFF={
+  rookie:{label:"新秀",cpuCost:-14,cpuShot:-.035,playerShot:.01,smart:.25},
+  starter:{label:"先發",cpuCost:0,cpuShot:0,playerShot:0,smart:.6},
+  allstar:{label:"全明星",cpuCost:10,cpuShot:.03,playerShot:-.01,smart:.9}
+};
+
+/* ===================== helpers ===================== */
+function $(id){return document.getElementById(id)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function avg(team,key){return team.reduce(function(s,p){return s+p[key]},0)/team.length}
+function initials(name){var w=name.replace(/\./g,"").split(" ");return (w[0][0]+(w[1]?w[1][0]:"")).toUpperCase()}
+function rarity(p){return p.ovr>=96?["r-legend","傳奇金卡"]:p.ovr>=93?["r-star","明星閃卡"]:p.ovr>=89?["r-elite","菁英卡"]:["r-pro","職業卡"]}
+function eraLabel(p){
+  if(p.yearStart<2000)return "1990s 傳奇";
+  if(p.yearStart<2010)return "2000s 黃金世代";
+  if(p.yearStart<2020)return "2010s 球星";
+  return "現役球星";
+}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},2200)}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+
+/* ===================== sound ===================== */
+var soundOn=true, audioCtx=null;
+function beep(freq,dur,type,vol){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.type=type||"sine";o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||.12,audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);
+    o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function swish(){
+  if(!soundOn)return;
+  try{
+    if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended")audioCtx.resume();
+    var len=audioCtx.sampleRate*.28,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    var src=audioCtx.createBufferSource();src.buffer=buf;
+    var f=audioCtx.createBiquadFilter();f.type="bandpass";f.frequency.value=1800;
+    var g=audioCtx.createGain();g.gain.value=.25;
+    src.connect(f);f.connect(g);g.connect(audioCtx.destination);src.start();
+  }catch(e){}
+}
+function sndMake(three){swish();setTimeout(function(){beep(three?880:660,.16,"triangle",.14)},60)}
+function sndMiss(){beep(160,.18,"square",.06)}
+function sndBlock(){beep(90,.22,"sawtooth",.12)}
+function sndBuzzer(){beep(196,.7,"sawtooth",.1)}
+
+/* ===================== gacha + collection ===================== */
+var coins=5000, collection={}, totalPulls=0, pity=0;
+var packType="all", collectEra="ALL", lastPull=[], flippedCount=0;
+var PACKS={
+  all:{name:"全年代包",years:"1990–2026",one:100,five:450,ten:850,
+    desc:"1248 張全卡池：156 位球星（含 51 位名人堂成員）的新秀卡、經典對決、金閃平行版與現役球星混抽，最有開包驚喜感。",
+    test:function(p){return true}},
+  classic:{name:"傳奇年代包",years:"1990–2009",one:160,five:720,ten:1350,
+    desc:"只抽 1990–2009 年的傳奇與黃金世代，含喬丹、柯比、歐尼爾、伊塞亞·湯瑪斯、羅德曼的新秀卡與巔峰卡。",
+    test:function(p){return p.yearStart<=2009}},
+  modern:{name:"現代球星包",years:"2010–2026",one:90,five:400,ten:750,
+    desc:"2010 年後的球星與 2026-27 現役陣容，含近年崛起的新秀卡，價格最親民。",
+    test:function(p){return p.yearStart>=2010}}
+};
+var TIER_WEIGHT={legend:3,star:12,elite:35,pro:50};
+var TIER_LABEL={legend:"傳奇金卡",star:"明星閃卡",elite:"菁英卡",pro:"職業卡"};
+var DUP_REFUND={legend:80,star:40,elite:20,pro:10};
+function tierOf(p){return p.ovr>=96?"legend":p.ovr>=93?"star":p.ovr>=89?"elite":"pro"}
+function packPool(type){return PLAYERS.filter(PACKS[type].test)}
+function ownedCount(){return Object.keys(collection).length}
+function updateCoins(){
+  $("coinPill").textContent="金幣 "+coins;
+  $("tabCollectCount").textContent="("+ownedCount()+"/"+PLAYERS.length+")";
+  $("reliefBtn").classList.toggle("hidden",coins>=90);
+  var pack=PACKS[packType];
+  $("drawOneBtn").disabled=coins<pack.one;
+  $("drawFiveBtn").disabled=coins<pack.five;
+  $("drawTenBtn").disabled=coins<pack.ten;
+}
+function showScreen(name){
+  ["draft","gacha","collection","online"].forEach(function(k){
+    $("screen-"+k).classList.toggle("hidden",k!==name);
+  });
+  $("screen-battle").classList.add("hidden");
+  $("modeTabs").classList.remove("hidden");
+  Array.prototype.forEach.call(document.querySelectorAll("#modeTabs .mtab"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-screen")===name);
+  });
+  if(name==="collection")renderCollection();
+  if(name==="gacha")renderGachaInfo();
+  if(name==="draft")renderDraft();
+  if(name==="online")renderLobby();
+  window.scrollTo({top:0});
+}
+function useCollectionTeam(){
+  if(ownedCount()<5){
+    toast("收藏還不到 5 張（目前 "+ownedCount()+" 張），先抽幾包再組隊");
+    showScreen("gacha");
+    return;
+  }
+  sourceMode="collection";
+  Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(x){
+    x.classList.toggle("on",x.getAttribute("data-source")==="collection");
+  });
+  picked=picked.filter(function(p){return collection[p.id]});
+  showScreen("draft");
+  if(picked.length<5)autoTeam();
+}
+function renderPacks(){
+  $("packGrid").innerHTML=Object.keys(PACKS).map(function(k){
+    var pack=PACKS[k],pool=packPool(k);
+    return '<button type="button" class="packopt pack-'+k+(packType===k?" on":"")+'" data-pack="'+k+'" aria-pressed="'+(packType===k)+'">'
+      +'<div class="pk-years">'+pack.years+' · '+pool.length+' 張</div>'
+      +'<div class="pk-name">'+pack.name+'</div>'
+      +'<div class="pk-desc">'+pack.desc+'</div>'
+      +'<div class="pk-price">單抽 '+pack.one+' 金幣 · 五連抽 '+pack.five+' 金幣</div>'
+      +'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pack]"),function(b){
+    b.addEventListener("click",function(){
+      packType=b.getAttribute("data-pack");
+      beep(560,.07,"triangle",.07);
+      renderPacks();renderGachaInfo();updateCoins();
+    });
+  });
+}
+function renderGachaInfo(){
+  var pack=PACKS[packType],pool=packPool(packType);
+  $("drawOnePrice").textContent=pack.one+" 金幣";
+  $("drawFivePrice").textContent=pack.five+" 金幣（保底一張菁英以上）";
+  $("drawTenPrice").textContent=pack.ten+" 金幣（保底一張菁英以上）";
+  var counts={legend:0,star:0,elite:0,pro:0};
+  pool.forEach(function(p){counts[tierOf(p)]++});
+  var totalW=Object.keys(TIER_WEIGHT).reduce(function(s,t){
+    return s+(counts[t]?TIER_WEIGHT[t]:0);
+  },0);
+  var rateText=Object.keys(TIER_WEIGHT).filter(function(t){return counts[t]}).map(function(t){
+    return TIER_LABEL[t]+" <b>"+(TIER_WEIGHT[t]/totalW*100).toFixed(1)+"%</b>（池內 "+counts[t]+" 張）";
+  }).join(" · ");
+  $("gachaInfo").innerHTML="目前卡包：<b>"+pack.name+"（"+pack.years+"，共 "+pool.length+" 張）</b><br>"
+    +"機率："+rateText+"<br>"
+    +"重複抽到的卡自動返還金幣（傳奇 80 / 明星 40 / 菁英 20 / 職業 10）。"
+    +"打比賽也能賺金幣：獲勝 +600、落敗 +250。已抽 <b>"+totalPulls+"</b> 張，收藏 <b>"
+    +ownedCount()+" / "+PLAYERS.length+"</b> 張。";
+  $("pityText").textContent=pity+" / 30";
+  $("pityFill").style.width=(pity/30*100)+"%";
+}
+function rollOne(pool,forceElite){
+  var counts={legend:0,star:0,elite:0,pro:0};
+  pool.forEach(function(p){counts[tierOf(p)]++});
+  var tier;
+  if(pity>=29&&counts.legend){
+    tier="legend";
+  }else{
+    var tiers=Object.keys(TIER_WEIGHT).filter(function(t){return counts[t]});
+    var totalW=tiers.reduce(function(s,t){return s+TIER_WEIGHT[t]},0);
+    var r=Math.random()*totalW;
+    tier=tiers[tiers.length-1];
+    for(var i=0;i<tiers.length;i++){
+      r-=TIER_WEIGHT[tiers[i]];
+      if(r<=0){tier=tiers[i];break}
+    }
+    if(forceElite&&tier==="pro")tier="elite";
+  }
+  var inTier=pool.filter(function(p){return tierOf(p)===tier});
+  var p=rnd(inTier);
+  pity=(tier==="legend")?0:pity+1;
+  return p;
+}
+function drawCards(n){
+  var pack=PACKS[packType];
+  var price=n===10?pack.ten:n===5?pack.five:pack.one;
+  if(coins<price){toast("金幣不夠，先打一場比賽或領免費補給");updateCoins();return}
+  coins-=price;
+  var pool=packPool(packType);
+  lastPull=[];flippedCount=0;
+  for(var i=0;i<n;i++){
+    var hasElite=lastPull.some(function(x){return x.p.ovr>=89});
+    var forceElite=(n>=5&&i===n-1&&!hasElite);
+    var p=rollOne(pool,forceElite);
+    totalPulls++;
+    var isNew=!collection[p.id];
+    collection[p.id]=(collection[p.id]||0)+1;
+    var refund=isNew?0:DUP_REFUND[tierOf(p)];
+    coins+=refund;
+    lastPull.push({p:p,isNew:isNew,refund:refund,flipped:false});
+  }
+  beep(392,.12,"triangle",.1);
+  setTimeout(function(){beep(587,.12,"triangle",.1)},110);
+  renderReveal();
+  renderGachaInfo();updateCoins();
+  $("revealArea").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function renderReveal(){
+  $("revealArea").classList.remove("hidden");
+  $("revealTitle").textContent=PACKS[packType].name+"開包結果（點卡片翻開）";
+  $("revealSummary").textContent="已翻開 0 / "+lastPull.length+" 張";
+  var grid=$("revealGrid");
+  grid.className="revealgrid"+(lastPull.length===1?" single":"");
+  grid.innerHTML=lastPull.map(function(x,i){
+    var p=x.p;
+    return '<div class="flipwrap'+(tierOf(p)==="legend"?" legend-glow":"")+'" data-flip="'+i+'">'
+      +(x.isNew?'<div class="newbadge">NEW 新收藏</div>'
+        :'<div class="newbadge" style="background:#8a6108">重複 +'+x.refund+' 金幣</div>')
+      +'<div class="flipinner">'
+      +'<div class="flipface flipfront reveal-card">'+cardHTML(p,"",{count:collection[p.id]})+'</div>'
+      +'<button type="button" class="flipface flipback" data-flipbtn="'+i+'" aria-label="翻開第 '+(i+1)+' 張卡">'
+      +'<span class="ballmark"></span>'
+      +'<span class="bk-title">球員卡</span>'
+      +'<span class="bk-years">'+PACKS[packType].years+'</span>'
+      +'<span class="bk-hint">點我翻開</span>'
+      +'</button>'
+      +'</div></div>';
+  }).join("");
+  Array.prototype.forEach.call(grid.querySelectorAll("[data-flipbtn]"),function(b){
+    b.addEventListener("click",function(){flipCard(parseInt(b.getAttribute("data-flipbtn"),10))});
+  });
+  Array.prototype.forEach.call(grid.querySelectorAll(".flipfront"),function(f,i){
+    f.addEventListener("click",function(){
+      if(lastPull[i]&&lastPull[i].flipped)openCardDetail(lastPull[i].p,"reveal");
+    });
+  });
+}
+function flipCard(i){
+  var x=lastPull[i];
+  if(!x||x.flipped)return;
+  x.flipped=true;flippedCount++;
+  var wrap=document.querySelector('[data-flip="'+i+'"]');
+  if(wrap)wrap.classList.add("flipped");
+  var tier=tierOf(x.p);
+  if(tier==="legend"){
+    [523,659,784,1047].forEach(function(f,j){
+      setTimeout(function(){beep(f,.22,"triangle",.13)},j*110);
+    });
+    toast("傳奇金卡！"+x.p.year+" "+x.p.cn+" "+(x.p.edition||"")+"（OVR "+x.p.ovr+"）");
+  }else if(tier==="star"){
+    beep(784,.16,"triangle",.11);
+    setTimeout(function(){beep(988,.18,"triangle",.11)},120);
+  }else{
+    beep(620,.09,"triangle",.08);
+  }
+  if(flippedCount>=lastPull.length){
+    var best=lastPull.slice().sort(function(a,b){return b.p.ovr-a.p.ovr})[0].p;
+    var news=lastPull.filter(function(y){return y.isNew}).length;
+    var refunds=lastPull.reduce(function(s,y){return s+y.refund},0);
+    $("revealSummary").textContent="本包最佳："+best.year+" "+best.cn+" "+(best.edition||"")+"（OVR "+best.ovr+"，"+TIER_LABEL[tierOf(best)]+"）"
+      +" · 新收藏 "+news+" 張"
+      +(refunds?" · 重複返還 "+refunds+" 金幣":"")
+      +" · 收藏進度 "+ownedCount()+" / "+PLAYERS.length+" · 點卡片看數值與技能";
+  }else{
+    $("revealSummary").textContent="已翻開 "+flippedCount+" / "+lastPull.length+" 張";
+  }
+}
+function renderCollection(){
+  var owned=ownedCount(),total=PLAYERS.length;
+  $("collectTitleCount").textContent=" "+owned+" / "+total;
+  $("collectProgText").textContent=owned+" / "+total;
+  $("collectPct").textContent=Math.round(owned/total*100)+"%";
+  $("collectProgFill").style.width=(owned/total*100)+"%";
+  var list=PLAYERS.filter(function(p){
+      if(!inEra(p,collectEra))return false;
+      if(!matchesQuery(p,collectQuery))return false;
+      if(collectOwned==="owned"&&!collection[p.id])return false;
+      if(collectOwned==="missing"&&collection[p.id])return false;
+      return true;
+    }).slice().sort(function(a,b){return a.yearStart-b.yearStart||b.ovr-a.ovr});
+  var shown=Math.min(collectLimit,list.length);
+  $("collectCount").textContent="符合 "+list.length+" 張，已顯示 "+shown+" 張（依年份由舊到新）· 點卡片看數值與技能";
+  $("collectGrid").innerHTML=list.length?list.slice(0,shown).map(function(p){
+    var count=collection[p.id]||0;
+    if(!count){
+      return '<button type="button" class="pcard-wrap" data-collect-view="'+esc(p.id)+'" '
+        +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看未收藏卡片 '+esc(p.year)+' '+esc(p.edition||"")+'">'
+        +cardHTML(p,"",{locked:true})+'</button>';
+    }
+    var isPicked=picked.indexOf(p)>=0;
+    return '<button type="button" class="pcard-wrap" data-collect-pick="'+esc(p.id)+'" aria-pressed="'+isPicked+'" '
+      +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看 '+esc(p.year)+' '+esc(p.cn)+' 的數值與技能">'
+      +cardHTML(p,isPicked?"picked":"",{count:count})+'</button>';
+  }).join(""):'<div class="emptybox">找不到符合的卡，換個關鍵字或篩選看看。</div>';
+  $("collectLoadMore").innerHTML=list.length>shown
+    ? '<button type="button" class="btn" id="collectMoreBtn">載入更多（還有 '+(list.length-shown)+' 張）</button>'
+    : "";
+  var cmBtn=$("collectMoreBtn");
+  if(cmBtn)cmBtn.addEventListener("click",function(){collectLimit+=48;renderCollection()});
+  Array.prototype.forEach.call(document.querySelectorAll("[data-collect-pick]"),function(b){
+    b.addEventListener("click",function(){
+      var p=PLAYERS.filter(function(x){return x.id===b.getAttribute("data-collect-pick")})[0];
+      if(p)openCardDetail(p,"collection");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-collect-view]"),function(b){
+    b.addEventListener("click",function(){
+      var p=PLAYERS.filter(function(x){return x.id===b.getAttribute("data-collect-view")})[0];
+      if(p)openCardDetail(p,"locked");
+    });
+  });
+  updateCoins();
+}
+(function initGacha(){
+  Array.prototype.forEach.call(document.querySelectorAll("#modeTabs .mtab"),function(b){
+    b.addEventListener("click",function(){showScreen(b.getAttribute("data-screen"))});
+  });
+  var eras=[["ALL","全部年代"],["HOF","名人堂"],["1990","1990s 傳奇"],["2000","2000s"],["2010","2010s"],["2020","2020s 現役"]];
+  $("collectEraFilters").innerHTML=eras.map(function(e){
+    return '<button type="button" data-cera="'+e[0]+'" class="'+(e[0]==="ALL"?"on":"")+'">'+e[1]+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-cera]"),function(b){
+    b.addEventListener("click",function(){
+      collectEra=b.getAttribute("data-cera");
+      collectLimit=48;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-cera]"),function(x){x.classList.toggle("on",x===b)});
+      renderCollection();
+    });
+  });
+  $("drawOneBtn").addEventListener("click",function(){drawCards(1)});
+  $("drawFiveBtn").addEventListener("click",function(){drawCards(5)});
+  $("drawTenBtn").addEventListener("click",function(){drawCards(10)});
+  $("reliefBtn").addEventListener("click",function(){
+    coins+=500;updateCoins();renderGachaInfo();
+    toast("已領取免費補給 +500 金幣");
+    beep(880,.12,"triangle",.1);
+  });
+  $("flipAllBtn").addEventListener("click",function(){
+    lastPull.forEach(function(x,i){
+      setTimeout(function(){flipCard(i)},i*180);
+    });
+  });
+  $("goCollectBtn").addEventListener("click",function(){showScreen("collection")});
+  $("goTeamBtn").addEventListener("click",useCollectionTeam);
+  $("collectSearch").addEventListener("input",function(){
+    collectQuery=this.value;collectLimit=48;renderCollection();
+  });
+  $("collectOwnedSel").addEventListener("change",function(){
+    collectOwned=this.value;collectLimit=48;renderCollection();
+  });
+  $("collectDrawBtn").addEventListener("click",function(){showScreen("gacha")});
+  $("collectTeamBtn").addEventListener("click",useCollectionTeam);
+  renderPacks();
+  renderGachaInfo();
+  updateCoins();
+})();
+
+/* ===================== draft state ===================== */
+var picked=[];               // player objects
+var difficulty="starter", gameLen=4, posFilter="ALL", eraFilter="ALL", sourceMode="all";
+var draftQuery="", rarityFilter="ALL", sortMode="ovr", gridLimit=48;
+var collectQuery="", collectOwned="ALL", collectLimit=48;
+function matchesQuery(p,q){
+  if(!q)return true;
+  q=q.trim().toLowerCase();
+  if(!q)return true;
+  return p.cn.indexOf(q)>=0
+    ||p.name.toLowerCase().indexOf(q)>=0
+    ||p.team.toLowerCase()===q
+    ||p.year.indexOf(q)>=0
+    ||String(p.yearStart)===q
+    ||(p.edition&&p.edition.indexOf(q)>=0)
+    ||(p.pose&&p.pose.indexOf(q)>=0)
+    ||p.pos.toLowerCase()===q
+    ||(p.hof&&("名人堂".indexOf(q)>=0||q.indexOf("名人堂")>=0||q==="hof"));
+}
+var DEFAULT_TEAM=["Stephen Curry","Anthony Edwards","Franz Wagner","Aaron Gordon","Rudy Gobert"];
+picked=DEFAULT_TEAM.map(function(n){return PLAYERS.filter(function(p){return p.name===n})[0]});
+
+var SERIES_TAG={base:"Flagship",origin:"Rookie Card",rise:"Stadium Rising",allstar:"All-Star",
+  classic:"Classic Matchup",playoff:"Playoff Hero",late:"Heritage",parallel:"Gold Refractor"};
+var POSE_LABEL={base:"代表肖像",origin:"新秀時期",rise:"切入運球",allstar:"跳投出手",
+  classic:"防守對位",playoff:"關鍵時刻",late:"慶祝時刻",parallel:"經典動作"};
+function cardHTML(p,extraClass,opts){
+  opts=opts||{};
+  var r=rarity(p);
+  var locked=opts.locked;
+  var count=opts.count||0;
+  var ed=p.edKey||"base";
+  return '<div class="pcard ed-'+ed+' '+r[0]+' '+(extraClass||"")+(locked?" locked":"")+(p.parallel?" parallel":"")+'" style="--c1:'+p.c1+';--c2:'+p.c2+'">'
+    +'<div class="photo">'
+    +'<img src="'+p.img+'" alt="'+esc(p.cn)+' '+esc(p.name)+' '+(p.pose||POSE_LABEL[ed]||"")+'照片" loading="lazy" '
+    +'style="--fx:'+(p.fx||"none")+';--pos:'+(p.imgPos||"center 16%")+'" '
+    +'onerror="this.style.display=\'none\'">'
+    +'<div class="framefx"></div>'
+    +'<div class="photograd"></div>'
+    +(ed==="origin"?(p.rc?'<div class="rcshield">RC<small>ROOKIE</small></div>':'<div class="rcshield">90s<small>CLASSIC</small></div>'):"")
+    +(ed==="rise"?'<div class="vertname">'+esc(p.name.toUpperCase())+'</div>':"")
+    +'<div class="toprow"><div class="ovr">'+p.ovr+'<small>OVR</small></div>'
+    +'<div class="badges"><span class="yearbadge">'+p.year+'</span>'
+    +'<span class="posbadge">'+p.pos+' · '+p.team+'</span>'
+    +(p.edition?'<span class="editionbadge">'+esc(p.edition)+'</span>':"")
+    +'</div></div>'
+    +'<div class="raritytag">'+r[1]+'</div>'
+    +'<div class="posetag">'+esc(p.pose||POSE_LABEL[ed]||"")+'</div>'
+    +(count>1?'<div class="countbadge">持有 x'+count+'</div>':"")
+    +'</div>'
+    +'<div class="body">'
+    +'<div class="seriesrow"><span class="seriestag">'+(ed==="origin"&&!p.rc?"90s Classic":(SERIES_TAG[ed]||""))+'</span>'+(p.hof?'<span class="hoftag">名人堂</span>':"")+'<span class="teamtag">'+p.team+'</span></div>'
+    +'<div class="namerow"><span class="nm">'+(locked?"？？？":esc(p.cn))+'</span>'
+    +(locked?"":'<span class="salary">薪資 <b>'+p.cost+'</b></span>')+'</div>'
+    +'<div class="en">'+(locked?"尚未收藏":esc(p.name)+' · #'+p.num)+'</div>'
+    +'</div><div class="check">✓</div></div>';
+}
+/* ===================== 卡片詳情：點卡放大看整張卡面、數值與技能 ===================== */
+var detailP=null,detailMode="",stageLeftP=null,stageRightP=null;
+function statBar(label,val,locked){
+  var pct=locked?0:clamp(val,0,99);
+  return '<div class="cd-stat"><span class="cd-statlabel">'+label+'</span>'
+    +'<span class="cd-track"><i class="cd-fill'+(!locked&&val>=92?" hi":"")+'" style="width:'+pct+'%"></i></span>'
+    +'<b class="cd-statval">'+(locked?"?":val)+'</b></div>';
+}
+function openCardDetail(p,mode){
+  detailP=p;detailMode=mode||"";
+  var locked=(mode==="locked");
+  var owned=collection[p.id]||0;
+  var isPicked=picked.indexOf(p)>=0;
+  var canPick=(mode==="draft"||mode==="collection");
+  var chips=[p.year,p.pos+" · "+p.team,"背號 #"+p.num,rarity(p)[1],esc(p.edition||""),esc(p.pose||"")];
+  if(p.hof)chips.push("名人堂成員");
+  if(owned)chips.push("持有 x"+owned);
+  $("cardModal").innerHTML=
+    '<button type="button" class="cd-close" id="cdCloseBtn" aria-label="關閉卡片詳情">✕</button>'
+    +'<div class="cd-layout">'
+    +'<div class="cd-card reveal-card">'+cardHTML(p,isPicked?"picked":"",{locked:locked,count:owned})+'</div>'
+    +'<div class="cd-info">'
+    +'<h2 class="cd-name">'+(locked?"？？？":esc(p.cn))+'</h2>'
+    +'<p class="cd-en">'+(locked?"尚未收藏，抽卡包有機會獲得":esc(p.name))+'</p>'
+    +'<div class="cd-chips">'+chips.map(function(c){return '<span>'+c+'</span>'}).join("")+'</div>'
+    +'<div class="cd-ovrrow"><div class="cd-ovr"><b>'+(locked?"?":p.ovr)+'</b><small>OVR 總評</small></div>'
+    +'<div class="cd-ovr"><b>'+(locked?"?":p.cost)+'</b><small>薪資</small></div></div>'
+    +'<div class="cd-skill"><small>專屬技能</small><b>'+(locked?"？？？":esc(p.skill))+'</b></div>'
+    +'<div class="cd-stats">'
+    +statBar("進攻",p.off,locked)+statBar("三分",p.tpt,locked)+statBar("組織",p.ply,locked)
+    +statBar("防守",p.def,locked)+statBar("籃板",p.reb,locked)
+    +'</div>'
+    +'<div class="cd-btns">'
+    +(canPick?'<button type="button" class="btn primary" id="cdPickBtn">'+(isPicked?"移出先發":"加入先發")+'</button>':"")
+    +'<button type="button" class="btn" id="cdDoneBtn">關閉</button>'
+    +'</div>'
+    +'</div></div>';
+  $("cardModal").style.setProperty("--c1",p.c1);
+  $("cardOverlay").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+  $("cdCloseBtn").addEventListener("click",closeCardDetail);
+  $("cdDoneBtn").addEventListener("click",closeCardDetail);
+  var pickBtn=$("cdPickBtn");
+  if(pickBtn)pickBtn.addEventListener("click",function(){
+    togglePick(detailP.id);
+    if(detailMode==="collection")renderCollection();
+    var now=picked.indexOf(detailP)>=0;
+    pickBtn.textContent=now?"移出先發":"加入先發";
+    var cardEl=document.querySelector("#cardModal .pcard");
+    if(cardEl)cardEl.classList.toggle("picked",now);
+  });
+  $("cdCloseBtn").focus();
+}
+function closeCardDetail(){
+  $("cardOverlay").classList.add("hidden");
+  document.body.style.overflow="";
+  detailP=null;detailMode="";
+}
+(function initCardDetail(){
+  $("cardOverlay").addEventListener("click",function(e){
+    if(e.target===$("cardOverlay"))closeCardDetail();
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&detailP)closeCardDetail();
+  });
+  $("stageLeft").addEventListener("click",function(){if(stageLeftP)openCardDetail(stageLeftP,"battle")});
+  $("stageRight").addEventListener("click",function(){if(stageRightP)openCardDetail(stageRightP,"battle")});
+})();
+function synergies(team){
+  var out=[];
+  if(team.length===5){
+    var posSet={};team.forEach(function(p){posSet[p.pos]=1});
+    if(Object.keys(posSet).length===5)out.push({key:"pos",name:"位置齊全",desc:"全隊命中 +1.5%"});
+    if(avg(team,"tpt")>=85)out.push({key:"shoot",name:"外線火力",desc:"三分命中 +2%"});
+    if(avg(team,"def")>=86)out.push({key:"def",name:"鐵血防守",desc:"對手命中 -2%"});
+    if(avg(team,"reb")>=84)out.push({key:"reb",name:"籃板優勢",desc:"進攻籃板率 +5%"});
+    if(avg(team,"ply")>=86)out.push({key:"ply",name:"流暢傳導",desc:"擋拆命中 +3%、失誤降低"});
+  }
+  return out;
+}
+function inEra(p,era){
+  if(era==="ALL")return true;
+  if(era==="HOF")return !!p.hof;
+  var d=parseInt(era,10);
+  return p.yearStart>=d&&p.yearStart<d+10;
+}
+function renderGrid(){
+  var list=PLAYERS.filter(function(p){
+      if(posFilter!=="ALL"&&p.pos!==posFilter)return false;
+      if(!inEra(p,eraFilter))return false;
+      if(rarityFilter!=="ALL"&&tierOf(p)!==rarityFilter)return false;
+      if(!matchesQuery(p,draftQuery))return false;
+      if(sourceMode==="collection"&&!collection[p.id])return false;
+      return true;
+    });
+  if(sortMode==="yearAsc")list.sort(function(a,b){return a.yearStart-b.yearStart||b.ovr-a.ovr});
+  else if(sortMode==="yearDesc")list.sort(function(a,b){return b.yearStart-a.yearStart||b.ovr-a.ovr});
+  else if(sortMode==="costAsc")list.sort(function(a,b){return a.cost-b.cost||b.ovr-a.ovr});
+  else list.sort(function(a,b){return b.ovr-a.ovr||a.yearStart-b.yearStart});
+  var shown=Math.min(gridLimit,list.length);
+  $("gridCount").textContent=(sourceMode==="collection"?"我的收藏":"全部球員")
+    +" · 符合 "+list.length+" 張（卡池共 "+PLAYERS.length+" 張），已顯示 "+shown+" 張"
+    +(eraFilter!=="ALL"?" · "+eraFilter+" 年代":"")
+    +(posFilter!=="ALL"?" · "+posFilter:"")
+    +(draftQuery?" · 搜尋「"+draftQuery+"」":"")+" · 點卡片看數值與技能";
+  if(!list.length){
+    $("cardGrid").innerHTML='<div class="emptybox">'
+      +(sourceMode==="collection"
+        ? "這個篩選下還沒有收藏的卡。<br>先去抽卡模式開幾包，抽到的球員就會出現在這裡。"
+        : "找不到符合的球員卡，換個關鍵字、年代或位置看看。")
+      +'<br><button type="button" class="btn primary" id="emptyDrawBtn" style="margin-top:12px">去抽卡</button></div>';
+    $("gridLoadMore").innerHTML="";
+    $("emptyDrawBtn").addEventListener("click",function(){showScreen("gacha")});
+    return;
+  }
+  $("cardGrid").innerHTML=list.slice(0,shown).map(function(p){
+    var isPicked=picked.indexOf(p)>=0;
+    return '<button type="button" class="pcard-wrap" data-pick="'+esc(p.id)+'" aria-pressed="'+isPicked+'" '
+      +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看 '+esc(p.year)+' '+esc(p.cn)+' '+esc(p.edition||"")+' 的數值與技能">'
+      +cardHTML(p,isPicked?"picked":"",{count:collection[p.id]||0})+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(btn){
+    btn.addEventListener("click",function(){
+      var p=PLAYERS.filter(function(x){return x.id===btn.getAttribute("data-pick")})[0];
+      if(p)openCardDetail(p,"draft");
+    });
+  });
+  $("gridLoadMore").innerHTML=list.length>shown
+    ? '<button type="button" class="btn" id="gridMoreBtn">載入更多（還有 '+(list.length-shown)+' 張）</button>'
+    : "";
+  var moreBtn=$("gridMoreBtn");
+  if(moreBtn)moreBtn.addEventListener("click",function(){gridLimit+=48;renderGrid()});
+}
+function togglePick(id){
+  var p=PLAYERS.filter(function(x){return x.id===id})[0];
+  if(!p)return;
+  var i=picked.indexOf(p);
+  if(i>=0){picked.splice(i,1);beep(420,.07,"triangle",.06)}
+  else{
+    if(picked.length>=5){toast("已經選滿 5 人，先點掉一位再換人");return}
+    if(picked.some(function(x){return x.name===p.name})){
+      toast("先發裡已經有"+p.cn+"的另一張卡，同一位球員只能上一張");return;
+    }
+    picked.push(p);beep(660,.08,"triangle",.08);
+  }
+  renderDraft();
+}
+function teamCost(team){return team.reduce(function(s,p){return s+p.cost},0)}
+function renderDraft(){
+  renderGrid();
+  var slotsHtml="";
+  for(var i=0;i<5;i++){
+    var p=picked[i];
+    if(p){
+      slotsHtml+='<button type="button" class="slot filled" data-slot="'+esc(p.id)+'" style="--c1:'+p.c1+'" aria-label="移除 '+esc(p.cn)+'">'
+        +'<img class="sph" src="'+p.img+'" alt="" onerror="this.style.display=\'none\'">'
+        +'<span class="stx"><span class="spos">'+p.pos+' · '+p.ovr+' · '+p.yearStart+'</span>'
+        +'<span class="snm">'+esc(p.cn)+'</span>'
+        +'<span class="scost">薪資 '+p.cost+'</span></span></button>';
+    }else{
+      slotsHtml+='<div class="slot"><span class="stx"><span class="spos">空位 '+(i+1)+'</span><span class="snm">尚未選人</span></span></div>';
+    }
+  }
+  $("slots").innerHTML=slotsHtml;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-slot]"),function(b){
+    b.addEventListener("click",function(){togglePick(b.getAttribute("data-slot"))});
+  });
+  var cost=teamCost(picked);
+  $("capNow").textContent=cost;
+  var fill=$("capFill");
+  fill.style.width=clamp(cost/capLimit()*100,0,100)+"%";
+  $("capMax").textContent=capLimit();
+  fill.classList.toggle("over",cost>capLimit());
+  $("teamOvr").textContent=picked.length?avg(picked,"ovr").toFixed(1):"—";
+  var syn=synergies(picked);
+  $("synergyBox").innerHTML=syn.length
+    ? "團隊加成："+syn.map(function(s){return "<b>"+s.name+"</b>（"+s.desc+"）"}).join("、")
+    : "湊齊不同位置、射手或防守悍將可以觸發團隊加成。";
+  var hint="";
+  if(picked.length<5)hint="還需要選 "+(5-picked.length)+" 位球員才能開賽。";
+  else if(cost>capLimit())hint="薪資超出上限 "+(cost-capLimit())+"，換一位便宜一點的球員吧。";
+  $("trayHint").textContent=hint;
+  $("startBtn").disabled=!(picked.length===5&&cost<=capLimit());
+  var otb=$("onlineTeamBtn");
+  if(otb){
+    var inLobby=typeof NET!=="undefined"&&NET.role&&!NET.inGame;
+    otb.classList.toggle("hidden",!inLobby);
+    otb.disabled=!(picked.length===5&&cost<=130);
+  }
+}
+function autoTeam(){
+  var pool=sourceMode==="collection"
+    ? PLAYERS.filter(function(p){return collection[p.id]})
+    : PLAYERS;
+  if(pool.length<5){
+    toast("收藏還不到 5 張，先去抽卡模式開包吧");
+    return;
+  }
+  var byPos={};
+  pool.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
+  var balanced=["PG","SG","SF","PF","C"].every(function(pos){return byPos[pos]&&byPos[pos].length});
+  var best=null,bestScore=-1e9;
+  for(var t=0;t<4000;t++){
+    var team;
+    if(balanced){
+      team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
+    }else{
+      team=shuffle(pool).slice(0,5);
+    }
+    var cost=teamCost(team);
+    if(cost>capLimit())continue;
+    var score=avg(team,"ovr")+synergies(team).length*0.7+Math.random()*2.2;
+    if(score>bestScore){bestScore=score;best=team}
+  }
+  if(best){picked=best.slice();beep(740,.1,"triangle",.09);renderDraft();toast("已幫你組好一隊，可以直接開賽")}
+  else toast("目前的卡湊不出薪資上限內的 5 人，再抽幾張便宜一點的卡吧");
+}
+
+/* draft controls */
+(function(){
+  var filters=["ALL","PG","SG","SF","PF","C"];
+  $("posFilters").innerHTML=filters.map(function(f){
+    return '<button type="button" data-pos="'+f+'" class="'+(f==="ALL"?"on":"")+'">'+(f==="ALL"?"全部位置":f)+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"),function(b){
+    b.addEventListener("click",function(){
+      posFilter=b.getAttribute("data-pos");
+      gridLimit=48;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"),function(x){x.classList.toggle("on",x===b)});
+      renderGrid();
+    });
+  });
+  var eras=[["ALL","全部年代"],["HOF","名人堂"],["1990","1990s 傳奇"],["2000","2000s"],["2010","2010s"],["2020","2020s 現役"]];
+  $("eraFilters").innerHTML=eras.map(function(e){
+    return '<button type="button" data-era="'+e[0]+'" class="'+(e[0]==="ALL"?"on":"")+'">'+e[1]+'</button>';
+  }).join("");
+  Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(b){
+    b.addEventListener("click",function(){
+      eraFilter=b.getAttribute("data-era");
+      gridLimit=48;
+      Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(x){x.classList.toggle("on",x===b)});
+      renderGrid();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(b){
+    b.addEventListener("click",function(){
+      sourceMode=b.getAttribute("data-source");
+      gridLimit=48;
+      Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(x){x.classList.toggle("on",x===b)});
+      if(sourceMode==="collection"){
+        var before=picked.length;
+        picked=picked.filter(function(p){return collection[p.id]});
+        if(picked.length<before)toast("已移除尚未收藏的球員，先抽卡或用一鍵組隊");
+      }
+      renderDraft();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"),function(b){
+    b.addEventListener("click",function(){
+      difficulty=b.getAttribute("data-diff");
+      Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"),function(x){x.classList.toggle("on",x===b)});
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#lenSeg button"),function(b){
+    b.addEventListener("click",function(){
+      gameLen=parseInt(b.getAttribute("data-len"),10);
+      Array.prototype.forEach.call(document.querySelectorAll("#lenSeg button"),function(x){x.classList.toggle("on",x===b)});
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(b){
+    b.addEventListener("click",function(){
+      soundOn=b.getAttribute("data-sound")==="on";
+      Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(x){x.classList.toggle("on",x===b)});
+      $("soundBtn2").textContent="音效："+(soundOn?"開":"關");
+      if(soundOn)beep(660,.08,"triangle",.08);
+    });
+  });
+  $("draftSearch").addEventListener("input",function(){
+    draftQuery=this.value;gridLimit=48;renderGrid();
+  });
+  $("raritySel").addEventListener("change",function(){
+    rarityFilter=this.value;gridLimit=48;renderGrid();
+  });
+  $("sortSel").addEventListener("change",function(){
+    sortMode=this.value;gridLimit=48;renderGrid();
+  });
+  $("autoBtn").addEventListener("click",autoTeam);
+  $("clearBtn").addEventListener("click",function(){picked=[];renderDraft()});
+  $("startBtn").addEventListener("click",function(){startGame(picked.slice())});
+  renderDraft();
+})();
+
+/* ===================== battle state ===================== */
+var G=null;
+function cpuDraft(playerTeam){
+  var pool=PLAYERS.filter(function(p){return playerTeam.indexOf(p)<0});
+  var byPos={};
+  pool.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
+  var target=clamp(teamCost(playerTeam)+DIFF[difficulty].cpuCost,62,118);
+  var best=null,bestErr=1e9;
+  for(var t=0;t<1400;t++){
+    var team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
+    var err=Math.abs(teamCost(team)-target)+Math.random()*7;
+    if(err<bestErr){bestErr=err;best=team}
+  }
+  return best;
+}
+function freshStats(team){
+  var m={};
+  team.forEach(function(p){m[p.id]={pts:0,fga:0,fgm:0,tpm:0,reb:0,stl:0,blk:0,ast:0}});
+  return m;
+}
+function startGame(playerTeam,cpuTeamFixed,opts){
+  opts=opts||{};
+  var cpuTeam=cpuTeamFixed||cpuDraft(playerTeam);
+  G={
+    pTeam:playerTeam,cTeam:cpuTeam,
+    pSyn:synergies(playerTeam),cSyn:synergies(cpuTeam),
+    score:{p:0,c:0},mom:{p:0,c:0},
+    quarter:1,totalQuarters:gameLen,poss:0,attacksPerQ:4,ot:false,
+    phase:"attack",selShooter:null,selDefender:null,
+    cpuAttacker:null,cpuMove:null,aceArmed:false,
+    stamina:{},stats:Object.assign(freshStats(playerTeam),freshStats(cpuTeam)),
+    usage:{},moveCounts:{drive:0,mid:0,three:0,pnr:0},
+    diff:opts.online?{playerShot:0,cpuShot:0,smart:0}:DIFF[difficulty],
+    online:!!opts.online,myCanon:opts.myCanon||"p",
+    myName:opts.myName||"你",oppName:opts.oppName||"電腦"
+  };
+  playerTeam.concat(cpuTeam).forEach(function(p){G.stamina[p.id]=100;G.usage[p.id]=0});
+  $("screen-draft").classList.add("hidden");
+  $("screen-gacha").classList.add("hidden");
+  $("screen-collection").classList.add("hidden");
+  $("screen-online").classList.add("hidden");
+  $("sbNameP").textContent=G.online?G.myName+"（你）":"你的隊伍";
+  $("sbTagP").textContent="YOU";
+  $("sbNameC").textContent=G.online?G.oppName:"電腦隊";
+  $("sbTagC").textContent=G.online?"對手":"CPU";
+  $("oppTitle").textContent=G.online?G.oppName+" 的陣容":"電腦陣容";
+  $("quitBtn").textContent=G.online?"離開對戰":"重新組隊";
+  $("netBanner").classList.add("hidden");
+  $("modeTabs").classList.add("hidden");
+  $("screen-battle").classList.remove("hidden");
+  $("overlay").classList.add("hidden");
+  $("logList").innerHTML="";
+  window.scrollTo({top:0});
+  addLog("sys","比賽開始！你的先發："+playerTeam.map(function(p){return p.cn}).join("、")
+    +"。"+(G.online?G.oppName:"電腦")+"先發："+cpuTeam.map(function(p){return p.cn}).join("、")+"。");
+  if(G.pSyn.length)addLog("sys","你的團隊加成："+G.pSyn.map(function(s){return s.name}).join("、")+"。");
+  if(G.cSyn.length)addLog("sys",(G.online?G.oppName:"電腦")+"團隊加成："+G.cSyn.map(function(s){return s.name}).join("、")+"。");
+  sndBuzzer();
+  setupTurn();
+}
+function quarterLabel(){
+  return G.ot?"加時賽":"第 "+G.quarter+" 節";
+}
+function turnSide(){
+  var startSide=(G.quarter%2===1)?"p":"c";
+  if(G.poss%2===0)return startSide;
+  return startSide==="p"?"c":"p";
+}
+function bestMatchup(defTeam,attacker){
+  var best=null,bestScore=-1e9;
+  defTeam.forEach(function(d){
+    var score=d.def-Math.abs(POS_ORDER[d.pos]-POS_ORDER[attacker.pos])*4+G.stamina[d.id]*0.04;
+    if(score>bestScore){bestScore=score;best=d}
+  });
+  return best;
+}
+function moveRating(p,move){
+  if(move==="drive")return p.off;
+  if(move==="mid")return (p.off+p.tpt)/2+1;
+  if(move==="three")return p.tpt;
+  return p.ply;
+}
+function hasSyn(syn,key){return syn.some(function(s){return s.key===key})}
+function shotProb(side,attacker,move,defender,schemeKey,ace){
+  var m=MOVES[move];
+  var atkR=moveRating(attacker,move);
+  var prob=m.base+(atkR-defender.def)*0.0075;
+  prob+=SCHEMES[schemeKey].mod[move];
+  var posDiff=POS_ORDER[defender.pos]-POS_ORDER[attacker.pos];
+  if(move==="drive")prob-=posDiff*0.018;
+  if(move==="three")prob+=posDiff*0.012;
+  if(move==="mid")prob+=posDiff*0.006;
+  if(Math.abs(posDiff)>=2)prob+=0.03; /* severe size/speed mismatch */
+  var stam=G.stamina[attacker.id];
+  if(stam<55)prob-=(55-stam)*0.0022;
+  if(stam<30)prob-=0.04;
+  var syn=side==="p"?G.pSyn:G.cSyn;
+  var oppSyn=side==="p"?G.cSyn:G.pSyn;
+  if(hasSyn(syn,"pos"))prob+=0.015;
+  if(move==="three"&&hasSyn(syn,"shoot"))prob+=0.02;
+  if(move==="pnr"&&hasSyn(syn,"ply"))prob+=0.03;
+  if(hasSyn(oppSyn,"def"))prob-=0.02;
+  prob+=side==="p"?G.diff.playerShot:G.diff.cpuShot;
+  if(ace)prob+=0.16;
+  /* clutch: last two possessions of final quarter */
+  if(!G.ot&&G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-2){
+    prob+=(attacker.ovr-90)*0.004;
+  }
+  return clamp(prob,0.07,0.9);
+}
+
+/* ===================== rendering battle ===================== */
+function miniHTML(p,side,selectable,selected){
+  var st=G.stats[p.id],stam=Math.round(G.stamina[p.id]);
+  var inner='<div class="mpts">'+st.pts+' 分</div>'
+    +'<img class="mph" src="'+p.img+'" alt="" onerror="this.style.display=\'none\'">'
+    +'<div class="mpos">'+p.pos+' · '+p.team+' · '+p.year+'</div>'
+    +'<div class="mnm">'+esc(p.cn)+'</div>'
+    +'<div class="movr">OVR '+p.ovr+'</div>'
+    +'<div class="stam"><i class="'+(stam<35?"low":"")+'" style="width:'+stam+'%"></i></div>';
+  if(selectable){
+    return '<button type="button" class="mini'+(selected?" sel":"")+'" data-mini="'+esc(p.id)+'" aria-pressed="'+!!selected+'" aria-label="選擇 '+esc(p.cn)+'">'+inner+'</button>';
+  }
+  return '<div class="mini'+(selected?" sel":"")+'">'+inner+'</div>';
+}
+function renderScore(popSide){
+  $("scoreP").textContent=G.score.p;
+  $("scoreC").textContent=G.score.c;
+  $("clockLabel").textContent=quarterLabel()+(G.ot?"":" / 共 "+G.totalQuarters+" 節");
+  var total=G.attacksPerQ*2;
+  $("possLabel").textContent="本節回合 "+Math.min(G.poss+1,total)+" / "+total;
+  $("momP").style.width=G.mom.p+"%";
+  $("momC").style.width=G.mom.c+"%";
+  $("momPNum").textContent=Math.round(G.mom.p);
+  $("momCNum").textContent=Math.round(G.mom.c);
+  if(popSide){
+    var el=popSide==="p"?$("scoreP"):$("scoreC");
+    el.classList.remove("scorepop");void el.offsetWidth;el.classList.add("scorepop");
+  }
+}
+function renderStage(leftP,leftRole,rightP,rightRole,atkSide){
+  stageLeftP=leftP;stageRightP=rightP;
+  $("stageLeft").className="stagecard"+(atkSide==="p"?" atk":" def");
+  $("stageLeft").innerHTML='<div class="role">'+leftRole+'</div>'+cardHTML(leftP);
+  $("stageRight").className="stagecard right"+(atkSide==="c"?" atk":" def");
+  $("stageRight").innerHTML='<div class="role">'+rightRole+'</div>'+cardHTML(rightP);
+}
+function renderLineups(selectable){
+  var selId=G.phase==="attack"?(G.selShooter&&G.selShooter.id):(G.selDefender&&G.selDefender.id);
+  $("lineupRow").innerHTML=G.pTeam.map(function(p){
+    return miniHTML(p,"p",selectable,p.id===selId);
+  }).join("");
+  if(selectable){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mini]"),function(b){
+      b.addEventListener("click",function(){
+        var p=G.pTeam.filter(function(x){return x.id===b.getAttribute("data-mini")})[0];
+        if(G.phase==="attack")G.selShooter=p;else G.selDefender=p;
+        beep(520,.06,"triangle",.06);
+        renderTurnPanel();
+      });
+    });
+  }
+  $("cpuRow").innerHTML=G.cTeam.map(function(p){
+    return miniHTML(p,"c",false,G.cpuAttacker&&p.id===G.cpuAttacker.id&&G.phase==="defend");
+  }).join("");
+  $("cpuInfo").textContent=(G.online?G.oppName:"電腦")+"團隊戰力 "+avg(G.cTeam,"ovr").toFixed(1)
+    +(G.cSyn.length?" · 加成："+G.cSyn.map(function(s){return s.name}).join("、"):"")
+    +" · 你的戰力 "+avg(G.pTeam,"ovr").toFixed(1);
+}
+function addLog(kind,text){
+  var li=document.createElement("li");
+  li.className=kind;
+  li.innerHTML='<span class="q">'+quarterLabel()+'</span>'+esc(text);
+  var list=$("logList");
+  list.insertBefore(li,list.firstChild);
+}
+function splash(text,kind){
+  var s=$("splash");
+  s.textContent=text;
+  s.className="";
+  void s.offsetWidth;
+  s.className="show "+(kind||"");
+}
+function animateBall(fromSide,made){
+  var ball=$("ball");
+  var startX=fromSide==="p"?"22%":"72%";
+  var midX=fromSide==="p"?"36%":"58%";
+  ball.style.opacity="1";
+  ball.style.left=startX;ball.style.top="60%";
+  var frames=[
+    {left:startX,top:"60%",transform:"scale(1)"},
+    {left:midX,top:"16%",transform:"scale(.82)"},
+    {left:"48.5%",top:"27%",transform:"scale(.72)"}
+  ];
+  if(made){
+    frames.push({left:"48.5%",top:"42%",transform:"scale(.66)"});
+  }else{
+    frames.push({left:fromSide==="p"?"60%":"37%",top:"52%",transform:"scale(.9)"});
+  }
+  var anim=ball.animate(frames,{duration:780,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
+  /* 分頁在背景時動畫可能不結束，用逾時保護避免比賽卡住（即時對戰尤其重要） */
+  return Promise.race([
+    anim.finished.catch(function(){}),
+    wait(1150)
+  ]).then(function(){
+    return wait(160);
+  }).then(function(){ball.style.opacity="0"});
+}
+
+/* ===================== turn flow ===================== */
+function setupTurn(){
+  var canon=turnSide();
+  var side=G.online?(canon===G.myCanon?"p":"c"):canon;
+  G.aceArmed=false;
+  if(side==="p"){
+    G.phase="attack";
+    G.cpuAttacker=null;
+    if(!G.selShooter||G.pTeam.indexOf(G.selShooter)<0){
+      G.selShooter=G.pTeam.slice().sort(function(a,b){
+        return (b.ovr+G.stamina[b.id]*0.05)-(a.ovr+G.stamina[a.id]*0.05);
+      })[0];
+    }
+  }else{
+    G.phase="defend";
+    if(G.online){
+      G.cpuAttacker=null;G.cpuMove=null;
+      G.selDefender=G.pTeam.slice().sort(function(a,b){return b.def-a.def})[0];
+    }else{
+      G.cpuAttacker=pickCpuAttacker();
+      G.cpuMove=pickCpuMove(G.cpuAttacker);
+      G.selDefender=bestMatchup(G.pTeam,G.cpuAttacker);
+    }
+  }
+  renderScore();
+  renderTurnPanel();
+}
+function pickCpuAttacker(){
+  var weights=G.cTeam.map(function(p){
+    var w=Math.max(1,p.ovr-76)*(0.45+G.stamina[p.id]/100);
+    w/=1+G.usage[p.id]*0.32;
+    return w;
+  });
+  var sum=weights.reduce(function(a,b){return a+b},0),r=Math.random()*sum;
+  for(var i=0;i<G.cTeam.length;i++){r-=weights[i];if(r<=0)return G.cTeam[i]}
+  return G.cTeam[0];
+}
+function pickCpuMove(attacker){
+  var defender=bestMatchup(G.pTeam,attacker);
+  var late=G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-3;
+  var trailing=G.score.c<G.score.p;
+  var scored=Object.keys(MOVES).map(function(k){
+    var ev=shotProb("c",attacker,k,defender,"man",false)*MOVES[k].pts;
+    if(k==="three"&&late&&trailing)ev*=1.35;
+    if(k==="pnr")ev*=0.96;
+    ev+=Math.random()*(0.55-G.diff.smart*0.42);
+    return {k:k,ev:ev};
+  }).sort(function(a,b){return b.ev-a.ev});
+  return scored[0].k;
+}
+function cpuSchemeFor(attacker,move){
+  var smart=G.diff.smart;
+  if(Math.random()>smart){
+    return rnd(["man","perimeter","paint"]);
+  }
+  /* counter the player's tendencies + this move */
+  var total=G.moveCounts.drive+G.moveCounts.mid+G.moveCounts.three+G.moveCounts.pnr;
+  var threeRate=total?(G.moveCounts.three+G.moveCounts.mid*0.5)/total:0;
+  var driveRate=total?(G.moveCounts.drive+G.moveCounts.pnr*0.6)/total:0;
+  if(attacker.ovr>=94&&Math.random()<0.45)return "double";
+  if(move==="three"||threeRate>0.45)return Math.random()<0.8?"perimeter":"man";
+  if(move==="drive"||move==="pnr"||driveRate>0.5)return Math.random()<0.8?"paint":"man";
+  if(move==="mid")return Math.random()<0.6?"perimeter":"man";
+  return "man";
+}
+function tendencyHint(p){
+  var opts=[
+    {k:"三分外線",v:p.tpt},{k:"切入禁區",v:p.off},{k:"組織傳導",v:p.ply}
+  ].sort(function(a,b){return b.v-a.v});
+  return "他最擅長"+opts[0].k+"，也可能用"+opts[1].k+"打開局面。";
+}
+function renderTurnPanel(){
+  renderLineups(G.phase==="attack"||G.phase==="defend");
+  var grid=$("actionGrid"),aceBox=$("aceBox");
+  aceBox.innerHTML="";
+  if(G.phase==="attack"){
+    var shooter=G.selShooter;
+    var defender=bestMatchup(G.cTeam,shooter);
+    if(G.online){
+      var oppAce=G.cTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+      renderStage(shooter,"你的進攻手",oppAce,G.oppName+" 陣容","p");
+      $("turnTitle").textContent="你的進攻回合";
+      $("turnHint").textContent=shooter.cn+"持球。"+G.oppName+"正在同時暗選防守者與防守策略（命中率以對方最佳對位"+defender.cn+"估算）。"
+        +(G.stamina[shooter.id]<40?"他的體力偏低，命中率會打折，考慮換人出手。":"選好進攻方式送出，雙方都選完就揭曉。");
+    }else{
+      renderStage(shooter,"你的進攻手",defender,"電腦預計對位","p");
+      $("turnTitle").textContent="你的進攻回合";
+      $("turnHint").textContent=shooter.cn+"持球，電腦預計由"+defender.cn+"（防守 "+defender.def+"）對位。"
+        +(G.stamina[shooter.id]<40?"他的體力偏低，命中率會打折，考慮換人出手。":"選一種進攻方式，電腦會即時調整防守策略。");
+    }
+    $("pickLabel").textContent="選擇出手球員（體力條越滿越準）";
+    if(G.mom.p>=100){
+      aceBox.innerHTML='<button type="button" class="acebtn'+(G.aceArmed?" armed":"")+'" id="aceBtn">'
+        +(G.aceArmed?"王牌時刻已啟動！":"啟動王牌時刻："+esc(shooter.skill))
+        +'<small>'+(G.aceArmed?"這次出手命中率大幅提升":"氣勢滿格，本次出手命中率 +16%")+'</small></button>';
+      $("aceBtn").addEventListener("click",function(){
+        G.aceArmed=!G.aceArmed;beep(G.aceArmed?880:520,.12,"triangle",.1);renderTurnPanel();
+      });
+    }
+    grid.innerHTML=Object.keys(MOVES).map(function(k){
+      var m=MOVES[k];
+      var pct=Math.round(shotProb("p",shooter,k,defender,"man",G.aceArmed)*100);
+      return '<button type="button" class="act" data-move="'+k+'">'
+        +'<span class="at">'+m.label+'<span class="pct">'+pct+'%</span></span>'
+        +'<span class="ad" style="display:block">'+m.desc+'</span>'
+        +'<span class="am" style="display:block">'+m.pts+' 分 · 體力 -'+m.stam+' · 預估命中率</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-move]"),function(b){
+      b.addEventListener("click",function(){playerAttack(b.getAttribute("data-move"))});
+    });
+  }else if(G.phase==="defend"){
+    var def=G.selDefender;
+    if(G.online){
+      var oppAce2=G.cTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+      renderStage(def,"你的防守者",oppAce2,G.oppName+" 進攻（保密）","c");
+      $("turnTitle").textContent=G.oppName+" 進攻，換你防守";
+      $("turnHint").textContent=G.oppName+"正在同時暗選出手球員與進攻方式，你看不到他的選擇。猜他的打法：先選防守者，再選防守策略送出。";
+    }else{
+      var atk=G.cpuAttacker;
+      renderStage(def,"你的防守者",atk,"電腦進攻手","c");
+      $("turnTitle").textContent="電腦進攻，換你防守";
+      $("turnHint").textContent=atk.cn+"（"+atk.pos+"，OVR "+atk.ovr+"）持球進攻。"+tendencyHint(atk)
+        +"先選防守者，再選防守策略。";
+    }
+    $("pickLabel").textContent="選擇防守者（防守值與位置對位很重要）";
+    grid.innerHTML=Object.keys(SCHEMES).map(function(k){
+      var s=SCHEMES[k];
+      return '<button type="button" class="act" data-scheme="'+k+'">'
+        +'<span class="at">'+s.label+'</span>'
+        +'<span class="ad" style="display:block">'+s.desc+'</span>'
+        +'<span class="am" style="display:block">由 '+esc(def.cn)+'（防守 '+def.def+'）執行</span></button>';
+    }).join("");
+    Array.prototype.forEach.call(grid.querySelectorAll("[data-scheme]"),function(b){
+      b.addEventListener("click",function(){playerDefend(b.getAttribute("data-scheme"))});
+    });
+  }else if(G.phase==="wait"){
+    var myAce=G.pTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+    var oppAce3=G.cTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+    renderStage(myAce,"你的隊伍",oppAce3,G.oppName+" 的隊伍","p");
+    $("turnTitle").textContent="已送出，等待 "+G.oppName+"…";
+    $("turnHint").textContent="你的選擇已保密送出。"+G.oppName+"選完後立刻揭曉這一回合的結果。";
+    $("pickLabel").textContent="";
+    grid.innerHTML="";
+  }else{
+    grid.innerHTML="";
+  }
+}
+function setBusy(){
+  G.phase="anim";
+  $("actionGrid").innerHTML="";
+  $("aceBox").innerHTML="";
+  renderLineups(false);
+}
+
+/* ===================== possession engine ===================== */
+var MAKE_LINES={
+  drive:["切入得手，強勢終結！","突破防線，上籃命中！","殺進禁區，兩分到手！"],
+  mid:["中距離跳投，空心入網！","急停跳投命中！","翻身跳投，穩穩命中！"],
+  three:["三分命中，全場沸騰！","外線開火，三分到手！","大號三分，穿針而過！"],
+  pnr:["擋拆配合，空檔出手命中！","傳導到位，輕鬆得分！"]
+};
+var MISS_LINES={
+  drive:["切入被擋下，球彈框而出。","強攻籃下沒進。"],
+  mid:["中距離出手偏出。","跳投打鐵。"],
+  three:["三分出手沒進。","外線嘗試落空。"],
+  pnr:["擋拆後的出手沒進。","空檔機會沒把握住。"]
+};
+function resolvePossession(side,attacker,move,defender,schemeKey,ace){
+  var atkTeam=side==="p"?G.pTeam:G.cTeam;
+  var defTeam=side==="p"?G.cTeam:G.pTeam;
+  var syn=side==="p"?G.pSyn:G.cSyn;
+  var out={points:0,lines:[],splash:"",kind:"",made:false,shooter:attacker};
+  G.usage[attacker.id]++;
+  G.stamina[attacker.id]=clamp(G.stamina[attacker.id]-MOVES[move].stam,5,100);
+  G.stamina[defender.id]=clamp(G.stamina[defender.id]-7,5,100);
+  atkTeam.concat(defTeam).forEach(function(p){
+    if(p!==attacker&&p!==defender)G.stamina[p.id]=clamp(G.stamina[p.id]+2.5,0,100);
+  });
+  var schemeName=SCHEMES[schemeKey].label;
+
+  /* turnover */
+  var toProb=MOVES[move].to+(defender.def-82)*0.0022-(attacker.ply-82)*0.0016;
+  if(schemeKey==="double")toProb+=0.045;
+  if(hasSyn(syn,"ply"))toProb-=0.02;
+  if(Math.random()<clamp(toProb,0.01,0.22)){
+    G.stats[defender.id].stl++;
+    out.splash="抄截！";out.kind=side==="p"?"bad":"good";
+    out.lines.push(attacker.cn+"運球被"+defender.cn+"抄走！"+schemeName+"奏效，球權交換。");
+    bumpMom(side==="p"?"c":"p",20);
+    return out;
+  }
+
+  /* double-team pass-out */
+  var shooter=attacker,shotMove=move,assistBy=null;
+  if(schemeKey==="double"&&move!=="pnr"&&Math.random()<0.36){
+    var mates=atkTeam.filter(function(p){return p!==attacker});
+    shooter=mates.sort(function(a,b){return (b.off+b.tpt)-(a.off+a.tpt)})[0];
+    shotMove=shooter.tpt>=86&&Math.random()<0.55?"three":"mid";
+    assistBy=attacker;
+    out.lines.push(attacker.cn+"被包夾，分球給空檔的"+shooter.cn+"！");
+  }
+  /* pick-and-roll: teammate finishes */
+  if(move==="pnr"){
+    var mates2=atkTeam.filter(function(p){return p!==attacker});
+    shooter=mates2.map(function(p){
+      return {p:p,w:Math.max(1,p.off-74)*(0.5+G.stamina[p.id]/100)};
+    }).sort(function(a,b){return b.w*Math.random()-a.w*Math.random()})[0].p;
+    shotMove=shooter.tpt>=85&&Math.random()<0.45?"three":"drive";
+    assistBy=attacker;
+    out.lines.push(attacker.cn+"打擋拆，球傳到"+shooter.cn+"手上。");
+  }
+  out.shooter=shooter;
+  var pts=MOVES[shotMove].pts;
+  var prob=shotProb(side,shooter,shotMove,defender,schemeKey,ace);
+  if(assistBy&&schemeKey==="double")prob=clamp(prob+0.1,0.07,0.92);
+  if(assistBy&&move==="pnr")prob=clamp(prob+0.02,0.07,0.92);
+
+  var foulProb=MOVES[shotMove].foul+SCHEMES[schemeKey].foul;
+  if(shotMove==="drive"&&defender.def>=92)foulProb+=0.03;
+  var fouled=Math.random()<foulProb;
+  var made=Math.random()<prob;
+  var st=G.stats[shooter.id];
+  st.fga++;
+
+  if(made){
+    st.fgm++;if(pts===3)st.tpm++;
+    st.pts+=pts;out.points+=pts;out.made=true;
+    if(assistBy)G.stats[assistBy.id].ast++;
+    out.splash=ace?"王牌時刻！":(pts===3?"三分命中！":"得分！");
+    out.kind=side==="p"?"good":"bad";
+    out.lines.push(shooter.cn+rnd(MAKE_LINES[shotMove])+"（"+schemeName+"沒能守住）");
+    bumpMom(side,pts===3?24:17);
+    if(fouled){
+      var ft=freeThrow(shooter);
+      st.pts+=ft;out.points+=ft;
+      out.lines.push("還造成"+defender.cn+"犯規，"+(ft?"加罰命中，打三分成功！":"加罰沒進。"));
+      if(ft)bumpMom(side,8);
+    }
+    return out;
+  }
+
+  /* missed */
+  if(fouled){
+    out.splash="犯規！罰球";
+    out.kind=side==="p"?"good":"bad";
+    var madeFt=0;
+    for(var i=0;i<pts;i++)madeFt+=freeThrow(shooter);
+    st.pts+=madeFt;out.points+=madeFt;out.made=madeFt>0;
+    out.lines.push(shooter.cn+"出手被"+defender.cn+"犯規，罰球 "+pts+" 中 "+madeFt+"。");
+    bumpMom(side,madeFt*6);
+    return out;
+  }
+  var blockProb=defender.def>=90?0.2:defender.def>=86?0.12:0.05;
+  if(shotMove==="drive"&&POS_ORDER[defender.pos]>=4)blockProb+=0.08;
+  if(Math.random()<blockProb){
+    G.stats[defender.id].blk++;
+    out.splash="火鍋封蓋！";out.kind=side==="p"?"bad":"good";
+    out.lines.push(defender.cn+"一記大火鍋，把"+shooter.cn+"的出手扇飛！");
+    bumpMom(side==="p"?"c":"p",22);
+    return out;
+  }
+  /* offensive rebound */
+  var orProb=0.23+(avg(atkTeam,"reb")-avg(defTeam,"reb"))*0.009;
+  if(hasSyn(syn,"reb"))orProb+=0.05;
+  if(Math.random()<clamp(orProb,0.1,0.4)){
+    var rebounder=atkTeam.slice().sort(function(a,b){return b.reb*Math.random()-a.reb*Math.random()})[0];
+    G.stats[rebounder.id].reb++;
+    var putProb=clamp(0.54+(rebounder.off-85)*0.007,0.3,0.78);
+    var rst=G.stats[rebounder.id];rst.fga++;
+    if(Math.random()<putProb){
+      rst.fgm++;rst.pts+=2;out.points+=2;out.made=true;out.shooter=rebounder;
+      out.splash="補籃得分！";out.kind=side==="p"?"good":"bad";
+      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+"但"+rebounder.cn+"抓下進攻籃板補進！");
+      bumpMom(side,16);
+    }else{
+      out.splash="沒進";out.kind=side==="p"?"bad":"good";
+      out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+rebounder.cn+"搶到進攻籃板，補籃也沒進。");
+      bumpMom(side==="p"?"c":"p",10);
+    }
+    return out;
+  }
+  out.splash=shotMove==="three"?"三分沒進":"沒進";
+  out.kind=side==="p"?"bad":"good";
+  out.lines.push(shooter.cn+rnd(MISS_LINES[shotMove])+defender.cn+"的"+schemeName+"守下來了。");
+  bumpMom(side==="p"?"c":"p",13);
+  return out;
+}
+function freeThrow(p){
+  var prob=clamp(0.62+(p.tpt-75)*0.006,0.5,0.9);
+  return Math.random()<prob?1:0;
+}
+function bumpMom(side,amt){
+  G.mom[side]=clamp(G.mom[side]+amt,0,100);
+  if(side==="c"&&G.mom.c>=100){
+    /* CPU ace: converts to a shot boost next CPU possession, handled via flag */
+    G.cpuAce=true;
+  }
+}
+
+async function animatePossession(side,attacker,move,defender,schemeKey,out){
+  setBusy();
+  var oppLabel=G.online?G.oppName:"電腦";
+  renderStage(side==="p"?attacker:defender,side==="p"?"你的進攻手":"你的防守者",
+              side==="c"?attacker:defender,side==="c"?oppLabel+"進攻手":oppLabel+"防守者",side);
+  $("turnTitle").textContent=side==="p"?"進攻中…":"防守中…";
+  $("turnHint").textContent=attacker.cn+"發動"+MOVES[move].label+"，防守方採用"+SCHEMES[schemeKey].label+"。";
+  $("pickLabel").textContent="";
+  beep(300,.07,"sine",.07);
+  await wait(260);
+  await animateBall(side,out.made||out.points>0);
+  if(out.points>0)sndMake(out.splash.indexOf("三分")>=0);
+  else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
+  else sndMiss();
+  splash(out.splash,out.kind);
+  renderScore(out.points>0?side:null);
+  renderLineups(false);
+  out.lines.forEach(function(line){
+    addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
+  });
+  await wait(820);
+}
+async function playPossession(side,attacker,move,defender,schemeKey,ace){
+  var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
+  if(out.points>0)G.score[side]+=out.points;
+  await animatePossession(side,attacker,move,defender,schemeKey,out);
+  advance();
+}
+function playerAttack(move){
+  if(G.phase!=="attack")return;
+  if(G.online){
+    submitChoice("atk",{shooterId:G.selShooter.id,move:move,ace:!!G.aceArmed});
+    return;
+  }
+  G.moveCounts[move]++;
+  var attacker=G.selShooter;
+  var defender=bestMatchup(G.cTeam,attacker);
+  var scheme=cpuSchemeFor(attacker,move);
+  var ace=G.aceArmed;
+  if(ace)G.mom.p=0;
+  playPossession("p",attacker,move,defender,scheme,ace);
+}
+function playerDefend(scheme){
+  if(G.phase!=="defend")return;
+  if(G.online){
+    submitChoice("def",{defenderId:G.selDefender.id,scheme:scheme});
+    return;
+  }
+  var ace=!!G.cpuAce;
+  if(ace){G.mom.c=0;G.cpuAce=false;addLog("sys","電腦氣勢滿格，"+G.cpuAttacker.cn+"啟動王牌時刻："+G.cpuAttacker.skill+"！")}
+  playPossession("c",G.cpuAttacker,G.cpuMove,G.selDefender,scheme,ace);
+}
+function advance(){
+  G.poss++;
+  var total=G.attacksPerQ*2;
+  if(G.poss<total){
+    setupTurn();
+    if(G.online){NET.hostState="turn";sendNet({t:"turn",snap:makeSnapshot()})}
+    return;
+  }
+  /* quarter end */
+  var isFinal=!G.ot&&G.quarter>=G.totalQuarters;
+  sndBuzzer();
+  if(isFinal&&G.score.p!==G.score.c){
+    if(G.online){NET.hostState="over";sendNet({t:"gameover",snap:makeSnapshot()})}
+    gameOver();return;
+  }
+  if(G.ot&&G.score.p!==G.score.c){
+    if(G.online){NET.hostState="over";sendNet({t:"gameover",snap:makeSnapshot()})}
+    gameOver();return;
+  }
+  var tied=G.score.p===G.score.c;
+  var title,sub;
+  if(isFinal&&tied){
+    title="平手！進入加時賽";
+    sub="雙方戰成 "+G.score.p+" : "+G.score.c+"，加時賽每隊 2 次進攻，分出勝負為止。";
+  }else if(G.ot&&tied){
+    title="加時再戰";
+    sub="還是平手 "+G.score.p+" : "+G.score.c+"，再打一輪加時。";
+  }else{
+    title=quarterLabel()+"結束";
+    sub="目前比分 你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。"
+      +(G.score.p>G.score.c?"你領先中，穩住節奏。":G.score.p<G.score.c?"你落後中，下一節追回來。":"雙方平手。")
+      +"全隊體力恢復。";
+  }
+  if(G.online){
+    NET.hostState="quarter";
+    sendNet({t:"quarter",snap:makeSnapshot(),title:title,sub:sub});
+  }
+  showModal('<h2>'+title+'</h2>'
+    +'<div class="bigscore">'+G.score.p+' : '+G.score.c+'</div>'
+    +'<p class="sub">'+sub+'</p>'
+    +'<div class="modalbtns"><button type="button" class="btn primary" id="nextQBtn">'
+    +(isFinal||G.ot?"開始加時賽":"開始第 "+(G.quarter+1)+" 節")+'</button></div>');
+  $("nextQBtn").addEventListener("click",function(){
+    if($("overlay").classList.contains("hidden"))return;
+    $("overlay").classList.add("hidden");
+    if(isFinal||G.ot){G.ot=true;G.attacksPerQ=2}
+    else G.quarter++;
+    G.poss=0;
+    G.pTeam.concat(G.cTeam).forEach(function(p){
+      G.stamina[p.id]=clamp(G.stamina[p.id]+22,0,100);
+    });
+    addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。");
+    setupTurn();
+    if(G.online){NET.hostState="turn";sendNet({t:"turn",snap:makeSnapshot()})}
+  });
+}
+function statTable(team,title){
+  var rows=team.slice().sort(function(a,b){return G.stats[b.id].pts-G.stats[a.id].pts}).map(function(p){
+    var s=G.stats[p.id];
+    return '<tr><td>'+esc(p.cn)+'</td><td>'+s.pts+'</td><td>'+s.fgm+'/'+s.fga+'</td><td>'+s.tpm+'</td><td>'+s.reb+'</td><td>'+s.ast+'</td></tr>';
+  }).join("");
+  return '<div><h4>'+title+'</h4><table><thead><tr><th>球員</th><th>得分</th><th>命中</th><th>三分</th><th>籃板</th><th>助攻</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+}
+function gameOver(){
+  G.phase="over";
+  renderScore();
+  var win=G.score.p>G.score.c;
+  var reward=win?600:250;
+  if(G.online&&NET.rewardMatch===NET.matchId)reward=0;
+  if(G.online)NET.rewardMatch=NET.matchId;
+  coins+=reward;updateCoins();
+  var all=G.pTeam.concat(G.cTeam);
+  var mvp=all.slice().sort(function(a,b){
+    return (G.stats[b.id].pts*2+G.stats[b.id].reb+G.stats[b.id].ast)-(G.stats[a.id].pts*2+G.stats[a.id].reb+G.stats[a.id].ast);
+  })[0];
+  var ms=G.stats[mvp.id];
+  splash(win?"勝利！":"惜敗",win?"good":"bad");
+  addLog("sys","比賽結束，你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。"+(win?"恭喜獲勝！":(G.online?G.oppName:"電腦")+"獲勝，再接再厲。"));
+  showModal('<h2>'+(win?"你贏了！":(G.online?esc(G.oppName)+" 獲勝":"電腦獲勝"))+'</h2>'
+    +'<div class="bigscore">'+G.score.p+' : '+G.score.c+'</div>'
+    +'<p class="sub">'+(win?"漂亮的勝利，組隊與臨場調度都奏效了。":(G.online?"差一點點，猜中對手的打法就能翻盤。":"差一點點，換個陣容或調整攻防策略再挑戰。"))
+    +'<br>比賽獎勵：<b>+'+reward+' 金幣</b>（目前 '+coins+' 金幣，可以去抽卡模式開包）</p>'
+    +'<div class="mvp">本場 MVP：'+esc(mvp.cn)+'（'+(G.pTeam.indexOf(mvp)>=0?"你的隊伍":(G.online?esc(G.oppName):"電腦隊"))+'）· '
+    +ms.pts+' 分 · '+ms.reb+' 籃板 · '+ms.ast+' 助攻</div>'
+    +'<div class="statcols">'+statTable(G.pTeam,"你的隊伍")+statTable(G.cTeam,G.online?esc(G.oppName):"電腦隊")+'</div>'
+    +'<div class="modalbtns">'
+    +'<button type="button" class="btn primary" id="rematchBtn">'
+    +(G.online&&NET.role!=="host"?"請求原陣容再戰":"原陣容再戰")+'</button>'
+    +'<button type="button" class="btn" id="redraftBtn">'+(G.online?"回房間大廳":"重新組隊")+'</button>'
+    +'</div>');
+  $("rematchBtn").addEventListener("click",function(){
+    if(G.online){
+      if(NET.role==="host")restartOnline();
+      else{sendNet({t:"rematchReq"});this.disabled=true;this.textContent="已請求，等待房主…"}
+    }else startGame(G.pTeam,G.cTeam);
+  });
+  $("redraftBtn").addEventListener("click",function(){
+    if(G.online){sendNet({t:"toLobby"});toLobbyLocal()}
+    else backToDraft();
+  });
+}
+function showModal(html){
+  $("modalBox").innerHTML=html;
+  $("overlay").classList.remove("hidden");
+}
+function backToDraft(){
+  $("overlay").classList.add("hidden");
+  $("screen-battle").classList.add("hidden");
+  $("modeTabs").classList.remove("hidden");
+  showScreen("draft");
+  window.scrollTo({top:0});
+  renderDraft();
+}
+$("quitBtn").addEventListener("click",function(){
+  if(G&&G.online){
+    sendNet({t:"leave"});
+    cleanupNet();
+    NET.inGame=false;
+    backToDraft();
+    toast("已離開即時對戰");
+  }else backToDraft();
+});
+$("soundBtn2").addEventListener("click",function(){
+  soundOn=!soundOn;
+  this.textContent="音效："+(soundOn?"開":"關");
+  Array.prototype.forEach.call(document.querySelectorAll("#soundSeg button"),function(x){
+    x.classList.toggle("on",(x.getAttribute("data-sound")==="on")===soundOn);
+  });
+  if(soundOn)beep(660,.08,"triangle",.08);
+});
+
+/* ===================== 即時對戰（WebRTC / PeerJS） =====================
+   房主是權威端：雙方同時暗選攻防，客方只送選擇，房主計算結果並同步快照。 */
+var NET={
+  role:null,peer:null,conn:null,code:null,connected:false,
+  myName:"玩家",oppName:"對手",
+  myTeam:[],oppTeam:[],myReady:false,oppReady:false,
+  gameLen:4,inGame:false,hostState:"turn",matchId:0,rewardMatch:-1,
+  hostIds:null,guestIds:null,subs:{},autoRetry:0,joinTimer:null
+};
+var PEER_PREFIX="nba-card-battle-";
+var ONLINE_CAP=130;
+
+function netStatus(msg,kind){
+  var el=$("netStatus");
+  el.textContent=msg;
+  el.className="netstatus"+(kind?" "+kind:"");
+}
+function netBanner(msg){
+  if(!NET.inGame)return;
+  $("netBannerText").textContent=msg;
+  $("netBanner").classList.remove("hidden");
+}
+function ensurePeerJS(cb){
+  if(typeof Peer!=="undefined"){cb();return}
+  netStatus("正在載入連線元件…","warn");
+  var urls=[
+    "https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"
+  ];
+  var tryLoad=function(i){
+    if(i>=urls.length){
+      netStatus("連線元件載入失敗，請檢查網路後按重新連線再試。","err");
+      $("reconnectBtn").classList.remove("hidden");
+      return;
+    }
+    var sc=document.createElement("script");
+    sc.src=urls[i];
+    sc.onload=function(){if(typeof Peer!=="undefined")cb();else tryLoad(i+1)};
+    sc.onerror=function(){tryLoad(i+1)};
+    document.head.appendChild(sc);
+  };
+  tryLoad(0);
+}
+function genCode(){
+  var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="";
+  for(var i=0;i<6;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+function myDisplayName(){
+  var n=($("netName").value||"").trim();
+  return n?n.slice(0,12):"玩家";
+}
+function sendNet(obj){
+  if(NET.conn&&NET.conn.open){
+    try{NET.conn.send(obj)}catch(e){}
+    return true;
+  }
+  return false;
+}
+function idsOf(team){return team.map(function(p){return p.origId||p.id})}
+function playersOf(ids){
+  return (ids||[]).map(function(id){
+    return PLAYERS.filter(function(p){return p.id===id})[0];
+  }).filter(Boolean);
+}
+function cloneTeam(team,suffix){
+  return team.map(function(p){
+    var c=Object.assign({},p);
+    c.origId=p.id;c.id=p.id+suffix;
+    return c;
+  });
+}
+function teamValid(team){
+  if(!team||team.length!==5)return false;
+  var names={};
+  for(var i=0;i<team.length;i++){
+    if(names[team[i].name])return false;
+    names[team[i].name]=1;
+  }
+  return teamCost(team)<=ONLINE_CAP;
+}
+function lobbyMini(p){
+  if(!p)return '<div class="mini"><div class="mnm" style="color:var(--muted)">空位</div></div>';
+  return '<div class="mini">'
+    +'<img class="mph" src="'+p.img+'" alt="" onerror="this.style.display=\'none\'">'
+    +'<div class="mpos">'+p.pos+' · '+p.team+' · '+p.year+'</div>'
+    +'<div class="mnm">'+esc(p.cn)+'</div>'
+    +'<div class="movr">OVR '+p.ovr+' · 薪資 '+p.cost+'</div></div>';
+}
+function renderLobby(){
+  var inRoom=!!NET.role;
+  $("lobbyBox").classList.toggle("hidden",!inRoom);
+  $("leaveRoomBtn").classList.toggle("hidden",!inRoom);
+  $("roomCodeBox").classList.toggle("hidden",!(inRoom&&NET.code));
+  if(NET.code){
+    $("roomCodeText").textContent=NET.code;
+    $("roomSuffix").textContent="?room="+NET.code;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#netLenSeg button"),function(b){
+    b.classList.toggle("on",parseInt(b.getAttribute("data-netlen"),10)===NET.gameLen);
+    b.disabled=NET.role!=="host";
+  });
+  var myRow="";
+  for(var i=0;i<5;i++)myRow+=lobbyMini(NET.myTeam[i]);
+  $("myTeamRow").innerHTML=myRow;
+  $("myTeamInfo").textContent=NET.myTeam.length===5
+    ?"薪資 "+teamCost(NET.myTeam)+" / "+ONLINE_CAP+" · 團隊戰力 "+avg(NET.myTeam,"ovr").toFixed(1)
+      +(teamCost(NET.myTeam)>ONLINE_CAP?"（超出上限，請換人）":"")
+    :"還沒組隊：按一鍵組隊，或手動組隊挑 5 人。";
+  $("myReadyBadge").textContent=NET.myReady?"已準備":"未準備";
+  $("myReadyBadge").className="readybadge"+(NET.myReady?" on":"");
+  $("readyBtn").textContent=NET.myReady?"取消準備":"準備好了";
+  $("readyBtn").disabled=!teamValid(NET.myTeam);
+
+  $("oppLobbyName").textContent=NET.connected?NET.oppName+" 的先發五人":"對手";
+  var oppRow="";
+  for(var j=0;j<5;j++)oppRow+=lobbyMini(NET.oppTeam[j]);
+  $("oppTeamRow").innerHTML=oppRow;
+  $("oppTeamInfo").textContent=!NET.connected
+    ?""
+    :(NET.oppTeam.length===5
+      ?"薪資 "+teamCost(NET.oppTeam)+" / "+ONLINE_CAP+" · 團隊戰力 "+avg(NET.oppTeam,"ovr").toFixed(1)
+      :NET.oppName+" 還在組隊…");
+  $("oppReadyBadge").textContent=!NET.connected?"等待對手進房…":(NET.oppReady?"已準備":"組隊中");
+  $("oppReadyBadge").className="readybadge"+(NET.oppReady&&NET.connected?" on":"");
+
+  var canStart=NET.role==="host"&&NET.connected&&NET.myReady&&NET.oppReady
+    &&teamValid(NET.myTeam)&&teamValid(NET.oppTeam);
+  $("netStartBtn").classList.toggle("hidden",NET.role!=="host");
+  $("netStartBtn").disabled=!canStart;
+  $("lobbyHint").textContent=!NET.connected
+    ?(NET.role==="host"?"把房間碼給朋友，等他進房。":"正在連線到房主…")
+    :(NET.role==="host"
+      ?(canStart?"雙方都準備好了，按開賽！":"等雙方都組好隊並按準備，你就能開賽。")
+      :(NET.myReady?"已準備，等房主開賽。":"組好隊後按「準備好了」，等房主開賽。"));
+}
+function sendTeam(){
+  sendNet({t:"team",ids:idsOf(NET.myTeam),ready:NET.myReady});
+}
+function setMyTeam(team){
+  NET.myTeam=team.slice();
+  NET.myReady=false;
+  picked=team.slice();
+  sendTeam();
+  renderLobby();
+}
+
+/* ---------- 連線建立 ---------- */
+function createRoom(){
+  ensurePeerJS(function(){
+    cleanupNet(true);
+    NET.role="host";
+    NET.myName=myDisplayName();
+    NET.code=genCode();
+    netStatus("正在開房間…","warn");
+    var peer=new Peer(PEER_PREFIX+NET.code.toLowerCase(),{debug:0});
+    NET.peer=peer;
+    peer.on("open",function(){
+      netStatus("房間已開好，房間碼 "+NET.code+"。把房間碼給朋友，等他進房。","ok");
+      renderLobby();
+    });
+    peer.on("connection",function(conn){
+      if(NET.conn&&NET.conn.open&&NET.connected){
+        /* 已有對手在線，拒絕第二位 */
+        conn.on("open",function(){try{conn.send({t:"full"});conn.close()}catch(e){}});
+        return;
+      }
+      setupConn(conn);
+    });
+    peer.on("disconnected",function(){
+      netStatus("與連線伺服器斷線，正在重連…（房間碼不變）","warn");
+      $("reconnectBtn").classList.remove("hidden");
+      try{peer.reconnect()}catch(e){}
+    });
+    peer.on("error",function(err){
+      if(err.type==="unavailable-id"){
+        netStatus("房間碼撞號，換一個重新開房…","warn");
+        createRoom();
+      }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+        netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
+        $("reconnectBtn").classList.remove("hidden");
+      }
+    });
+    renderLobby();
+  });
+}
+function joinRoom(code,isRetry){
+  code=(code||"").trim().toUpperCase();
+  if(code.length<4){netStatus("請輸入朋友給你的房間碼（6 碼）。","err");return}
+  ensurePeerJS(function(){
+    if(!isRetry)cleanupNet(true);
+    NET.role="guest";
+    NET.myName=myDisplayName();
+    NET.code=code;
+    $("roomInput").value=code;
+    netStatus("正在連線到房間 "+code+"…","warn");
+    renderLobby();
+    var connect=function(){
+      var conn=NET.peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
+      setupConn(conn);
+      clearTimeout(NET.joinTimer);
+      NET.joinTimer=setTimeout(function(){
+        if(!NET.connected){
+          netStatus("連不上房間 "+code+"：請確認房間碼正確、房主還開著頁面，再按重新連線。","err");
+          $("reconnectBtn").classList.remove("hidden");
+        }
+      },12000);
+    };
+    if(NET.peer&&!NET.peer.destroyed){
+      if(NET.peer.disconnected){
+        NET.peer.reconnect();
+        setTimeout(connect,900);
+      }else connect();
+    }else{
+      var peer=new Peer({debug:0});
+      NET.peer=peer;
+      peer.on("open",connect);
+      peer.on("disconnected",function(){
+        $("reconnectBtn").classList.remove("hidden");
+        try{peer.reconnect()}catch(e){}
+      });
+      peer.on("error",function(err){
+        if(err.type==="peer-unavailable"){
+          clearTimeout(NET.joinTimer);
+          netStatus("找不到房間 "+code+"：房主可能還沒開房、房間碼打錯，或房主已離開。確認後按重新連線。","err");
+          $("reconnectBtn").classList.remove("hidden");
+        }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
+          netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
+          $("reconnectBtn").classList.remove("hidden");
+        }
+      });
+    }
+  });
+}
+function setupConn(conn){
+  var old=NET.conn;
+  NET.conn=conn;
+  if(old&&old!==conn){try{old.close()}catch(e){}}
+  conn.on("open",function(){
+    if(NET.conn!==conn)return;
+    clearTimeout(NET.joinTimer);
+    NET.connected=true;
+    NET.autoRetry=0;
+    $("reconnectBtn").classList.add("hidden");
+    $("netBanner").classList.add("hidden");
+    sendNet({t:"hello",name:NET.myName});
+    sendTeam();
+    if(NET.role==="host"){
+      sendNet({t:"settings",len:NET.gameLen});
+      netStatus("朋友已進房！雙方組好隊、按準備，就可以開賽。","ok");
+      if(NET.inGame)sendSync();
+    }else{
+      netStatus("已連上房主！組好你的先發五人，按準備等房主開賽。","ok");
+      if(NET.inGame)sendNet({t:"syncRequest"});
+    }
+    renderLobby();
+    if(NET.inGame)toast("連線恢復");
+  });
+  conn.on("data",function(m){
+    if(NET.conn!==conn||!m||!m.t)return;
+    handleNet(m);
+  });
+  var onGone=function(){
+    if(NET.conn!==conn)return;
+    var was=NET.connected;
+    NET.connected=false;
+    NET.oppReady=false;
+    if(NET.inGame){
+      netBanner("與 "+NET.oppName+" 的連線中斷，比賽暫停。對方重新連線後會自動同步繼續。");
+      netStatus("比賽中斷線，等待對方重新連線…","err");
+    }else if(was){
+      netStatus(NET.role==="host"
+        ?"朋友已離開或斷線。房間還在，把房間碼再給他就能重新進房。"
+        :"與房主的連線中斷，請按重新連線。","err");
+    }
+    $("reconnectBtn").classList.remove("hidden");
+    renderLobby();
+    /* 客方在比賽中自動重連幾次 */
+    if(NET.role==="guest"&&NET.inGame&&NET.autoRetry<4){
+      NET.autoRetry++;
+      setTimeout(function(){
+        if(!NET.connected&&NET.role==="guest")joinRoom(NET.code,true);
+      },2500);
+    }
+  };
+  conn.on("close",onGone);
+  conn.on("error",onGone);
+}
+function cleanupNet(keepTeam){
+  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
+  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+  NET.connected=false;
+  NET.role=null;
+  NET.oppReady=false;
+  NET.oppTeam=[];
+  NET.myReady=false;
+  NET.subs={};
+  if(!keepTeam){NET.code=null}
+  clearTimeout(NET.joinTimer);
+}
+
+/* ---------- 訊息處理 ---------- */
+function handleNet(m){
+  if(m.t==="hello"||m.t==="name"){
+    NET.oppName=(m.name||"對手").slice(0,12);
+    renderLobby();
+  }else if(m.t==="settings"){
+    if(NET.role==="guest"){NET.gameLen=m.len;renderLobby()}
+  }else if(m.t==="team"){
+    NET.oppTeam=playersOf(m.ids);
+    NET.oppReady=!!m.ready;
+    renderLobby();
+  }else if(m.t==="full"){
+    netStatus("這個房間已經有兩位玩家了，換一個房間碼試試。","err");
+    cleanupNet(true);
+    renderLobby();
+  }else if(m.t==="start"){
+    startOnlineGame(m);
+  }else if(m.t==="submit"){
+    if(NET.role!=="host")return;
+    NET.subs[m.kind]=m.sub;
+    checkResolve();
+  }else if(m.t==="result"){
+    applyResult(m);
+  }else if(m.t==="turn"){
+    applySnapshot(m.snap);
+    $("overlay").classList.add("hidden");
+    setupTurn();
+  }else if(m.t==="quarter"){
+    applySnapshot(m.snap);
+    renderScore();
+    showModal('<h2>'+esc(m.title)+'</h2>'
+      +'<div class="bigscore">'+G.score.p+' : '+G.score.c+'</div>'
+      +'<p class="sub">目前比分 你 '+G.score.p+' : '+G.score.c+' '+esc(NET.oppName)
+      +'。等待房主開始下一節…</p>');
+  }else if(m.t==="gameover"){
+    applySnapshot(m.snap);
+    gameOver();
+  }else if(m.t==="syncRequest"){
+    if(NET.role==="host"&&NET.inGame)sendSync();
+  }else if(m.t==="sync"){
+    if(!NET.inGame||!G)startOnlineGame(m.start);
+    applySnapshot(m.snap);
+    if(m.state==="quarter"){
+      renderScore();
+      showModal('<h2>節間休息</h2><div class="bigscore">'+G.score.p+' : '+G.score.c+'</div>'
+        +'<p class="sub">等待房主開始下一節…</p>');
+    }else if(m.state==="over"){
+      gameOver();
+    }else if(m.state==="anim"){
+      G.phase="wait";renderScore();renderTurnPanel();
+    }else{
+      $("overlay").classList.add("hidden");
+      setupTurn();
+    }
+  }else if(m.t==="rematchReq"){
+    toast(NET.oppName+" 想原陣容再戰一場！");
+    var rb=$("rematchBtn");
+    if(rb)rb.textContent="對方想再戰，點我原陣容再戰";
+  }else if(m.t==="toLobby"){
+    toLobbyLocal();
+    toast(NET.oppName+" 回到大廳，重新組隊再打一場吧");
+  }else if(m.t==="leave"){
+    NET.connected=false;
+    NET.oppReady=false;
+    netStatus(NET.oppName+" 已離開房間。"+(NET.role==="host"?"房間還在，可以再邀朋友進來。":""),"warn");
+    if(NET.inGame){
+      NET.inGame=false;
+      $("overlay").classList.add("hidden");
+      showScreen("online");
+    }
+    renderLobby();
+  }
+}
+
+/* ---------- 開賽與同步 ---------- */
+function startOnlineGame(m){
+  NET.hostIds=m.hostIds;NET.guestIds=m.guestIds;
+  NET.gameLen=m.len;gameLen=m.len;
+  NET.matchId=m.matchId||NET.matchId+1;
+  NET.subs={};
+  NET.inGame=true;
+  NET.hostState="turn";
+  if(m.hostName&&NET.role==="guest")NET.oppName=m.hostName;
+  if(m.guestName&&NET.role==="host")NET.oppName=m.guestName;
+  var hostTeam=cloneTeam(playersOf(m.hostIds),"@h");
+  var guestTeam=cloneTeam(playersOf(m.guestIds),"@g");
+  var mine=NET.role==="host"?hostTeam:guestTeam;
+  var opp=NET.role==="host"?guestTeam:hostTeam;
+  startGame(mine,opp,{
+    online:true,
+    myCanon:NET.role==="host"?"p":"c",
+    myName:NET.myName,oppName:NET.oppName
+  });
+}
+function hostStart(){
+  if(NET.role!=="host"||!NET.connected)return;
+  var m={
+    t:"start",
+    hostIds:idsOf(NET.myTeam),guestIds:idsOf(NET.oppTeam),
+    len:NET.gameLen,matchId:NET.matchId+1,
+    hostName:NET.myName,guestName:NET.oppName
+  };
+  sendNet(m);
+  startOnlineGame(m);
+}
+function restartOnline(){
+  if(NET.role!=="host")return;
+  var m={
+    t:"start",hostIds:NET.hostIds,guestIds:NET.guestIds,
+    len:NET.gameLen,matchId:NET.matchId+1,
+    hostName:NET.myName,guestName:NET.oppName
+  };
+  sendNet(m);
+  startOnlineGame(m);
+}
+function toLobbyLocal(){
+  NET.inGame=false;
+  NET.myReady=false;NET.oppReady=false;
+  NET.subs={};
+  $("overlay").classList.add("hidden");
+  showScreen("online");
+  sendTeam();
+  renderLobby();
+}
+function makeSnapshot(){
+  /* 房主座標：p=房主、c=客方 */
+  return {
+    score:{p:G.score.p,c:G.score.c},
+    mom:{p:G.mom.p,c:G.mom.c},
+    quarter:G.quarter,totalQuarters:G.totalQuarters,
+    poss:G.poss,ot:G.ot,attacksPerQ:G.attacksPerQ,
+    stamina:Object.assign({},G.stamina),
+    stats:JSON.parse(JSON.stringify(G.stats)),
+    usage:Object.assign({},G.usage)
+  };
+}
+function applySnapshot(snap){
+  if(!G||!snap)return;
+  if(NET.role==="host"){
+    G.score={p:snap.score.p,c:snap.score.c};
+    G.mom={p:snap.mom.p,c:snap.mom.c};
+  }else{
+    G.score={p:snap.score.c,c:snap.score.p};
+    G.mom={p:snap.mom.c,c:snap.mom.p};
+  }
+  G.quarter=snap.quarter;G.totalQuarters=snap.totalQuarters;
+  G.poss=snap.poss;G.ot=snap.ot;G.attacksPerQ=snap.attacksPerQ;
+  G.stamina=Object.assign({},snap.stamina);
+  G.stats=JSON.parse(JSON.stringify(snap.stats));
+  G.usage=Object.assign({},snap.usage);
+}
+function sendSync(){
+  sendNet({
+    t:"sync",
+    start:{hostIds:NET.hostIds,guestIds:NET.guestIds,len:NET.gameLen,
+      matchId:NET.matchId,hostName:NET.myName,guestName:NET.oppName},
+    snap:makeSnapshot(),state:NET.hostState
+  });
+}
+
+/* ---------- 回合：同時暗選，房主結算 ---------- */
+function submitChoice(kind,sub){
+  G.phase="wait";
+  renderTurnPanel();
+  if(NET.role==="host"){
+    NET.subs[kind]=sub;
+    checkResolve();
+  }else{
+    if(!sendNet({t:"submit",kind:kind,sub:sub})){
+      netBanner("連線中斷，你的選擇還沒送出。重新連線後請再選一次。");
+      setupTurn();
+    }
+  }
+}
+function checkResolve(){
+  if(NET.role!=="host"||!G||!G.online)return;
+  var atk=NET.subs.atk,def=NET.subs.def;
+  if(!atk||!def)return;
+  NET.subs={};
+  NET.hostState="anim";
+  var canon=turnSide(); /* 房主座標 */
+  var atkTeam=canon==="p"?G.pTeam:G.cTeam;
+  var defTeam=canon==="p"?G.cTeam:G.pTeam;
+  var attacker=atkTeam.filter(function(p){return p.id===atk.shooterId})[0]||atkTeam[0];
+  var defender=defTeam.filter(function(p){return p.id===def.defenderId})[0]||defTeam[0];
+  var move=MOVES[atk.move]?atk.move:"mid";
+  var scheme=SCHEMES[def.scheme]?def.scheme:"man";
+  var ace=!!atk.ace&&G.mom[canon]>=100;
+  if(ace)G.mom[canon]=0;
+  if(ace)addLog("sys",(canon==="p"?"你":NET.oppName)+"氣勢滿格，"+attacker.cn+"啟動王牌時刻："+attacker.skill+"！");
+  var out=resolvePossession(canon,attacker,move,defender,scheme,ace);
+  if(out.points>0)G.score[canon]+=out.points;
+  sendNet({
+    t:"result",canon:canon,
+    attackerId:attacker.id,defenderId:defender.id,
+    move:move,scheme:scheme,ace:ace,
+    out:{points:out.points,lines:out.lines,splash:out.splash,kind:out.kind,made:out.made},
+    snap:makeSnapshot()
+  });
+  animatePossession(canon,attacker,move,defender,scheme,out).then(function(){
+    advance();
+  });
+}
+function applyResult(m){
+  if(!G)return;
+  applySnapshot(m.snap);
+  var localSide=m.canon==="c"?"p":"c"; /* 客方座標翻轉 */
+  var atkTeam=localSide==="p"?G.pTeam:G.cTeam;
+  var defTeam=localSide==="p"?G.cTeam:G.pTeam;
+  var attacker=atkTeam.filter(function(p){return p.id===m.attackerId})[0]||atkTeam[0];
+  var defender=defTeam.filter(function(p){return p.id===m.defenderId})[0]||defTeam[0];
+  if(m.ace)addLog("sys",(localSide==="p"?"你":NET.oppName)+"氣勢滿格，"+attacker.cn+"啟動王牌時刻："+attacker.skill+"！");
+  var out={
+    points:m.out.points,lines:m.out.lines,splash:m.out.splash,made:m.out.made,
+    kind:m.out.kind==="good"?"bad":"good" /* 房主視角的好壞，客方相反 */
+  };
+  animatePossession(localSide,attacker,m.move,defender,m.scheme,out);
+}
+
+/* ---------- 大廳操作 ---------- */
+function netAutoTeam(){
+  var byPos={};
+  PLAYERS.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
+  var best=null,bestScore=-1e9;
+  for(var t=0;t<4000;t++){
+    var team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
+    var names={},dup=false;
+    team.forEach(function(p){if(names[p.name])dup=true;names[p.name]=1});
+    if(dup||teamCost(team)>ONLINE_CAP)continue;
+    var score=avg(team,"ovr")+synergies(team).length*0.7+Math.random()*2.2;
+    if(score>bestScore){bestScore=score;best=team}
+  }
+  if(best){
+    setMyTeam(best);
+    beep(740,.1,"triangle",.09);
+    toast("已幫你組好即時對戰的先發五人");
+  }
+}
+function copyText(text,okMsg){
+  var done=function(){toast(okMsg)};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done,function(){fallbackCopy(text);done()});
+  }else{fallbackCopy(text);done()}
+}
+function fallbackCopy(text){
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy")}catch(e){}
+  document.body.removeChild(ta);
+}
+(function initOnline(){
+  $("createRoomBtn").addEventListener("click",createRoom);
+  $("joinRoomBtn").addEventListener("click",function(){joinRoom($("roomInput").value)});
+  $("roomInput").addEventListener("keydown",function(e){
+    if(e.key==="Enter")joinRoom($("roomInput").value);
+  });
+  $("reconnectBtn").addEventListener("click",function(){
+    if(NET.role==="host"){
+      if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
+      netStatus("房間還在（房間碼 "+NET.code+"），等朋友重新進房。","warn");
+    }else if(NET.code){
+      joinRoom(NET.code,true);
+    }
+  });
+  $("netBannerBtn").addEventListener("click",function(){
+    if(NET.role==="guest"&&NET.code)joinRoom(NET.code,true);
+    else if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
+  });
+  $("leaveRoomBtn").addEventListener("click",function(){
+    sendNet({t:"leave"});
+    cleanupNet();
+    NET.inGame=false;
+    netStatus("已離開房間。開一個新房間，或輸入朋友的房間碼加入。","");
+    renderLobby();
+  });
+  $("copyCodeBtn").addEventListener("click",function(){
+    if(NET.code)copyText(NET.code,"房間碼 "+NET.code+" 已複製");
+  });
+  $("copySuffixBtn").addEventListener("click",function(){
+    if(NET.code)copyText("?room="+NET.code,"已複製，把它接在分享連結後面傳給朋友");
+  });
+  $("netName").addEventListener("change",function(){
+    NET.myName=myDisplayName();
+    sendNet({t:"name",name:NET.myName});
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#netLenSeg button"),function(b){
+    b.addEventListener("click",function(){
+      if(NET.role!=="host")return;
+      NET.gameLen=parseInt(b.getAttribute("data-netlen"),10);
+      sendNet({t:"settings",len:NET.gameLen});
+      renderLobby();
+    });
+  });
+  $("netAutoBtn").addEventListener("click",netAutoTeam);
+  $("netDraftBtn").addEventListener("click",function(){
+    picked=NET.myTeam.slice();
+    showScreen("draft");
+    toast("挑好 5 人後，按「用這隊打即時對戰」回到大廳");
+  });
+  $("onlineTeamBtn").addEventListener("click",function(){
+    if(picked.length!==5||teamCost(picked)>ONLINE_CAP){
+      toast("即時對戰需要 5 人、薪資不超過 "+ONLINE_CAP);
+      return;
+    }
+    setMyTeam(picked);
+    showScreen("online");
+  });
+  $("readyBtn").addEventListener("click",function(){
+    if(!teamValid(NET.myTeam)){toast("先組好 5 人、薪資不超過 "+ONLINE_CAP+" 再準備");return}
+    NET.myReady=!NET.myReady;
+    sendTeam();
+    renderLobby();
+    beep(NET.myReady?880:520,.1,"triangle",.08);
+  });
+  $("netStartBtn").addEventListener("click",hostStart);
+  renderLobby();
+  /* 邀請連結 ?room=房間碼：自動進房 */
+  try{
+    var room=new URLSearchParams(location.search).get("room");
+    if(room){
+      showScreen("online");
+      $("roomInput").value=room.toUpperCase();
+      netStatus("偵測到邀請連結，正在加入房間 "+room.toUpperCase()+"…","warn");
+      setTimeout(function(){joinRoom(room)},350);
+    }
+  }catch(e){}
+})();
+
+</script>
+</body>
+</html>

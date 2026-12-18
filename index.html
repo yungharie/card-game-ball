@@ -636,7 +636,7 @@
   .cd-btns{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}
   .cd-btns .btn{flex:1 1 140px}
   .flipwrap.flipped .reveal-card{cursor:pointer}
-  /* ---------- 即時對戰（WebRTC） ---------- */
+  /* ---------- 即時對戰 ---------- */
   .netgrid{display:grid;gap:12px;margin-top:14px}
   @media(min-width:860px){.netgrid{grid-template-columns:1fr 1.35fr}}
   .netpanel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
@@ -747,12 +747,92 @@
     .cd-info{width:100%}
     .cd-name{font-size:26px}
   }
+
+  /* ---------- 自動模擬控制列 + 關鍵時刻 ---------- */
+  .autobar{
+    display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;
+    background:var(--surface2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;
+  }
+  .autobar .ab-label{font-size:12px;font-weight:900;color:var(--muted);letter-spacing:.1em}
+  .autobar .seg button{padding:6px 12px;min-height:36px;font-size:13px}
+  .autobar .ab-btns{display:flex;flex-wrap:wrap;gap:7px;margin-left:auto}
+  .autobar .ab-btns .minibtn{min-height:38px;font-size:13px;color:var(--ink)}
+  .autobar .ab-btns .minibtn.primary-ab{background:var(--accent);border-color:var(--accent);color:#fff}
+  .clutchbanner{
+    margin-top:12px;border-radius:14px;padding:12px 16px;font-weight:900;font-size:15.5px;line-height:1.6;
+    background:linear-gradient(90deg,#7a2d05,#b44402);color:#ffe9d6;border:2px solid #ffb25e;
+    box-shadow:0 8px 22px rgba(232,93,4,.35);
+  }
+  .clutchbanner small{display:block;font-size:12.5px;font-weight:700;color:#ffd9ad}
+  .autonote{margin-top:12px;font-weight:800;font-size:13.5px;color:var(--muted);line-height:1.65}
+  .rewardbox{
+    margin:14px auto 4px;background:linear-gradient(120deg,rgba(217,165,33,.16),rgba(232,93,4,.12));
+    border:1.5px solid #d9a521;border-radius:14px;padding:12px 16px;text-align:left;font-weight:700;font-size:14px;line-height:1.9;
+  }
+  .rewardbox .rw-total{font-size:17px;font-weight:900;color:var(--gold)}
+  .rewardbox .rw-row{display:flex;justify-content:space-between;gap:14px}
+  .rewardbox .rw-row b{white-space:nowrap}
+
+  /* ---------- 攻略地圖（美國地圖 + 30 隊） ---------- */
+  .mapwrap{
+    margin-top:14px;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);
+    background:linear-gradient(180deg,#0d1b33,#12294d 70%,#0d1b33);border:1px solid var(--line);
+  }
+  .mapwrap svg{display:block;width:100%;height:auto}
+  .map-land{fill:#1d3a63;stroke:#5b8cff;stroke-width:2;stroke-linejoin:round}
+  .map-route{fill:none;stroke:rgba(255,178,94,.55);stroke-width:2.4;stroke-dasharray:7 6;stroke-linecap:round}
+  .map-pin{cursor:pointer}
+  .map-pin .pin-hit{fill:transparent}
+  .map-pin .pin-dot{fill:#33415e;stroke:#9db4d8;stroke-width:1.6}
+  .map-pin .pin-code{fill:#c7d5ec;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:11px;text-anchor:middle;pointer-events:none}
+  .map-pin .pin-num{fill:#9db4d8;font-size:10px;font-weight:900;text-anchor:middle;pointer-events:none}
+  .map-pin.cleared .pin-dot{fill:#15803d;stroke:#4ade80}
+  .map-pin.cleared .pin-code{fill:#fff}
+  .map-pin.next .pin-dot{fill:#e85d04;stroke:#ffb25e;stroke-width:2.6}
+  .map-pin.next .pin-code{fill:#fff}
+  .map-pin.sel .pin-dot{stroke:#ffd166;stroke-width:3.4}
+  .map-pin.locked{opacity:.55}
+  .map-legend{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px 13px;color:#c7d5ec;font-size:12.5px;font-weight:800}
+  .map-legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1.5px solid #9db4d8;background:#33415e}
+  .map-legend .lg-next{background:#e85d04;border-color:#ffb25e}
+  .map-legend .lg-cleared{background:#15803d;border-color:#4ade80}
+  .campgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+  @media(min-width:640px){.campgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  @media(min-width:960px){.campgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .campcard{
+    text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:14px;padding:11px 12px;min-height:86px;position:relative;width:100%;
+  }
+  .campcard .cc-stage{font-size:11px;font-weight:900;letter-spacing:.1em;color:var(--muted)}
+  .campcard .cc-name{font-weight:900;font-size:16.5px;line-height:1.3;margin:2px 0 1px}
+  .campcard .cc-meta{font-size:12px;font-weight:700;color:var(--muted);line-height:1.55}
+  .campcard .cc-state{margin-top:6px;font-size:12px;font-weight:900}
+  .campcard.cleared{border-color:var(--good)}
+  .campcard.cleared .cc-state{color:var(--good)}
+  .campcard.next{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent)}
+  .campcard.next .cc-state{color:var(--accent)}
+  .campcard.locked{opacity:.62}
+  .campcard.locked .cc-state{color:var(--muted)}
+  .campcard.sel{box-shadow:0 0 0 2px var(--gold)}
+  .campdetail{
+    margin-top:14px;background:var(--surface);border:1.5px solid var(--line);border-radius:16px;
+    padding:16px;box-shadow:var(--shadow);
+  }
+  .campdetail h2{margin:0;font-size:24px;font-weight:900}
+  .campdetail .cd-sub{color:var(--muted);font-weight:700;font-size:13.5px;line-height:1.7;margin:5px 0 0}
+  .campdetail .cd-rows{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .campdetail .cd-rows span{background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:4px 13px;font-size:13px;font-weight:800}
+  .campdetail .cd-rows b{color:var(--accent)}
+  .campdetail .cd-btns{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+  .campchapter{grid-column:1/-1;font-weight:900;font-size:15px;margin-top:8px;color:var(--ink)}
+  .campchapter small{color:var(--muted);font-weight:800;margin-left:8px}
 </style>
 </head>
 <body>
 <main class="wrap">
   <nav class="modetabs" id="modeTabs" aria-label="遊戲模式">
     <button type="button" class="mtab on" data-screen="draft">隨機選秀</button>
+    <button type="button" class="mtab" data-screen="campaign">攻略地圖 <span id="tabCampCount"></span></button>
     <button type="button" class="mtab" data-screen="gacha">抽卡模式</button>
     <button type="button" class="mtab" data-screen="collection">收藏冊 <span id="tabCollectCount"></span></button>
     <button type="button" class="mtab" data-screen="online">即時對戰</button>
@@ -763,9 +843,9 @@
   <section id="screen-draft">
     <div class="hero">
       <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
-      <p>不再開放全球員自由挑選：開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊改成選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打贏電腦賺金幣再抽卡，收藏越深、選秀好牌越多。點候選卡可先看數值與技能。</p>
+      <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>，不用每回合手動操作；到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防方式。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>只能用已擁有的卡</span><span>抽卡解鎖其餘球員</span><span>薪資上限 130</span><span>同一球員只能上一張</span><span>回合制攻防</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>關鍵時刻手動操作</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -820,11 +900,40 @@
           <button type="button" class="btn" id="restartDraftBtn">重新選秀</button>
           <button type="button" class="btn" id="trayGachaBtn">去抽卡</button>
           <button type="button" class="btn hidden" id="onlineTeamBtn">用這隊回大廳</button>
+          <button type="button" class="btn hidden" id="cancelCampaignBtn">取消攻略</button>
           <button type="button" class="btn primary" id="startBtn">開賽</button>
         </div>
         <div class="trayhint" id="trayHint" role="status"></div>
       </div>
     </div>
+  </section>
+
+  <!-- ================= CAMPAIGN（攻略地圖） ================= -->
+  <section id="screen-campaign" class="hidden">
+    <div class="hero">
+      <h1>攻略地圖：<span class="hl">攻克全 NBA 30 隊</span></h1>
+      <p>像單機解任務一樣，從西岸出發一隊一隊打過去：贏下該隊就標記<b>攻克</b>並解鎖下一隊，路線依地理分章推進（西岸巡禮 → 山區與德州 → 中部平原 → 東岸遠征 → 冠軍決戰），對手陣容一關比一關強。每關先用你擁有的卡隨機選秀組隊（開局 13 張起始卡，抽卡擴充收藏），比賽自動模擬、關鍵時刻由你手動操作；每場都有金幣，首次攻克還有額外首通獎勵。全部 30 隊攻克有完成標記與大獎。點地圖上的球隊或下方卡片查看關卡。</p>
+      <div class="rules">
+        <span>30 隊線性攻略</span><span>贏了才解鎖下一隊</span><span>難度逐關遞增</span><span>首通金幣獎勵</span><span>已攻克可重打賺金幣</span>
+      </div>
+    </div>
+    <div class="collecthead">
+      <div class="prog">
+        <div class="caplabel"><span>攻略進度 <b id="campProgText">0 / 30 隊</b></span><span id="campProgPct">0%</span></div>
+        <div class="capbar"><div class="capfill" id="campProgFill" style="width:0%"></div></div>
+      </div>
+    </div>
+    <div class="mapwrap">
+      <div id="campMap"></div>
+      <div class="map-legend">
+        <span><i class="lg-next"></i>下一關（可挑戰）</span>
+        <span><i class="lg-cleared"></i>已攻克</span>
+        <span><i></i>未解鎖</span>
+        <span>虛線是攻略路線，數字是關卡順序</span>
+      </div>
+    </div>
+    <div class="campdetail" id="campDetail"></div>
+    <div class="campgrid" id="campGrid"></div>
   </section>
 
   <!-- ================= GACHA ================= -->
@@ -898,11 +1007,11 @@
   </section>
 
 
-  <!-- ================= ONLINE (WebRTC 即時對戰) ================= -->
+  <!-- ================= ONLINE（即時對戰） ================= -->
   <section id="screen-online" class="hidden">
     <div class="hero">
       <h1>即時對戰：<span class="hl">自動配對</span>，或開房間邀朋友</h1>
-      <p>按「自動配對」就會進入配對佇列，和另一位也在配對的玩家自動連線；也可以開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
+      <p>按「自動配對」就會進入配對佇列，和另一位也在配對的玩家自動連線；也可以開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線走訊息中繼伺服器，不受雙方網路（NAT、路由器、手機行動網路）影響，兩個人保持頁面開啟即可。</p>
       <div class="rules">
         <span>1. 自動配對或開房間</span><span>2. 配對成功自動進大廳</span><span>3. 各自隨機選秀按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
       </div>
@@ -1016,6 +1125,20 @@
           <button type="button" class="minibtn" id="quitBtn">重新組隊</button>
         </div>
       </div>
+      <div class="autobar hidden" id="autoBar">
+        <span class="ab-label">自動模擬</span>
+        <div class="seg" id="speedSeg" role="group" aria-label="自動模擬速度">
+          <button type="button" data-speed="slow">慢</button>
+          <button type="button" data-speed="normal" class="on">正常</button>
+          <button type="button" data-speed="fast">快</button>
+        </div>
+        <div class="ab-btns">
+          <button type="button" class="minibtn" id="pauseBtn">暫停</button>
+          <button type="button" class="minibtn primary-ab" id="skipClutchBtn">快轉到關鍵時刻</button>
+          <button type="button" class="minibtn" id="skipEndBtn">直接看結果</button>
+        </div>
+      </div>
+      <div class="clutchbanner hidden" id="clutchBanner" role="status"></div>
       <div class="picklabel" id="pickLabel">選擇出手球員</div>
       <div class="lineup" id="lineupRow"></div>
       <div id="aceBox"></div>
@@ -1552,6 +1675,8 @@ function ownedCount(){return Object.keys(collection).length}
 function updateCoins(){
   $("coinPill").textContent="金幣 "+coins;
   $("tabCollectCount").textContent="("+ownedCount()+"/"+PLAYERS.length+")";
+  if(typeof CAMPAIGN!=="undefined"&&CAMPAIGN)
+    $("tabCampCount").textContent="("+campaignClearedCount()+"/30)";
   $("reliefBtn").classList.toggle("hidden",coins>=90);
   var pack=PACKS[packType];
   $("drawOneBtn").disabled=coins<pack.one;
@@ -1559,7 +1684,7 @@ function updateCoins(){
   $("drawTenBtn").disabled=coins<pack.ten;
 }
 function showScreen(name){
-  ["draft","gacha","collection","online"].forEach(function(k){
+  ["draft","campaign","gacha","collection","online"].forEach(function(k){
     $("screen-"+k).classList.toggle("hidden",k!==name);
   });
   $("screen-battle").classList.add("hidden");
@@ -1569,15 +1694,18 @@ function showScreen(name){
   });
   if(name==="collection")renderCollection();
   if(name==="gacha")renderGachaInfo();
+  if(name==="campaign")renderCampaign();
   if(name==="draft"){
-    draftContext=(typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame)?"online":"cpu";
+    if(draftContext!=="campaign")
+      draftContext=(typeof NET!=="undefined"&&NET&&(NET.role||NET.matching)&&!NET.inGame)?"online":"cpu";
     renderDraft();
   }
   if(name==="online")renderLobby();
   window.scrollTo({top:0});
 }
 function useCollectionTeam(){
-  var ctx=(typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame)?"online":"cpu";
+  var ctx=draftContext==="campaign"?"campaign":
+    ((typeof NET!=="undefined"&&NET&&(NET.role||NET.matching)&&!NET.inGame)?"online":"cpu");
   startDraft(ctx);
   showScreen("draft");
   toast("隨機選秀開始：每個位置從你擁有的卡抽 3 張選 1 張");
@@ -2028,7 +2156,9 @@ function renderDraftPanel(){
     $("draftTitle").innerHTML='選秀完成：你的<span class="hl">先發五人</span>';
     $("draftSub").textContent=draftContext==="online"
       ?"按下方「用這隊回大廳」，回到房間按準備，等朋友也選完就能開賽。不滿意可以重新選秀。"
-      :"按下方「開賽」打電腦。不滿意可以重新選秀，或去抽卡擴充收藏，讓下次選秀有更多好牌。";
+      :draftContext==="campaign"&&pendingStage!=null
+      ?"按下方「開始攻略戰」挑戰第 "+(pendingStage+1)+" 關 "+CAMPAIGN[pendingStage].cn+"。比賽自動模擬算分，關鍵時刻換你手動操作；贏了就攻克這一隊並解鎖下一隊，輸了也有金幣。不滿意可以重新選秀。"
+      :"按下方「開賽」打電腦。比賽自動模擬算分，關鍵時刻換你手動操作，每場都能賺金幣。不滿意可以重新選秀，或去抽卡擴充收藏，讓下次選秀有更多好牌。";
     $("offerArea").innerHTML='<div class="draftdone">'
       +picked.map(function(p){return "<b>"+p.pos+"</b> "+esc(p.cn)+"（OVR "+p.ovr+" · 薪資 "+p.cost+"）"}).join("<br>")
       +"<br>團隊戰力 "+avg(picked,"ovr").toFixed(1)+" · 總薪資 "+cost+" / "+capLimit()
@@ -2039,7 +2169,10 @@ function renderDraftPanel(){
   var pos=DRAFT_POS[draftStep];
   var poolCount=ownedAtPos(pos).length;
   $("draftTitle").innerHTML='第 '+(draftStep+1)+' 順位 · <span class="hl">'+pos+' '+POS_CN[pos]+'</span>';
-  $("draftSub").textContent="從你擁有的 "+poolCount+" 張 "+pos+" 卡裡隨機抽出 "
+  $("draftSub").textContent=(draftContext==="campaign"&&pendingStage!=null
+      ?"攻略戰第 "+(pendingStage+1)+" 關 vs "+CAMPAIGN[pendingStage].cn+"，先組隊。"
+      :"")
+    +"從你擁有的 "+poolCount+" 張 "+pos+" 卡裡隨機抽出 "
     +draftOffers.length+" 張，選 1 張加入先發。"
     +(poolCount<3?"你這個位置的卡還不到 3 張，先全部列出；去抽卡抽到更多 "+pos+"，下次選秀選擇就更多。":"")
     +"點卡片可以先看數值與技能。";
@@ -2105,11 +2238,14 @@ function renderDraft(){
   if(!draftDone)hint="選秀進行中：第 "+(draftStep+1)+" 順位（"+DRAFT_POS[draftStep]+"），還要選 "+(5-picked.length)+" 位。";
   else if(cost>capLimit())hint="薪資超出上限 "+(cost-capLimit())+"，請重新選秀，挑便宜一點的組合。";
   $("trayHint").textContent=hint;
-  var online=draftContext==="online"&&typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame;
-  $("diffCtl").classList.toggle("hidden",online);
+  var online=draftContext==="online"&&typeof NET!=="undefined"&&NET&&(NET.role||NET.matching)&&!NET.inGame;
+  var campaign=draftContext==="campaign"&&pendingStage!=null;
+  $("diffCtl").classList.toggle("hidden",online||campaign);
   $("lenCtl").classList.toggle("hidden",online);
   $("startBtn").classList.toggle("hidden",online);
+  $("startBtn").textContent=campaign?"開始攻略戰":"開賽";
   $("startBtn").disabled=!(draftDone&&picked.length===5&&cost<=capLimit());
+  $("cancelCampaignBtn").classList.toggle("hidden",!campaign);
   var otb=$("onlineTeamBtn");
   otb.classList.toggle("hidden",!online);
   otb.disabled=!(draftDone&&picked.length===5&&cost<=capLimit());
@@ -2144,11 +2280,207 @@ function renderDraft(){
     $("draftPanel").scrollIntoView({behavior:"smooth",block:"start"});
   });
   $("trayGachaBtn").addEventListener("click",function(){showScreen("gacha")});
+  $("cancelCampaignBtn").addEventListener("click",function(){
+    pendingStage=null;draftContext="cpu";renderDraft();
+    toast("已取消攻略，改打一般電腦對戰");
+  });
   $("startBtn").addEventListener("click",function(){
-    if(draftDone&&picked.length===5)startGame(picked.slice());
+    if(!(draftDone&&picked.length===5))return;
+    if(draftContext==="campaign"&&pendingStage!=null)startCampaignGame(picked.slice());
+    else startGame(picked.slice());
   });
   startDraft("cpu");
 })();
+
+/* ===================== 攻略地圖（單機解任務：攻克全 NBA 30 隊） =====================
+   線性路線依地理分章推進，難度（對手總薪資/戰力）逐關遞增。
+   進度只保留在同一次開啟期間（與金幣、收藏相同，不另做存檔）。 */
+var CAMP_CHAPTERS=["第一章 · 西岸巡禮","第二章 · 山區與德州","第三章 · 中部平原","第四章 · 東岸遠征","最終章 · 冠軍決戰"];
+/* [代碼, 隊名, 城市, 章節, 地圖x, 地圖y]，順序即攻略順序 */
+var CAMPAIGN=[
+  ["POR","拓荒者","波特蘭",0,39,103],["SAC","國王","沙加緬度",0,59,262],
+  ["PHX","太陽","鳳凰城",0,218,382],["LAC","快艇","洛杉磯",0,128,378],
+  ["GSW","勇士","舊金山",0,44,281],["LAL","湖人","洛杉磯",0,108,358],
+  ["UTA","爵士","鹽湖城",1,221,212],["NOP","鵜鶘","紐奧良",1,590,460],
+  ["MEM","灰熊","曼菲斯",1,590,343],["SAS","馬刺","聖安東尼奧",1,448,474],
+  ["DAL","獨行俠","達拉斯",1,477,396],["HOU","火箭","休士頓",1,500,465],
+  ["DEN","金塊","丹佛",1,338,237],
+  ["MIN","灰狼","明尼亞波利斯",2,536,117],["MIL","公鹿","密爾瓦基",2,627,161],
+  ["CHI","公牛","芝加哥",2,632,196],["DET","活塞","底特律",2,710,177],
+  ["IND","溜馬","印第安納波利斯",2,656,235],["CLE","騎士","克里夫蘭",2,732,206],
+  ["CHA","黃蜂","夏洛特",3,747,340],["ATL","老鷹","亞特蘭大",3,686,373],
+  ["MIA","熱火","邁阿密",3,757,557],["ORL","魔術","奧蘭多",3,737,495],
+  ["WAS","巫師","華盛頓",3,771,255],["TOR","暴龍","多倫多",3,773,145],
+  ["BKN","籃網","布魯克林",3,822,226],["PHI","七六人","費城",3,788,231],
+  ["NYK","尼克","紐約",3,805,210],["BOS","塞爾提克","波士頓",3,845,175],
+  ["OKC","雷霆","奧克拉荷馬市",4,465,334]
+].map(function(a){return {code:a[0],cn:a[1],city:a[2],chapter:a[3],x:a[4],y:a[5]}});
+var campaignCleared={};      /* code -> true */
+var campaignSel=0;           /* 地圖目前選取的關卡 index */
+var pendingStage=null;       /* 正在選秀準備挑戰的關卡 index */
+function campaignClearedCount(){
+  return CAMPAIGN.filter(function(t){return campaignCleared[t.code]}).length;
+}
+function campaignUnlocked(idx){
+  return idx===0||!!campaignCleared[CAMPAIGN[idx-1].code];
+}
+function campaignNextIdx(){
+  for(var i=0;i<CAMPAIGN.length;i++)if(!campaignCleared[CAMPAIGN[i].code])return i;
+  return -1;
+}
+function campaignTargetCost(idx){return Math.round(64+idx*2.2)}
+function campaignTargetOvr(idx){return (80+idx*0.5).toFixed(0)}
+function campaignFirstReward(idx){return 300+idx*25}
+function campaignRepeatReward(idx){return 100+idx*5}
+function campaignDiff(idx){
+  return {
+    label:"攻略第 "+(idx+1)+" 關",
+    cpuShot:-0.03+idx*0.0022,
+    playerShot:idx>=21?-0.01:0,
+    smart:0.3+idx*0.022
+  };
+}
+/* 對手陣容：以該隊球員卡為主（歷史版本也算），強度貼近本關目標總薪資 */
+function campaignTeamFor(idx,playerTeam){
+  var code=CAMPAIGN[idx].code;
+  var playerNames={};
+  playerTeam.forEach(function(p){playerNames[p.name]=1});
+  var pool=PLAYERS.filter(function(p){return !playerNames[p.name]});
+  var byPos={};
+  pool.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
+  var target=campaignTargetCost(idx);
+  var best=null,bestErr=1e9;
+  for(var t=0;t<2200;t++){
+    var team=["PG","SG","SF","PF","C"].map(function(pos){
+      var list=byPos[pos];
+      /* 55% 機率優先抽該隊的卡，讓對手看起來像那支球隊 */
+      if(Math.random()<0.55){
+        var own=list.filter(function(p){return p.team===code});
+        if(own.length)return rnd(own);
+      }
+      return rnd(list);
+    });
+    var names={},dup=false;
+    team.forEach(function(p){if(names[p.name])dup=true;names[p.name]=1});
+    if(dup)continue;
+    var matches=team.filter(function(p){return p.team===code}).length;
+    var err=Math.abs(teamCost(team)-target)-matches*3.5+Math.random()*6;
+    if(err<bestErr){bestErr=err;best=team}
+  }
+  return best;
+}
+function startCampaignDraft(idx){
+  if(!campaignUnlocked(idx)){
+    toast("還沒解鎖：先攻克第 "+idx+" 關 "+CAMPAIGN[idx-1].cn);
+    return;
+  }
+  pendingStage=idx;
+  campaignSel=idx;
+  startDraft("campaign");
+  showScreen("draft");
+  toast("攻略第 "+(idx+1)+" 關 vs "+CAMPAIGN[idx].cn+"：先隨機選秀組隊");
+}
+function startCampaignGame(playerTeam){
+  var idx=pendingStage;
+  var team=campaignTeamFor(idx,playerTeam);
+  startGame(playerTeam,team,{
+    campaign:idx,
+    oppName:CAMPAIGN[idx].city+CAMPAIGN[idx].cn,
+    oppTag:CAMPAIGN[idx].code+" · 第 "+(idx+1)+" 關",
+    diffOverride:campaignDiff(idx)
+  });
+}
+var US_LAND_PATH="M70,55 L45,95 L38,170 L35,275 L60,330 L105,365 L125,395 L175,408 L205,420 L245,435 L300,448 L330,460 L370,495 L400,520 L440,538 L470,545 L495,518 L520,500 L565,492 L600,495 L640,478 L675,468 L705,478 L725,505 L735,540 L752,572 L765,582 L772,548 L768,505 L752,462 L745,445 L730,412 L752,388 L765,368 L782,338 L790,318 L806,300 L812,272 L825,252 L822,228 L838,205 L855,182 L880,150 L898,112 L884,78 L838,66 L800,92 L782,128 L760,152 L728,158 L712,178 L688,168 L662,182 L640,196 L628,150 L612,118 L560,86 L520,68 L430,58 L330,55 L210,50 L120,46 L88,44 Z";
+function renderCampaign(){
+  var cleared=campaignClearedCount();
+  var next=campaignNextIdx();
+  if(campaignSel<0||campaignSel>=CAMPAIGN.length)campaignSel=next>=0?next:29;
+  $("campProgText").textContent=cleared+" / 30 隊";
+  $("campProgPct").textContent=Math.round(cleared/30*100)+"%"+(cleared===30?" · 全部攻克！":"");
+  $("campProgFill").style.width=(cleared/30*100)+"%";
+  updateCoins();
+  var route=CAMPAIGN.map(function(t){return t.x+","+t.y}).join(" ");
+  var pins=CAMPAIGN.map(function(t,i){
+    var state=campaignCleared[t.code]?"cleared":(i===next?"next":(campaignUnlocked(i)?"":"locked"));
+    var sel=i===campaignSel?" sel":"";
+    return '<g class="map-pin '+state+sel+'" data-camp-pin="'+i+'" role="button" tabindex="0" '
+      +'aria-label="第 '+(i+1)+' 關 '+t.city+t.cn+'">'
+      +'<circle class="pin-hit" cx="'+t.x+'" cy="'+t.y+'" r="24"></circle>'
+      +'<circle class="pin-dot" cx="'+t.x+'" cy="'+t.y+'" r="15"></circle>'
+      +'<text class="pin-code" x="'+t.x+'" y="'+(t.y+1)+'">'+t.code+'</text>'
+      +'<text class="pin-num" x="'+t.x+'" y="'+(t.y+12)+'">'+(campaignCleared[t.code]?"✓":(i+1))+'</text>'
+      +'</g>';
+  }).join("");
+  $("campMap").innerHTML='<svg viewBox="0 0 1000 620" role="img" aria-label="美國地圖，標出 NBA 30 支球隊位置與攻略路線">'
+    +'<path class="map-land" d="'+US_LAND_PATH+'"></path>'
+    +'<g fill="#0d1b33" stroke="#5b8cff" stroke-width="1.4">'
+    +'<ellipse cx="600" cy="102" rx="56" ry="15" transform="rotate(-8 600 102)"></ellipse>'
+    +'<ellipse cx="646" cy="162" rx="15" ry="40"></ellipse>'
+    +'<ellipse cx="702" cy="138" rx="30" ry="19"></ellipse>'
+    +'<ellipse cx="746" cy="180" rx="32" ry="9" transform="rotate(-14 746 180)"></ellipse>'
+    +'<ellipse cx="788" cy="162" rx="24" ry="8" transform="rotate(-8 788 162)"></ellipse>'
+    +'</g>'
+    +'<polyline class="map-route" points="'+route+'"></polyline>'
+    +pins+'</svg>';
+  Array.prototype.forEach.call(document.querySelectorAll("[data-camp-pin]"),function(g){
+    function pick(){campaignSel=parseInt(g.getAttribute("data-camp-pin"),10);renderCampaign();
+      $("campDetail").scrollIntoView({behavior:"smooth",block:"nearest"})}
+    g.addEventListener("click",pick);
+    g.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}});
+  });
+  /* 關卡詳情 */
+  var t=CAMPAIGN[campaignSel],idx=campaignSel;
+  var isCleared=!!campaignCleared[t.code];
+  var unlocked=campaignUnlocked(idx);
+  var stateText=isCleared?"已攻克 ✓（可重打賺金幣）"
+    :idx===next?"下一關，可以挑戰"
+    :unlocked?"已解鎖，可以挑戰"
+    :"未解鎖：先攻克第 "+idx+" 關 "+CAMPAIGN[idx-1].city+CAMPAIGN[idx-1].cn;
+  $("campDetail").innerHTML='<h2>第 '+(idx+1)+' 關 · '+t.city+t.cn+' <span class="cond" style="color:var(--muted);font-size:19px">'+t.code+'</span></h2>'
+    +'<p class="cd-sub">'+CAMP_CHAPTERS[t.chapter]+'。'+stateText+'。挑戰前先用你擁有的卡隨機選秀組隊，比賽自動模擬、關鍵時刻手動操作；輸了也有金幣，可以重打。</p>'
+    +'<div class="cd-rows">'
+    +'<span>對手預估戰力 <b>OVR '+campaignTargetOvr(idx)+'</b></span>'
+    +'<span>首次攻克獎勵 <b>+'+campaignFirstReward(idx)+' 金幣</b></span>'
+    +'<span>重打獲勝獎勵 <b>+'+campaignRepeatReward(idx)+' 金幣</b></span>'
+    +'<span>狀態 <b>'+(isCleared?"已攻克":unlocked?"可挑戰":"未解鎖")+'</b></span>'
+    +'</div>'
+    +'<div class="cd-btns">'
+    +'<button type="button" class="btn primary" id="campStartBtn"'+(unlocked?"":" disabled")+'>'
+    +(isCleared?"重打這一關":"挑戰"+t.cn+"（先選秀組隊）")+'</button>'
+    +(next>=0&&idx!==next?'<button type="button" class="btn" id="campNextBtn">跳到下一關：第 '+(next+1)+' 關 '+CAMPAIGN[next].cn+'</button>':"")
+    +(cleared===30?'<span style="align-self:center;font-weight:900;color:var(--gold)">30 隊全部攻克，你是全 NBA 制霸者！</span>':"")
+    +'</div>';
+  var startBtn=$("campStartBtn");
+  if(startBtn)startBtn.addEventListener("click",function(){startCampaignDraft(idx)});
+  var nextBtn=$("campNextBtn");
+  if(nextBtn)nextBtn.addEventListener("click",function(){campaignSel=next;renderCampaign()});
+  /* 關卡列表（依章節分組） */
+  var html="",lastChapter=-1;
+  CAMPAIGN.forEach(function(team,i){
+    if(team.chapter!==lastChapter){
+      lastChapter=team.chapter;
+      var inChapter=CAMPAIGN.filter(function(x){return x.chapter===lastChapter});
+      var doneInChapter=inChapter.filter(function(x){return campaignCleared[x.code]}).length;
+      html+='<div class="campchapter">'+CAMP_CHAPTERS[lastChapter]
+        +'<small>'+doneInChapter+' / '+inChapter.length+' 隊已攻克</small></div>';
+    }
+    var st=campaignCleared[team.code]?"cleared":(i===next?"next":(campaignUnlocked(i)?"":"locked"));
+    var stText=campaignCleared[team.code]?"✓ 已攻克":i===next?"▶ 下一關":campaignUnlocked(i)?"可挑戰":"未解鎖";
+    html+='<button type="button" class="campcard '+st+(i===campaignSel?" sel":"")+'" data-camp-card="'+i+'">'
+      +'<div class="cc-stage">第 '+(i+1)+' 關 · '+team.code+'</div>'
+      +'<div class="cc-name">'+team.city+team.cn+'</div>'
+      +'<div class="cc-meta">預估戰力 OVR '+campaignTargetOvr(i)+' · 首通 +'+campaignFirstReward(i)+' 金幣</div>'
+      +'<div class="cc-state">'+stText+'</div></button>';
+  });
+  $("campGrid").innerHTML=html;
+  Array.prototype.forEach.call(document.querySelectorAll("[data-camp-card]"),function(b){
+    b.addEventListener("click",function(){
+      campaignSel=parseInt(b.getAttribute("data-camp-card"),10);
+      renderCampaign();
+      $("campDetail").scrollIntoView({behavior:"smooth",block:"nearest"});
+    });
+  });
+}
 
 /* ===================== battle state ===================== */
 var G=null;
@@ -2172,8 +2504,15 @@ function freshStats(team){
   team.forEach(function(p){m[p.id]={pts:0,fga:0,fgm:0,tpm:0,reb:0,stl:0,blk:0,ast:0}});
   return m;
 }
+var AUTO_SPEEDS={
+  slow:{label:"慢",factor:0.75,gap:750},
+  normal:{label:"正常",factor:1.7,gap:340},
+  fast:{label:"快",factor:3.4,gap:70}
+};
+var autoSpeed="normal";
 function startGame(playerTeam,cpuTeamFixed,opts){
   opts=opts||{};
+  if(G&&G.autoTimer){clearTimeout(G.autoTimer);G.autoTimer=null}
   var cpuTeam=cpuTeamFixed||cpuDraft(playerTeam);
   G={
     pTeam:playerTeam,cTeam:cpuTeam,
@@ -2184,21 +2523,32 @@ function startGame(playerTeam,cpuTeamFixed,opts){
     cpuAttacker:null,cpuMove:null,aceArmed:false,
     stamina:{},stats:Object.assign(freshStats(playerTeam),freshStats(cpuTeam)),
     usage:{},moveCounts:{drive:0,mid:0,three:0,pnr:0},
-    diff:opts.online?{playerShot:0,cpuShot:0,smart:0}:DIFF[difficulty],
+    diff:opts.online?{playerShot:0,cpuShot:0,smart:0}:(opts.diffOverride||DIFF[difficulty]),
     online:!!opts.online,myCanon:opts.myCanon||"p",
-    myName:opts.myName||"你",oppName:opts.oppName||"電腦"
+    myName:opts.myName||"你",oppName:opts.oppName||"電腦",
+    campaign:(opts.campaign!=null?opts.campaign:null),
+    /* 打電腦/攻略：自動模擬算分，關鍵時刻才手動；即時對戰維持全手動暗選 */
+    auto:!opts.online,autoPaused:false,autoTimer:null,autoToken:0,
+    clutchReason:"",acePrompted:false,silent:false,rewardPaid:false
   };
+  G.oppLabel=G.online?G.oppName:(G.campaign!=null?G.oppName:"電腦");
   playerTeam.concat(cpuTeam).forEach(function(p){G.stamina[p.id]=100;G.usage[p.id]=0});
   $("screen-draft").classList.add("hidden");
+  $("screen-campaign").classList.add("hidden");
   $("screen-gacha").classList.add("hidden");
   $("screen-collection").classList.add("hidden");
   $("screen-online").classList.add("hidden");
   $("sbNameP").textContent=G.online?G.myName+"（你）":"你的隊伍";
   $("sbTagP").textContent="YOU";
-  $("sbNameC").textContent=G.online?G.oppName:"電腦隊";
-  $("sbTagC").textContent=G.online?"對手":"CPU";
-  $("oppTitle").textContent=G.online?G.oppName+" 的陣容":"電腦陣容";
-  $("quitBtn").textContent=G.online?"離開對戰":"重新選秀";
+  $("sbNameC").textContent=G.online?G.oppName:(G.campaign!=null?G.oppName:"電腦隊");
+  $("sbTagC").textContent=G.online?"對手":(opts.oppTag||"CPU");
+  $("oppTitle").textContent=G.online?G.oppName+" 的陣容":(G.campaign!=null?G.oppName+" 陣容":"電腦陣容");
+  $("quitBtn").textContent=G.online?"離開對戰":(G.campaign!=null?"回攻略地圖":"重新選秀");
+  $("autoBar").classList.toggle("hidden",!G.auto);
+  $("pauseBtn").textContent="暫停";
+  Array.prototype.forEach.call(document.querySelectorAll("#speedSeg button"),function(b){
+    b.classList.toggle("on",b.getAttribute("data-speed")===autoSpeed);
+  });
   $("netBanner").classList.add("hidden");
   $("modeTabs").classList.add("hidden");
   $("screen-battle").classList.remove("hidden");
@@ -2206,9 +2556,12 @@ function startGame(playerTeam,cpuTeamFixed,opts){
   $("logList").innerHTML="";
   window.scrollTo({top:0});
   addLog("sys","比賽開始！你的先發："+playerTeam.map(function(p){return p.cn}).join("、")
-    +"。"+(G.online?G.oppName:"電腦")+"先發："+cpuTeam.map(function(p){return p.cn}).join("、")+"。");
+    +"。"+G.oppLabel+"先發："+cpuTeam.map(function(p){return p.cn}).join("、")+"。");
   if(G.pSyn.length)addLog("sys","你的團隊加成："+G.pSyn.map(function(s){return s.name}).join("、")+"。");
-  if(G.cSyn.length)addLog("sys",(G.online?G.oppName:"電腦")+"團隊加成："+G.cSyn.map(function(s){return s.name}).join("、")+"。");
+  if(G.cSyn.length)addLog("sys",G.oppLabel+"團隊加成："+G.cSyn.map(function(s){return s.name}).join("、")+"。");
+  if(G.auto)addLog("sys",G.campaign!=null
+    ?"攻略戰第 "+(G.campaign+1)+" 關開始：比賽自動模擬算分，關鍵時刻換你手動操作。贏了攻克"+CAMPAIGN[G.campaign].cn+"並解鎖下一隊，每場都有金幣。"
+    :"比賽自動模擬算分，關鍵時刻（末節膠著、王牌時刻、落後追分）換你手動操作。每場打完都能賺金幣。");
   sndBuzzer();
   setupTurn();
 }
@@ -2317,7 +2670,7 @@ function renderLineups(selectable){
   $("cpuRow").innerHTML=G.cTeam.map(function(p){
     return miniHTML(p,"c",false,G.cpuAttacker&&p.id===G.cpuAttacker.id&&G.phase==="defend");
   }).join("");
-  $("cpuInfo").textContent=(G.online?G.oppName:"電腦")+"團隊戰力 "+avg(G.cTeam,"ovr").toFixed(1)
+  $("cpuInfo").textContent=G.oppLabel+"團隊戰力 "+avg(G.cTeam,"ovr").toFixed(1)
     +(G.cSyn.length?" · 加成："+G.cSyn.map(function(s){return s.name}).join("、"):"")
     +" · 你的戰力 "+avg(G.pTeam,"ovr").toFixed(1);
 }
@@ -2351,17 +2704,52 @@ function animateBall(fromSide,made){
   }else{
     frames.push({left:fromSide==="p"?"60%":"37%",top:"52%",transform:"scale(.9)"});
   }
-  var anim=ball.animate(frames,{duration:780,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
+  var factor=(G&&G.auto)?AUTO_SPEEDS[autoSpeed].factor:1;
+  var anim=ball.animate(frames,{duration:780/factor,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
   /* 分頁在背景時動畫可能不結束，用逾時保護避免比賽卡住（即時對戰尤其重要） */
   return Promise.race([
     anim.finished.catch(function(){}),
-    wait(1150)
+    wait(1150/factor)
   ]).then(function(){
-    return wait(160);
+    return wait(160/factor);
   }).then(function(){ball.style.opacity="0"});
 }
 
 /* ===================== turn flow ===================== */
+/* 關鍵時刻判定（只限打電腦/攻略；即時對戰永遠手動暗選）：
+   回傳原因文字代表這一回合要手動操作，空字串代表自動模擬。 */
+function clutchReasonFor(side){
+  if(!G.auto)return "";
+  var total=G.attacksPerQ*2;
+  var margin=G.score.p-G.score.c;
+  var finalQ=G.ot||G.quarter===G.totalQuarters;
+  if(G.ot)return "加時賽，每一球都決定勝負";
+  if(side==="p"&&G.mom.p>=100&&!G.acePrompted)return "氣勢滿格，王牌時刻到了";
+  if(finalQ&&G.poss>=total-2)return "最後決戰回合";
+  if(finalQ&&G.poss>=total-4&&Math.abs(margin)<=12)
+    return "末節最後階段，比分"+(margin===0?"平手":margin>0?"你領先 "+margin+" 分":"你落後 "+(-margin)+" 分");
+  if(finalQ&&Math.abs(margin)<=3&&G.poss>=2)return "末節比分膠著";
+  if(finalQ&&side==="p"&&margin<=-6&&margin>=-14)return "落後追分階段，這波進攻由你指揮";
+  return "";
+}
+function isManualTurn(){
+  return !G.auto||!!G.clutchReason;
+}
+function cancelAutoTimer(){
+  if(G&&G.autoTimer){clearTimeout(G.autoTimer);G.autoTimer=null}
+  if(G)G.autoToken++;
+}
+function scheduleAuto(){
+  if(!G||!G.auto||G.silent||G.autoPaused||G.clutchReason)return;
+  if(G.phase!=="attack"&&G.phase!=="defend")return;
+  cancelAutoTimer();
+  var game=G,token=G.autoToken;
+  G.autoTimer=setTimeout(function(){
+    if(G!==game||game.autoToken!==token||game.autoPaused||game.silent)return;
+    if(game.phase!=="attack"&&game.phase!=="defend")return;
+    runAutoPossession(false);
+  },AUTO_SPEEDS[autoSpeed].gap);
+}
 function setupTurn(){
   var canon=turnSide();
   var side=G.online?(canon===G.myCanon?"p":"c"):canon;
@@ -2385,8 +2773,16 @@ function setupTurn(){
       G.selDefender=bestMatchup(G.pTeam,G.cpuAttacker);
     }
   }
+  G.clutchReason=G.auto?clutchReasonFor(side):"";
+  if(G.clutchReason&&side==="p"&&G.mom.p>=100)G.acePrompted=true;
   renderScore();
   renderTurnPanel();
+  if(G.auto&&G.pendingSkip&&!G.silent){
+    var pending=G.pendingSkip;G.pendingSkip=null;
+    fastForward(pending==="clutch");
+    return;
+  }
+  scheduleAuto();
 }
 function pickCpuAttacker(){
   var weights=G.cTeam.map(function(p){
@@ -2433,9 +2829,41 @@ function tendencyHint(p){
   return "他最擅長"+opts[0].k+"，也可能用"+opts[1].k+"打開局面。";
 }
 function renderTurnPanel(){
-  renderLineups(G.phase==="attack"||G.phase==="defend");
+  var manual=isManualTurn();
+  renderLineups(manual&&(G.phase==="attack"||G.phase==="defend"));
   var grid=$("actionGrid"),aceBox=$("aceBox");
   aceBox.innerHTML="";
+  var banner=$("clutchBanner");
+  if(G.auto&&G.clutchReason&&(G.phase==="attack"||G.phase==="defend")){
+    banner.classList.remove("hidden");
+    banner.innerHTML="關鍵時刻！"+esc(G.clutchReason)
+      +"<small>這一回合由你手動操作："+(G.phase==="attack"?"選出手球員與進攻方式":"選防守者與防守策略")
+      +"。其他回合會自動模擬算分。</small>";
+    var beepKey=G.quarter+"-"+G.poss+"-"+(G.ot?"ot":"");
+    if(G._clutchBeepKey!==beepKey){G._clutchBeepKey=beepKey;beep(740,.12,"triangle",.09)}
+  }else{
+    banner.classList.add("hidden");
+  }
+  if(G.auto&&!G.clutchReason&&(G.phase==="attack"||G.phase==="defend")){
+    /* 自動模擬回合：只播報，不用手動選攻防 */
+    if(G.phase==="attack"){
+      var preview=G.selShooter||G.pTeam[0];
+      renderStage(preview,"你的進攻",bestMatchup(G.cTeam,preview),G.oppLabel+"防守","p");
+      $("turnTitle").textContent="自動模擬中 · 你的進攻";
+      $("turnHint").textContent="系統自動選出手球員與進攻方式並計算比分，你只要看播報。到關鍵時刻會跳出來讓你手動操作。";
+    }else{
+      renderStage(G.selDefender||G.pTeam[0],"你的防守",G.cpuAttacker,G.oppLabel+"進攻","c");
+      $("turnTitle").textContent="自動模擬中 · "+G.oppLabel+"進攻";
+      $("turnHint").textContent=G.cpuAttacker.cn+"持球，系統自動安排你的防守並計算比分。到關鍵時刻會跳出來讓你手動操作。";
+    }
+    $("pickLabel").textContent="你的先發五人（得分與體力即時更新）";
+    grid.innerHTML='<div class="autonote" style="grid-column:1/-1">'
+      +(G.autoPaused?"已暫停。按「繼續」恢復自動模擬，或快轉到關鍵時刻／直接看結果。"
+        :"自動模擬進行中（速度："+AUTO_SPEEDS[autoSpeed].label+"）。可以調整速度、暫停、快轉到關鍵時刻，或直接看結果。")
+      +'</div>';
+    $("pauseBtn").textContent=G.autoPaused?"繼續":"暫停";
+    return;
+  }
   if(G.phase==="attack"){
     var shooter=G.selShooter;
     var defender=bestMatchup(G.cTeam,shooter);
@@ -2446,10 +2874,10 @@ function renderTurnPanel(){
       $("turnHint").textContent=shooter.cn+"持球。"+G.oppName+"正在同時暗選防守者與防守策略（命中率以對方最佳對位"+defender.cn+"估算）。"
         +(G.stamina[shooter.id]<40?"他的體力偏低，命中率會打折，考慮換人出手。":"選好進攻方式送出，雙方都選完就揭曉。");
     }else{
-      renderStage(shooter,"你的進攻手",defender,"電腦預計對位","p");
+      renderStage(shooter,"你的進攻手",defender,G.oppLabel+"預計對位","p");
       $("turnTitle").textContent="你的進攻回合";
-      $("turnHint").textContent=shooter.cn+"持球，電腦預計由"+defender.cn+"（防守 "+defender.def+"）對位。"
-        +(G.stamina[shooter.id]<40?"他的體力偏低，命中率會打折，考慮換人出手。":"選一種進攻方式，電腦會即時調整防守策略。");
+      $("turnHint").textContent=shooter.cn+"持球，"+G.oppLabel+"預計由"+defender.cn+"（防守 "+defender.def+"）對位。"
+        +(G.stamina[shooter.id]<40?"他的體力偏低，命中率會打折，考慮換人出手。":"選一種進攻方式，"+G.oppLabel+"會即時調整防守策略。");
     }
     $("pickLabel").textContent="選擇出手球員（體力條越滿越準）";
     if(G.mom.p>=100){
@@ -2480,8 +2908,8 @@ function renderTurnPanel(){
       $("turnHint").textContent=G.oppName+"正在同時暗選出手球員與進攻方式，你看不到他的選擇。猜他的打法：先選防守者，再選防守策略送出。";
     }else{
       var atk=G.cpuAttacker;
-      renderStage(def,"你的防守者",atk,"電腦進攻手","c");
-      $("turnTitle").textContent="電腦進攻，換你防守";
+      renderStage(def,"你的防守者",atk,G.oppLabel+"進攻手","c");
+      $("turnTitle").textContent=G.oppLabel+"進攻，換你防守";
       $("turnHint").textContent=atk.cn+"（"+atk.pos+"，OVR "+atk.ovr+"）持球進攻。"+tendencyHint(atk)
         +"先選防守者，再選防守策略。";
     }
@@ -2662,14 +3090,15 @@ function bumpMom(side,amt){
 
 async function animatePossession(side,attacker,move,defender,schemeKey,out){
   setBusy();
-  var oppLabel=G.online?G.oppName:"電腦";
+  var oppLabel=G.oppLabel;
   renderStage(side==="p"?attacker:defender,side==="p"?"你的進攻手":"你的防守者",
               side==="c"?attacker:defender,side==="c"?oppLabel+"進攻手":oppLabel+"防守者",side);
   $("turnTitle").textContent=side==="p"?"進攻中…":"防守中…";
   $("turnHint").textContent=attacker.cn+"發動"+MOVES[move].label+"，防守方採用"+SCHEMES[schemeKey].label+"。";
   $("pickLabel").textContent="";
   beep(300,.07,"sine",.07);
-  await wait(260);
+  var factor=G.auto?AUTO_SPEEDS[autoSpeed].factor:1;
+  await wait(260/factor);
   await animateBall(side,out.made||out.points>0);
   if(out.points>0)sndMake(out.splash.indexOf("三分")>=0);
   else if(out.splash.indexOf("封蓋")>=0||out.splash.indexOf("抄截")>=0)sndBlock();
@@ -2680,7 +3109,7 @@ async function animatePossession(side,attacker,move,defender,schemeKey,out){
   out.lines.forEach(function(line){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
   });
-  await wait(820);
+  await wait(820/factor);
 }
 async function playPossession(side,attacker,move,defender,schemeKey,ace){
   var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
@@ -2709,9 +3138,138 @@ function playerDefend(scheme){
     return;
   }
   var ace=!!G.cpuAce;
-  if(ace){G.mom.c=0;G.cpuAce=false;addLog("sys","電腦氣勢滿格，"+G.cpuAttacker.cn+"啟動王牌時刻："+G.cpuAttacker.skill+"！")}
+  if(ace){G.mom.c=0;G.cpuAce=false;addLog("sys",G.oppLabel+"氣勢滿格，"+G.cpuAttacker.cn+"啟動王牌時刻："+G.cpuAttacker.skill+"！")}
   playPossession("c",G.cpuAttacker,G.cpuMove,G.selDefender,scheme,ace);
 }
+/* ===================== 自動模擬引擎（打電腦/攻略） ===================== */
+function pickAutoShooter(){
+  var weights=G.pTeam.map(function(p){
+    var w=Math.max(1,p.ovr-76)*(0.45+G.stamina[p.id]/100);
+    w/=1+G.usage[p.id]*0.32;
+    return w;
+  });
+  var sum=weights.reduce(function(a,b){return a+b},0),r=Math.random()*sum;
+  for(var i=0;i<G.pTeam.length;i++){r-=weights[i];if(r<=0)return G.pTeam[i]}
+  return G.pTeam[0];
+}
+function pickAutoMove(attacker){
+  var defender=bestMatchup(G.cTeam,attacker);
+  var late=G.quarter===G.totalQuarters&&G.poss>=G.attacksPerQ*2-3;
+  var trailing=G.score.p<G.score.c;
+  var scored=Object.keys(MOVES).map(function(k){
+    var ev=shotProb("p",attacker,k,defender,"man",false)*MOVES[k].pts;
+    if(k==="three"&&late&&trailing)ev*=1.35;
+    if(k==="pnr")ev*=0.96;
+    ev+=Math.random()*0.22;
+    return {k:k,ev:ev};
+  }).sort(function(a,b){return b.ev-a.ev});
+  return scored[0].k;
+}
+function pickAutoScheme(attacker,move){
+  /* 自動防守：多半針對對方打法，偶爾換招 */
+  if(Math.random()<0.25)return rnd(["man","perimeter","paint"]);
+  if(attacker.ovr>=94&&Math.random()<0.4)return "double";
+  if(move==="three"||move==="mid")return "perimeter";
+  if(move==="drive"||move==="pnr")return "paint";
+  return "man";
+}
+/* 執行一個自動回合。silent=true 時不播動畫（快轉用），只算分與寫播報。 */
+function runAutoPossession(silent){
+  if(!G||!G.auto)return;
+  if(G.phase==="attack"){
+    var attacker=pickAutoShooter();
+    G.selShooter=attacker;
+    var move=pickAutoMove(attacker);
+    G.moveCounts[move]++;
+    var defender=bestMatchup(G.cTeam,attacker);
+    var scheme=cpuSchemeFor(attacker,move);
+    var ace=false;
+    if(G.mom.p>=100){ace=true;G.mom.p=0;G.acePrompted=false;
+      addLog("sys","氣勢滿格，"+attacker.cn+"自動啟動王牌時刻："+attacker.skill+"！")}
+    if(silent)silentPossession("p",attacker,move,defender,scheme,ace);
+    else playPossession("p",attacker,move,defender,scheme,ace);
+  }else if(G.phase==="defend"){
+    var atk=G.cpuAttacker,cm=G.cpuMove;
+    var def=bestMatchup(G.pTeam,atk);
+    G.selDefender=def;
+    var sch=pickAutoScheme(atk,cm);
+    var cace=!!G.cpuAce;
+    if(cace){G.mom.c=0;G.cpuAce=false;
+      addLog("sys",G.oppLabel+"氣勢滿格，"+atk.cn+"啟動王牌時刻："+atk.skill+"！")}
+    if(silent)silentPossession("c",atk,cm,def,sch,cace);
+    else playPossession("c",atk,cm,def,sch,cace);
+  }
+}
+function silentPossession(side,attacker,move,defender,schemeKey,ace){
+  var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
+  if(out.points>0)G.score[side]+=out.points;
+  out.lines.forEach(function(line){
+    addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
+  });
+}
+/* 快轉時的節次推進（不跳節間彈窗）；回傳 false 代表比賽結束 */
+function silentAdvance(){
+  G.poss++;
+  var total=G.attacksPerQ*2;
+  if(G.poss<total){setupTurn();return true}
+  var isFinal=!G.ot&&G.quarter>=G.totalQuarters;
+  if((isFinal||G.ot)&&G.score.p!==G.score.c)return false;
+  if(isFinal||G.ot){G.ot=true;G.attacksPerQ=2}
+  else G.quarter++;
+  G.poss=0;
+  G.pTeam.concat(G.cTeam).forEach(function(p){
+    G.stamina[p.id]=clamp(G.stamina[p.id]+22,0,100);
+  });
+  addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。");
+  setupTurn();
+  return true;
+}
+/* 快轉：untilClutch=true 停在下一個關鍵時刻；false 直接打完整場看結果 */
+function fastForward(untilClutch){
+  if(!G||!G.auto||G.phase==="over")return;
+  if(G.phase==="anim"){
+    G.pendingSkip=untilClutch?"clutch":"end";
+    toast(untilClutch?"這一回合結束後快轉到關鍵時刻":"這一回合結束後直接看結果");
+    return;
+  }
+  cancelAutoTimer();
+  G.autoPaused=false;
+  G.silent=true;
+  var guard=0,finished=false;
+  while(guard++<300){
+    if(untilClutch&&G.clutchReason)break;
+    if(G.phase!=="attack"&&G.phase!=="defend"){finished=true;break}
+    runAutoPossession(true);
+    if(!silentAdvance()){finished=true;break}
+  }
+  G.silent=false;
+  renderScore();
+  if(finished){sndBuzzer();gameOver();return}
+  renderTurnPanel();
+  if(G.clutchReason)toast("關鍵時刻到了，這一回合由你手動操作");
+  else scheduleAuto();
+}
+(function initAutoControls(){
+  Array.prototype.forEach.call(document.querySelectorAll("#speedSeg button"),function(b){
+    b.addEventListener("click",function(){
+      autoSpeed=b.getAttribute("data-speed");
+      Array.prototype.forEach.call(document.querySelectorAll("#speedSeg button"),function(x){
+        x.classList.toggle("on",x===b);
+      });
+      if(G&&G.auto&&!G.clutchReason&&!G.autoPaused)scheduleAuto();
+    });
+  });
+  $("pauseBtn").addEventListener("click",function(){
+    if(!G||!G.auto)return;
+    G.autoPaused=!G.autoPaused;
+    this.textContent=G.autoPaused?"繼續":"暫停";
+    if(G.autoPaused)cancelAutoTimer();
+    else scheduleAuto();
+    renderTurnPanel();
+  });
+  $("skipClutchBtn").addEventListener("click",function(){fastForward(true)});
+  $("skipEndBtn").addEventListener("click",function(){fastForward(false)});
+})();
 function advance(){
   G.poss++;
   var total=G.attacksPerQ*2;
@@ -2741,7 +3299,7 @@ function advance(){
     sub="還是平手 "+G.score.p+" : "+G.score.c+"，再打一輪加時。";
   }else{
     title=quarterLabel()+"結束";
-    sub="目前比分 你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。"
+    sub="目前比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。"
       +(G.score.p>G.score.c?"你領先中，穩住節奏。":G.score.p<G.score.c?"你落後中，下一節追回來。":"雙方平手。")
       +"全隊體力恢復。";
   }
@@ -2763,10 +3321,19 @@ function advance(){
     G.pTeam.concat(G.cTeam).forEach(function(p){
       G.stamina[p.id]=clamp(G.stamina[p.id]+22,0,100);
     });
-    addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。");
+    addLog("sys",quarterLabel()+"開始，比分 你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。");
     setupTurn();
     if(G.online){NET.hostState="turn";sendNet({t:"turn",snap:makeSnapshot()})}
   });
+  if(G.auto&&!G.autoPaused){
+    /* 自動模擬時節間短暫停留後自動繼續，不用每節手動點 */
+    var game=G;
+    setTimeout(function(){
+      if(G!==game||game.autoPaused)return;
+      var btn=$("nextQBtn");
+      if(btn&&!$("overlay").classList.contains("hidden"))btn.click();
+    },1900/AUTO_SPEEDS[autoSpeed].factor);
+  }
 }
 function statTable(team,title){
   var rows=team.slice().sort(function(a,b){return G.stats[b.id].pts-G.stats[a.id].pts}).map(function(p){
@@ -2777,11 +3344,55 @@ function statTable(team,title){
 }
 function gameOver(){
   G.phase="over";
+  cancelAutoTimer();
   renderScore();
   var win=G.score.p>G.score.c;
-  var reward=win?600:250;
-  if(G.online&&NET.rewardMatch===NET.matchId)reward=0;
-  if(G.online)NET.rewardMatch=NET.matchId;
+  var margin=Math.abs(G.score.p-G.score.c);
+  /* 每場都能賺金幣：贏多輸少，依勝負、得分表現、淨勝分與難度/關卡計算 */
+  var rewardRows=[];
+  if(G.online){
+    rewardRows.push([win?"勝場獎勵":"參賽獎勵",win?600:250]);
+    if(NET.rewardMatch===NET.matchId)rewardRows=[["本場獎勵已領取",0]];
+    NET.rewardMatch=NET.matchId;
+  }else if(!G.rewardPaid){
+    var base=win?350:150;
+    rewardRows.push([win?"勝場獎勵":"參賽獎勵（輸了也有）",base]);
+    var perf=G.score.p*5;
+    rewardRows.push(["得分表現（你得 "+G.score.p+" 分）",perf]);
+    if(win&&margin>0)rewardRows.push(["淨勝分加成（贏 "+margin+" 分）",Math.min(120,margin*8)]);
+    if(G.campaign==null){
+      var diffBonus=difficulty==="allstar"?Math.round((base+perf)*0.4)
+        :difficulty==="rookie"?-Math.round((base+perf)*0.2):0;
+      if(diffBonus)rewardRows.push(["難度加成（"+DIFF[difficulty].label+"）",diffBonus]);
+    }
+  }
+  /* 攻略結算：贏了標記攻克、解鎖下一隊，首通有額外獎勵 */
+  var campNote="",nextStage=null;
+  if(G.campaign!=null&&!G.rewardPaid){
+    var idx=G.campaign,team=CAMPAIGN[idx];
+    if(win){
+      var firstClear=!campaignCleared[team.code];
+      campaignCleared[team.code]=true;
+      campaignSel=idx;
+      if(firstClear){
+        rewardRows.push(["首次攻克"+team.cn+"獎勵",campaignFirstReward(idx)]);
+        campNote="攻克第 "+(idx+1)+" 關 "+team.city+team.cn+"！"
+          +(idx+1<30?"已解鎖下一關：第 "+(idx+2)+" 關 "+CAMPAIGN[idx+1].city+CAMPAIGN[idx+1].cn+"。"
+            :"30 隊全部攻克，你制霸全 NBA！");
+        if(campaignClearedCount()===30)rewardRows.push(["全 NBA 制霸大獎",2000]);
+        nextStage=idx+1<30?idx+1:null;
+      }else{
+        rewardRows.push(["重打獲勝獎勵",campaignRepeatReward(idx)]);
+        campNote="再次擊敗"+team.city+team.cn+"，這一隊早就被你攻克了。";
+        nextStage=campaignNextIdx()>=0?campaignNextIdx():null;
+      }
+    }else{
+      campNote="還沒攻克"+team.city+team.cn+"，這一關可以重打；輸了也有金幣，先去抽卡補強再回來。";
+    }
+  }
+  var reward=rewardRows.reduce(function(sum,r){return sum+r[1]},0);
+  if(!G.online&&G.rewardPaid)reward=0;
+  G.rewardPaid=true;
   coins+=reward;updateCoins();
   var all=G.pTeam.concat(G.cTeam);
   var mvp=all.slice().sort(function(a,b){
@@ -2789,35 +3400,75 @@ function gameOver(){
   })[0];
   var ms=G.stats[mvp.id];
   splash(win?"勝利！":"惜敗",win?"good":"bad");
-  addLog("sys","比賽結束，你 "+G.score.p+" : "+G.score.c+" "+(G.online?G.oppName:"電腦")+"。"+(win?"恭喜獲勝！":(G.online?G.oppName:"電腦")+"獲勝，再接再厲。"));
-  showModal('<h2>'+(win?"你贏了！":(G.online?esc(G.oppName)+" 獲勝":"電腦獲勝"))+'</h2>'
+  addLog("sys","比賽結束，你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"。"+(win?"恭喜獲勝！":G.oppLabel+"獲勝，再接再厲。")
+    +"本場賺了 "+reward+" 金幣。");
+  var rewardHtml='<div class="rewardbox">'
+    +rewardRows.map(function(r){
+      return '<div class="rw-row"><span>'+r[0]+'</span><b>'+(r[1]>=0?"+":"")+r[1]+' 金幣</b></div>';
+    }).join("")
+    +'<div class="rw-row rw-total"><span>本場共賺</span><b>+'+reward+' 金幣</b></div>'
+    +'<div class="rw-row"><span>目前金幣</span><b>'+coins+' 金幣</b></div>'
+    +'</div>';
+  showModal('<h2>'+(win?"你贏了！":esc(G.oppLabel)+" 獲勝")+'</h2>'
     +'<div class="bigscore">'+G.score.p+' : '+G.score.c+'</div>'
-    +'<p class="sub">'+(win?"漂亮的勝利，組隊與臨場調度都奏效了。":(G.online?"差一點點，猜中對手的打法就能翻盤。":"差一點點，換個陣容或調整攻防策略再挑戰。"))
-    +'<br>比賽獎勵：<b>+'+reward+' 金幣</b>（目前 '+coins+' 金幣，可以去抽卡模式開包）</p>'
-    +'<div class="mvp">本場 MVP：'+esc(mvp.cn)+'（'+(G.pTeam.indexOf(mvp)>=0?"你的隊伍":(G.online?esc(G.oppName):"電腦隊"))+'）· '
+    +'<p class="sub">'+(win?"漂亮的勝利，組隊與關鍵時刻的調度都奏效了。":(G.online?"差一點點，猜中對手的打法就能翻盤。":"差一點點，換個陣容、抽卡補強，或在關鍵時刻換個打法再挑戰。"))
+    +(campNote?'<br><b>'+esc(campNote)+'</b>':"")
+    +'<br>金幣可以去抽卡模式開包，收藏越深選秀越強。</p>'
+    +rewardHtml
+    +'<div class="mvp">本場 MVP：'+esc(mvp.cn)+'（'+(G.pTeam.indexOf(mvp)>=0?"你的隊伍":esc(G.oppLabel))+'）· '
     +ms.pts+' 分 · '+ms.reb+' 籃板 · '+ms.ast+' 助攻</div>'
-    +'<div class="statcols">'+statTable(G.pTeam,"你的隊伍")+statTable(G.cTeam,G.online?esc(G.oppName):"電腦隊")+'</div>'
+    +'<div class="statcols">'+statTable(G.pTeam,"你的隊伍")+statTable(G.cTeam,esc(G.oppLabel))+'</div>'
     +'<div class="modalbtns">'
-    +'<button type="button" class="btn primary" id="rematchBtn">'
+    +(nextStage!=null?'<button type="button" class="btn primary" id="nextStageBtn">挑戰下一關：第 '+(nextStage+1)+' 關 '+CAMPAIGN[nextStage].cn+'</button>':"")
+    +(G.campaign!=null?'<button type="button" class="btn'+(nextStage!=null?"":" primary")+'" id="campMapBtn">回攻略地圖</button>':"")
+    +'<button type="button" class="btn'+(G.campaign!=null?"":" primary")+'" id="rematchBtn">'
     +(G.online&&NET.role!=="host"?"請求原陣容再戰":"原陣容再戰")+'</button>'
     +'<button type="button" class="btn" id="redraftBtn">'+(G.online?"回房間大廳":"重新選秀")+'</button>'
+    +'<button type="button" class="btn" id="goGachaBtn">去抽卡</button>'
     +'</div>');
+  var pTeam=G.pTeam,cTeam=G.cTeam,campIdx=G.campaign;
   $("rematchBtn").addEventListener("click",function(){
     if(G.online){
       if(NET.role==="host")restartOnline();
       else{sendNet({t:"rematchReq"});this.disabled=true;this.textContent="已請求，等待房主…"}
-    }else startGame(G.pTeam,G.cTeam);
+    }else if(campIdx!=null){
+      startGame(pTeam,cTeam,{campaign:campIdx,oppName:CAMPAIGN[campIdx].city+CAMPAIGN[campIdx].cn,
+        oppTag:CAMPAIGN[campIdx].code+" · 第 "+(campIdx+1)+" 關",diffOverride:campaignDiff(campIdx)});
+    }else startGame(pTeam,cTeam);
   });
   $("redraftBtn").addEventListener("click",function(){
     if(G.online){sendNet({t:"toLobby"});toLobbyLocal()}
     else backToDraft();
   });
+  $("goGachaBtn").addEventListener("click",function(){
+    $("overlay").classList.add("hidden");
+    $("screen-battle").classList.add("hidden");
+    showScreen("gacha");
+  });
+  var mapBtn=$("campMapBtn");
+  if(mapBtn)mapBtn.addEventListener("click",function(){backToCampaign()});
+  var nextBtn=$("nextStageBtn");
+  if(nextBtn)nextBtn.addEventListener("click",function(){
+    $("overlay").classList.add("hidden");
+    $("screen-battle").classList.add("hidden");
+    startCampaignDraft(nextStage);
+  });
+}
+function backToCampaign(){
+  cancelAutoTimer();
+  $("overlay").classList.add("hidden");
+  $("screen-battle").classList.add("hidden");
+  pendingStage=null;
+  if(draftContext==="campaign")draftContext="cpu";
+  showScreen("campaign");
+  window.scrollTo({top:0});
 }
 function showModal(html){
   $("modalBox").innerHTML=html;
   $("overlay").classList.remove("hidden");
 }
 function backToDraft(){
+  cancelAutoTimer();
   $("overlay").classList.add("hidden");
   $("screen-battle").classList.add("hidden");
   $("modeTabs").classList.remove("hidden");
@@ -2832,6 +3483,9 @@ $("quitBtn").addEventListener("click",function(){
     NET.inGame=false;
     backToDraft();
     toast("已離開即時對戰");
+  }else if(G&&G.campaign!=null&&G.phase!=="over"){
+    backToCampaign();
+    toast("已離開攻略戰（未打完不算攻克，也不發金幣）");
   }else backToDraft();
 });
 $("soundBtn2").addEventListener("click",function(){
@@ -2843,49 +3497,40 @@ $("soundBtn2").addEventListener("click",function(){
   if(soundOn)beep(660,.08,"triangle",.08);
 });
 
-/* ===================== 即時對戰（WebRTC / PeerJS） =====================
-   房主是權威端：雙方同時暗選攻防，客方只送選擇，房主計算結果並同步快照。 */
+/* ===================== 即時對戰（MQTT WebSocket 訊息中繼） =====================
+   傳輸層：透過公開 MQTT broker 的 WebSocket 中繼訊息，不走點對點直連，
+   因此不受雙方 NAT / 路由器 / 手機行動網路影響。同時連三個 broker 並行
+   發布（任一通即可），訊息帶寄件者 client id 與序號去重，避免重複處理。
+   房間碼對應 topic：nba-card-battle/room/<code>/host 與 .../guest，
+   雙方訂閱對方 topic、發布到自己 topic；自動配對用 matchmaking topic。
+   房主是權威端：雙方同時暗選攻防，客方只送選擇，房主計算結果並同步快照。
+   斷線偵測：MQTT 連線狀態 + 每 3 秒心跳（presence），逾時未收到對方訊息視為斷線。 */
+function randomClientId(){
+  var chars="abcdefghijklmnopqrstuvwxyz0123456789",out="";
+  for(var i=0;i<12;i++)out+=chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
 var NET={
-  role:null,peer:null,conn:null,code:null,connected:false,
+  role:null,code:null,connected:false,
   myName:"玩家",oppName:"對手",
   myTeam:[],oppTeam:[],myReady:false,oppReady:false,
   gameLen:4,inGame:false,hostState:"turn",matchId:0,rewardMatch:-1,
-  hostIds:null,guestIds:null,subs:{},autoRetry:0,joinTimer:null,
-  joinAttempts:0,hostConnTimer:null,
-  mode:null,matching:false,lobbyId:null,lobbyIdx:0,matchGuestAttempts:0,
-  matchConfirmed:false,matchWaitTimer:null,matchStartAt:0,retryNet:null
+  hostIds:null,guestIds:null,subs:{},autoRetry:0,
+  mode:null,matching:false,matchConfirmed:false,matchWaitTimer:null,matchStartAt:0,
+  retryNet:null,
+  /* MQTT 傳輸層狀態 */
+  clientId:randomClientId(),seq:0,seen:{},clients:[],topics:{},
+  oppId:null,lastSeenAt:0,heartbeatTimer:null,watchdogTimer:null,
+  announceTimer:null,matchCode:null,pairingWith:null,pairTimer:null,
+  joinWaitTimer:null,transportCallbacks:null
 };
-/* 自動配對大廳：固定 Peer ID 輪替。先註冊成功的人是等待者（房主），
-   後來的人註冊失敗（unavailable-id）就改以客方連入等待者。 */
-var MATCH_LOBBIES=[
-  "nba-card-battle-matchmaking-lobby",
-  "nba-card-battle-matchmaking-lobby-2",
-  "nba-card-battle-matchmaking-lobby-3",
-  "nba-card-battle-matchmaking-lobby-4"
+var MQTT_BROKERS=[
+  "wss://broker.emqx.io:8084/mqtt",
+  "wss://broker.hivemq.com:8884/mqtt",
+  "wss://test.mosquitto.org:8081/mqtt"
 ];
-var PEER_PREFIX="nba-card-battle-";
-/* ICE 設定：STUN 找直連路徑，TURN 中繼給 NAT 後面（尤其手機行動網路）連不通時用。
-   包含走 443 的 TURN（UDP/TCP/TLS），限制較多的網路也比較有機會通。
-   注意：傳入 config 會整個取代 PeerJS 預設值，所以把 PeerJS 官方 TURN 也一併列入備援。 */
-var ICE_SERVERS=[
-  {urls:"stun:stun.l.google.com:19302"},
-  {urls:"stun:stun1.l.google.com:19302"},
-  {urls:"stun:stun.cloudflare.com:3478"},
-  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},
-  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"},
-  {urls:"turn:turn.anyfirewall.com:443?transport=tcp",username:"webrtc",credential:"webrtc"}
-];
-function peerOptions(){
-  return {debug:0,config:{
-    iceServers:ICE_SERVERS,
-    iceTransportPolicy:"all",
-    iceCandidatePoolSize:4,
-    sdpSemantics:"unified-plan"
-  }};
-}
+var MATCH_TOPIC="nba-card-battle/matchmaking";
+function roomTopic(code,side){return "nba-card-battle/room/"+code+"/"+side}
 var ONLINE_CAP=130;
 
 function netStatus(msg,kind){
@@ -2898,12 +3543,13 @@ function netBanner(msg){
   $("netBannerText").textContent=msg;
   $("netBanner").classList.remove("hidden");
 }
-function ensurePeerJS(cb){
-  if(typeof Peer!=="undefined"){cb();return}
+/* ---------- MQTT 連線（多 broker 並行，任一通即可） ---------- */
+function ensureMQTT(cb){
+  if(typeof mqtt!=="undefined"){cb();return}
   netStatus("正在載入連線元件…","warn");
   var urls=[
-    "https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js",
-    "https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.5/peerjs.min.js"
+    "https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js",
+    "https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"
   ];
   var tryLoad=function(i){
     if(i>=urls.length){
@@ -2913,11 +3559,195 @@ function ensurePeerJS(cb){
     }
     var sc=document.createElement("script");
     sc.src=urls[i];
-    sc.onload=function(){if(typeof Peer!=="undefined")cb();else tryLoad(i+1)};
+    sc.onload=function(){if(typeof mqtt!=="undefined")cb();else tryLoad(i+1)};
     sc.onerror=function(){tryLoad(i+1)};
     document.head.appendChild(sc);
   };
   tryLoad(0);
+}
+function anyBrokerConnected(){
+  return NET.clients.some(function(c){return c.connected});
+}
+/* 確保至少一個 broker 連上；三個都連不上才回報失敗 */
+function ensureTransport(cb){
+  ensureMQTT(function(){
+    if(anyBrokerConnected()){cb();return}
+    if(NET.transportCallbacks){NET.transportCallbacks.push(cb);return}
+    NET.transportCallbacks=[cb];
+    netStatus("正在連線到訊息中繼伺服器…","warn");
+    var settled=false;
+    var finish=function(ok){
+      if(settled)return;
+      settled=true;
+      var cbs=NET.transportCallbacks||[];
+      NET.transportCallbacks=null;
+      if(ok)cbs.forEach(function(f){f()});
+      else{
+        netStatus("連不上訊息中繼伺服器：請檢查網路（換 Wi-Fi、關 VPN）後按重新連線再試。","err");
+        $("reconnectBtn").classList.remove("hidden");
+      }
+    };
+    MQTT_BROKERS.forEach(function(url,idx){
+      var entry=NET.clients[idx];
+      if(entry&&entry.client)return;
+      var client;
+      try{
+        client=mqtt.connect(url,{
+          clientId:"nba-"+NET.clientId+"-"+idx,
+          clean:true,connectTimeout:7000,reconnectPeriod:3000,keepalive:30
+        });
+      }catch(e){return}
+      entry={url:url,client:client,connected:false,everConnected:false};
+      NET.clients[idx]=entry;
+      client.on("connect",function(){
+        entry.connected=true;entry.everConnected=true;
+        Object.keys(NET.topics).forEach(function(t){
+          try{client.subscribe(t,{qos:1})}catch(e){}
+        });
+        publishPresence();
+        finish(true);
+      });
+      client.on("message",function(topic,payload){
+        var m=null;
+        try{m=JSON.parse(payload.toString())}catch(e){return}
+        onTransportMessage(topic,m);
+      });
+      client.on("close",function(){entry.connected=false});
+      client.on("offline",function(){entry.connected=false});
+      client.on("error",function(){entry.connected=false});
+    });
+    setTimeout(function(){finish(anyBrokerConnected())},9000);
+  });
+}
+function subscribeTopic(topic){
+  NET.topics[topic]=1;
+  NET.clients.forEach(function(c){
+    if(c.connected){try{c.client.subscribe(topic,{qos:1})}catch(e){}}
+  });
+}
+function unsubscribeTopic(topic){
+  delete NET.topics[topic];
+  NET.clients.forEach(function(c){
+    if(c.connected){try{c.client.unsubscribe(topic)}catch(e){}}
+  });
+}
+function publishRaw(topic,obj){
+  var msg=Object.assign({},obj,{_from:NET.clientId,_seq:++NET.seq});
+  var payload=JSON.stringify(msg);
+  var sent=false;
+  NET.clients.forEach(function(c){
+    if(c.connected){
+      try{c.client.publish(topic,payload,{qos:1,retain:false});sent=true}catch(e){}
+    }
+  });
+  return sent;
+}
+function publishRoom(obj){
+  if(!NET.role||!NET.code)return false;
+  return publishRaw(roomTopic(NET.code,NET.role),obj);
+}
+function publishPresence(){
+  if(!NET.role||!NET.code)return;
+  publishRoom({t:"presence",name:NET.myName,role:NET.role,mode:NET.mode,inGame:NET.inGame});
+}
+function onTransportMessage(topic,m){
+  if(!m||!m.t||!m._from||m._from===NET.clientId)return;
+  /* 多 broker 並行會收到重複訊息：以寄件者+序號去重 */
+  var key=m._from+":"+m._seq;
+  if(NET.seen[key])return;
+  NET.seen[key]=1;
+  if(Object.keys(NET.seen).length>800)NET.seen={};
+  if(m._to&&m._to!==NET.clientId)return;
+  if(topic===MATCH_TOPIC){onMatchAnnounce(m);return}
+  if(!NET.role||!NET.code)return;
+  var oppSide=NET.role==="host"?"guest":"host";
+  if(topic!==roomTopic(NET.code,oppSide))return;
+  /* 房間訊息：先處理握手/心跳，再交給遊戲訊息處理 */
+  if(NET.connected&&NET.oppId&&m._from!==NET.oppId){
+    /* 房間已滿：回覆第三位加入者 */
+    if(m.t==="presence"||m.t==="hello")publishRoom({t:"full",_to:m._from});
+    return;
+  }
+  if(!NET.connected){
+    NET.oppId=m._from;
+    NET.lastSeenAt=Date.now();
+    onOppConnected();
+    if(m.t==="presence"||m.t==="ping")return;
+  }else{
+    if(m._from===NET.oppId)NET.lastSeenAt=Date.now();
+    if(m.t==="presence"||m.t==="ping")return;
+  }
+  handleNet(m);
+}
+function onOppConnected(){
+  clearTimeout(NET.joinWaitTimer);
+  clearTimeout(NET.pairTimer);
+  clearInterval(NET.matchWaitTimer);
+  stopAnnounce();
+  NET.connected=true;
+  NET.autoRetry=0;
+  NET.matching=false;
+  NET.pairingWith=null;
+  NET.lastSeenAt=Date.now();
+  $("reconnectBtn").classList.add("hidden");
+  $("netBanner").classList.add("hidden");
+  publishRoom({t:"hello",name:NET.myName});
+  sendTeam(true);
+  if(NET.role==="host"){
+    publishRoom({t:"settings",len:NET.gameLen});
+    netStatus(NET.mode==="match"
+      ?"配對成功！對手已進大廳，雙方組好隊、按準備，就可以開賽。"
+      :"朋友已進房！雙方組好隊、按準備，就可以開賽。","ok");
+    if(NET.inGame)sendSync();
+  }else{
+    netStatus(NET.mode==="match"
+      ?"配對成功！組好你的先發五人，按準備等房主開賽。"
+      :"已連上房主！組好你的先發五人，按準備等房主開賽。","ok");
+    if(NET.inGame)publishRoom({t:"syncRequest"});
+  }
+  renderLobby();
+  if(NET.inGame)toast("連線恢復");
+  else toast(NET.mode==="match"?"配對成功！對手已進大廳":"朋友已進房！");
+}
+function onOppGone(){
+  if(!NET.connected)return;
+  NET.connected=false;
+  NET.oppReady=false;
+  NET.matchConfirmed=false;
+  if(NET.inGame){
+    netBanner("與 "+NET.oppName+" 的連線中斷，比賽暫停。對方重新連線後會自動同步繼續。");
+    netStatus("比賽中斷線，等待對方重新連線…（保持頁面開啟，對方回來會自動同步）","err");
+    $("reconnectBtn").classList.remove("hidden");
+    renderLobby();
+    return;
+  }
+  if(NET.mode==="match"){
+    netStatus("對手已離開，重新配對中…不想等了就按取消配對。","warn");
+    var name=NET.myName;
+    cleanupNet(true);
+    NET.myName=name;
+    setTimeout(function(){if(!NET.connected&&!NET.role)startMatchmaking()},600+Math.random()*800);
+    renderLobby();
+    return;
+  }
+  if(NET.role==="host"){
+    NET.oppId=null;
+    NET.oppTeam=[];
+    netStatus("朋友已離開或斷線。房間還在（房間碼 "+NET.code+"），把房間碼再給他就能重新進房。","err");
+  }else{
+    netStatus("與房主的連線中斷：房主可能關閉頁面或網路斷線。保持頁面開啟，房主回來會自動重連；或按重新連線。","err");
+    $("reconnectBtn").classList.remove("hidden");
+  }
+  renderLobby();
+}
+function startHeartbeat(){
+  clearInterval(NET.heartbeatTimer);
+  clearInterval(NET.watchdogTimer);
+  publishPresence();
+  NET.heartbeatTimer=setInterval(publishPresence,3000);
+  NET.watchdogTimer=setInterval(function(){
+    if(NET.connected&&Date.now()-NET.lastSeenAt>11000)onOppGone();
+  },2000);
 }
 function genCode(){
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",out="";
@@ -2929,11 +3759,8 @@ function myDisplayName(){
   return n?n.slice(0,12):"玩家";
 }
 function sendNet(obj){
-  if(NET.conn&&NET.conn.open){
-    try{NET.conn.send(obj)}catch(e){}
-    return true;
-  }
-  return false;
+  if(!NET.connected)return false;
+  return publishRoom(obj);
 }
 function idsOf(team){return team.map(function(p){return p.origId||p.id})}
 function playersOf(ids){
@@ -2966,12 +3793,12 @@ function lobbyMini(p){
     +'<div class="movr">OVR '+p.ovr+' · 薪資 '+p.cost+'</div></div>';
 }
 function renderLobby(){
-  var inRoom=!!NET.role;
+  var inRoom=!!NET.role||NET.matching;
   $("lobbyBox").classList.toggle("hidden",!inRoom);
   $("leaveRoomBtn").classList.toggle("hidden",!inRoom);
   $("cancelMatchBtn").classList.toggle("hidden",!NET.matching);
   $("matchBtn").disabled=NET.matching||NET.connected||NET.inGame;
-  $("roomCodeBox").classList.toggle("hidden",!(inRoom&&NET.code));
+  $("roomCodeBox").classList.toggle("hidden",!(inRoom&&NET.code&&NET.mode==="room"));
   if(NET.code){
     $("roomCodeText").textContent=NET.code;
     $("roomSuffix").textContent="?room="+NET.code;
@@ -3002,7 +3829,7 @@ function renderLobby(){
       ?"薪資 "+teamCost(NET.oppTeam)+" / "+ONLINE_CAP+" · 團隊戰力 "+avg(NET.oppTeam,"ovr").toFixed(1)
       :NET.oppName+" 還在組隊…");
   $("oppReadyBadge").textContent=!NET.connected
-    ?(NET.mode==="match"&&NET.role==="host"?"配對中，等待對手…":"等待對手進房…")
+    ?(NET.matching?"配對中，等待對手…":"等待對手進房…")
     :(NET.oppReady?"已準備":"組隊中");
   $("oppReadyBadge").className="readybadge"+(NET.oppReady&&NET.connected?" on":"");
 
@@ -3011,15 +3838,17 @@ function renderLobby(){
   $("netStartBtn").classList.toggle("hidden",NET.role!=="host");
   $("netStartBtn").disabled=!canStart;
   $("lobbyHint").textContent=!NET.connected
-    ?(NET.mode==="match"
-      ?(NET.role==="host"?"配對中…有人加入後，雙方選秀組隊、按準備就能開賽。你可以先組好隊伍。":"正在連線到配對對手…")
+    ?(NET.matching
+      ?"配對中…有人加入後，雙方選秀組隊、按準備就能開賽。你可以先組好隊伍。"
       :(NET.role==="host"?"把房間碼給朋友，等他進房。":"正在連線到房主…"))
     :(NET.role==="host"
       ?(canStart?"雙方都準備好了，按開賽！":"等雙方都組好隊並按準備，你就能開賽。")
       :(NET.myReady?"已準備，等房主開賽。":"組好隊後按「準備好了」，等房主開賽。"));
 }
-function sendTeam(){
-  sendNet({t:"team",ids:idsOf(NET.myTeam),ready:NET.myReady});
+function sendTeam(force){
+  var msg={t:"team",ids:idsOf(NET.myTeam),ready:NET.myReady};
+  if(force)publishRoom(msg);
+  else sendNet(msg);
 }
 function setMyTeam(team){
   NET.myTeam=team.slice();
@@ -3029,147 +3858,87 @@ function setMyTeam(team){
   renderLobby();
 }
 
-/* ---------- 連線建立 ---------- */
+/* ---------- 連線建立（房間） ---------- */
+function enterRoom(role,code,mode){
+  NET.role=role;
+  NET.code=code;
+  NET.mode=mode;
+  NET.oppId=null;
+  NET.connected=false;
+  NET.matchConfirmed=false;
+  subscribeTopic(roomTopic(code,role==="host"?"guest":"host"));
+  startHeartbeat();
+  publishRoom({t:"hello",name:NET.myName});
+  renderLobby();
+}
 function createRoom(){
   NET.retryNet=createRoom;
-  ensurePeerJS(function(){
+  ensureTransport(function(){
     cleanupNet(true);
-    NET.mode="room";
-    NET.role="host";
     NET.myName=myDisplayName();
-    NET.code=genCode();
-    netStatus("正在開房間…","warn");
-    var peer=new Peer(PEER_PREFIX+NET.code.toLowerCase(),peerOptions());
-    NET.peer=peer;
-    peer.on("open",function(){
-      netStatus("房間已開好，房間碼 "+NET.code+"。把房間碼給朋友，等他進房。","ok");
-      renderLobby();
-    });
-    peer.on("connection",function(conn){
-      if(NET.conn&&NET.conn.open&&NET.connected){
-        /* 已有對手在線，拒絕第二位 */
-        conn.on("open",function(){try{conn.send({t:"full"});conn.close()}catch(e){}});
-        return;
-      }
-      setupConn(conn);
-      netStatus("朋友正在連線進房…正在建立連線（若網路擋住直連，會改走中繼伺服器，請稍等幾秒）。","warn");
-      clearTimeout(NET.hostConnTimer);
-      NET.hostConnTimer=setTimeout(function(){
-        if(!NET.connected&&NET.conn===conn){
-          netStatus("朋友有連進來、但還沒連通：可能是雙方網路（尤其手機行動網路或 VPN）擋住連線。請朋友保持頁面開啟，他那邊會自動重試一次；若還是進不來，請他換 Wi-Fi 後重新輸入房間碼——你這邊房間碼不變，不用重開房。","err");
-          $("reconnectBtn").classList.remove("hidden");
-        }
-      },16000);
-    });
-    peer.on("disconnected",function(){
-      netStatus("與連線伺服器斷線，正在重連…（房間碼不變）","warn");
-      $("reconnectBtn").classList.remove("hidden");
-      try{peer.reconnect()}catch(e){}
-    });
-    peer.on("error",function(err){
-      if(err.type==="unavailable-id"){
-        netStatus("房間碼撞號，換一個重新開房…","warn");
-        createRoom();
-      }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
-        netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
-        $("reconnectBtn").classList.remove("hidden");
-      }
-    });
+    var code=genCode();
+    enterRoom("host",code,"room");
+    netStatus("房間已開好，房間碼 "+code+"。把房間碼給朋友（或分享連結加上 ?room="+code+"），等他進房。連線走訊息中繼，手機網路也能通。","ok");
     renderLobby();
   });
 }
-/* 客方連不上（逾時或 ICE failed）：自動換全新 Peer 重試一次，再失敗才給明確提示 */
-function guestJoinFailed(code,conn){
-  if(NET.connected||NET.role!=="guest")return;
-  if(conn&&NET.conn!==conn)return;
-  if(NET.mode==="match"){matchGuestFailed(NET.lobbyId,conn);return}
-  clearTimeout(NET.joinTimer);
-  if(NET.joinAttempts<2){
-    netStatus("第一次連線沒連通（網路可能擋住直連），正在透過中繼伺服器自動重試一次…請保持頁面開啟，不要關掉。","warn");
-    if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
-    if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
-    setTimeout(function(){
-      if(!NET.connected&&NET.role==="guest")joinRoom(code,true);
-    },600);
-  }else{
-    NET.joinAttempts=0;/* 讓手動按重新連線時也能再自動重試一次 */
-    netStatus("還是連不上房間 "+code+"：已自動重試一次仍沒連通。請確認：①房間碼正確 ②房主頁面還開著、沒切到背景 ③兩邊網路正常。建議換 Wi-Fi、關掉 VPN 或省電模式後，按「重新連線」再試；用手機行動網路時換 Wi-Fi 成功率較高。","err");
-    $("reconnectBtn").classList.remove("hidden");
-  }
-}
-function joinRoom(code,isRetry){
+function joinRoom(code){
   code=(code||"").trim().toUpperCase();
   if(code.length<4){netStatus("請輸入朋友給你的房間碼（6 碼）。","err");return}
   NET.retryNet=function(){joinRoom(code)};
-  ensurePeerJS(function(){
-    if(!isRetry){cleanupNet(true);NET.joinAttempts=0}
-    NET.mode="room";
-    NET.role="guest";
+  ensureTransport(function(){
+    cleanupNet(true);
     NET.myName=myDisplayName();
-    NET.code=code;
     $("roomInput").value=code;
-    netStatus("正在連線到房間 "+code+"…","warn");
+    enterRoom("guest",code,"room");
+    netStatus("正在連線到房間 "+code+"…（走訊息中繼，不受 NAT 影響）","warn");
     renderLobby();
-    var connect=function(){
-      NET.joinAttempts++;
-      netStatus(NET.joinAttempts>1
-        ?"正在重試連線到房間 "+code+"（透過中繼伺服器）…請保持頁面開啟。"
-        :"正在連線到房間 "+code+"…若網路擋住直連，會自動改走中繼伺服器，請稍等幾秒。","warn");
-      var conn=NET.peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
-      setupConn(conn);
-      clearTimeout(NET.joinTimer);
-      NET.joinTimer=setTimeout(function(){guestJoinFailed(code,conn)},16000);
-    };
-    if(NET.peer&&!NET.peer.destroyed){
-      if(NET.peer.disconnected){
-        NET.peer.reconnect();
-        setTimeout(connect,900);
-      }else connect();
-    }else{
-      var peer=new Peer(peerOptions());
-      NET.peer=peer;
-      peer.on("open",connect);
-      peer.on("disconnected",function(){
-        $("reconnectBtn").classList.remove("hidden");
-        try{peer.reconnect()}catch(e){}
-      });
-      peer.on("error",function(err){
-        if(err.type==="peer-unavailable"){
-          clearTimeout(NET.joinTimer);
-          NET.joinAttempts=0;
-          netStatus("找不到房間 "+code+"：房主可能還沒開房、房間碼打錯，或房主已離開。確認後按重新連線。","err");
-          $("reconnectBtn").classList.remove("hidden");
-        }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
-          netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
-          $("reconnectBtn").classList.remove("hidden");
-        }
-      });
-    }
+    clearTimeout(NET.joinWaitTimer);
+    NET.joinWaitTimer=setTimeout(function(){
+      if(NET.connected||NET.role!=="guest"||NET.code!==code)return;
+      netStatus("還沒找到房間 "+code+" 的房主：請確認房間碼正確、房主頁面還開著。保持頁面開啟，房主一出現就會自動連上；或按重新連線再試。","err");
+      $("reconnectBtn").classList.remove("hidden");
+    },12000);
   });
 }
 /* ---------- 自動配對 ----------
-   先在固定配對大廳 ID 註冊成功的人是等待者（房主）；註冊失敗表示已有人在等，
-   改以客方連入。失敗（大廳殘留、滿房、連不通）就換下一個大廳重新排隊。 */
+   按下配對後在 matchmaking topic 廣播等待訊息（含自己的房間碼）並訂閱。
+   收到對方等待訊息時以 client id 大小決定誰當房主（雙方算出同一結果，
+   避免競態）：id 大的一方開房等待，id 小的一方以客方連入對方的房間碼。 */
 function startMatchWaitTimer(){
   clearInterval(NET.matchWaitTimer);
   NET.matchStartAt=Date.now();
   NET.matchWaitTimer=setInterval(function(){
-    if(!NET.matching||NET.connected||NET.conn||NET.role!=="host")return;
+    if(!NET.matching||NET.connected)return;
     var secs=Math.floor((Date.now()-NET.matchStartAt)/1000);
     netStatus(secs<60
       ?"配對中…已等待 "+secs+" 秒。保持頁面開啟，有人加入會自動連線；你可以先選秀組隊。"
       :"配對中…已等待 "+secs+" 秒，還沒配到人。可以繼續等，或按取消配對後改開房間邀請朋友。","warn");
   },1000);
 }
+function announceMatch(){
+  publishRaw(MATCH_TOPIC,{t:"match-wait",name:NET.myName,code:NET.matchCode});
+}
+function stopAnnounce(){
+  clearInterval(NET.announceTimer);
+  NET.announceTimer=null;
+}
 function startMatchmaking(){
   NET.retryNet=startMatchmaking;
-  ensurePeerJS(function(){
+  ensureTransport(function(){
     cleanupNet(true);
-    NET.mode="match";NET.matching=true;NET.lobbyIdx=0;NET.matchGuestAttempts=0;
+    NET.mode="match";NET.matching=true;NET.pairingWith=null;
     NET.myName=myDisplayName();
-    netStatus("正在進入配對佇列…","warn");
+    NET.matchCode=genCode();
+    subscribeTopic(MATCH_TOPIC);
+    announceMatch();
+    stopAnnounce();
+    NET.announceTimer=setInterval(function(){
+      if(NET.matching&&!NET.pairingWith&&!NET.connected)announceMatch();
+    },2500);
+    netStatus("配對中…等待另一位玩家加入。保持頁面開啟，有人加入會自動連線；你可以先選秀組隊。","warn");
+    startMatchWaitTimer();
     renderLobby();
-    tryMatchLobby();
   });
 }
 function cancelMatchmaking(){
@@ -3177,266 +3946,57 @@ function cancelMatchmaking(){
   netStatus("已取消配對。按自動配對重新找人，或開房間邀請朋友。","");
   renderLobby();
 }
-function tryMatchLobby(){
-  if(!NET.matching||NET.mode!=="match")return;
-  var lobbyId=MATCH_LOBBIES[NET.lobbyIdx%MATCH_LOBBIES.length];
-  NET.lobbyId=lobbyId;NET.role=null;NET.code=null;
-  netStatus("正在尋找對手（配對大廳 "+(NET.lobbyIdx%MATCH_LOBBIES.length+1)+"/"+MATCH_LOBBIES.length+"）…","warn");
-  renderLobby();
-  var peer=new Peer(lobbyId,peerOptions());
-  NET.peer=peer;
-  peer.on("open",function(){
-    if(NET.peer!==peer||!NET.matching)return;
-    NET.role="host";
-    netStatus("配對中…等待另一位玩家加入。保持頁面開啟，有人加入會自動連線；你可以先選秀組隊。","warn");
-    startMatchWaitTimer();
+function onMatchAnnounce(m){
+  if(m.t!=="match-wait"||!NET.matching||NET.connected||NET.pairingWith)return;
+  if(!m.code)return;
+  NET.pairingWith=m._from;
+  stopAnnounce();
+  unsubscribeTopic(MATCH_TOPIC);
+  clearInterval(NET.matchWaitTimer);
+  if(NET.clientId>m._from){
+    /* 我當房主：用我的房間碼開房，等對方連入 */
+    var myCode=NET.matchCode;
+    enterRoom("host",myCode,"match");
+    NET.matching=true;
+    netStatus("配對成功！正在與對手建立連線…","warn");
     renderLobby();
-  });
-  peer.on("connection",function(conn){
-    if(NET.peer!==peer)return;
-    if(NET.conn&&NET.conn.open&&NET.connected){
-      /* 已配對成功，拒絕後來的人，他那邊會自動換大廳重新排隊 */
-      conn.on("open",function(){try{conn.send({t:"full"});conn.close()}catch(e){}});
-      return;
-    }
-    setupConn(conn);
-    netStatus("配對成功！正在與對手建立連線（若網路擋住直連，會改走中繼伺服器，請稍等幾秒）。","warn");
-    renderLobby();
-    clearTimeout(NET.hostConnTimer);
-    NET.hostConnTimer=setTimeout(function(){
-      if(!NET.connected&&NET.conn===conn){
-        netStatus("對手有連進來、但還沒連通：可能是雙方網路（尤其手機行動網路或 VPN）擋住連線。對手那邊會自動重試；若他離開，你會繼續留在配對佇列等下一位。","err");
-      }
-    },16000);
-  });
-  peer.on("disconnected",function(){
-    if(NET.peer!==peer)return;
-    if(NET.matching&&!NET.connected)netStatus("與配對伺服器斷線，正在重連…","warn");
-    try{peer.reconnect()}catch(e){}
-  });
-  peer.on("error",function(err){
-    if(NET.peer!==peer)return;
-    if(err.type==="unavailable-id"&&!NET.connected){
-      /* 已有人在這個大廳等待（或 ID 殘留未釋放）：改以客方連過去，隨機延遲避免競態 */
-      try{peer.destroy()}catch(e){}
-      NET.peer=null;NET.role=null;
-      clearInterval(NET.matchWaitTimer);
-      netStatus("有人正在等待配對，正在與對手連線…","warn");
-      renderLobby();
-      setTimeout(function(){
-        if(NET.matching&&NET.mode==="match"&&!NET.connected)matchGuestConnect(lobbyId);
-      },300+Math.random()*900);
-    }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
-      if(NET.matching&&!NET.connected){
-        netStatus("配對伺服器暫時連不上，幾秒後自動換大廳重試…","err");
-        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},2500);
-      }
-    }
-  });
-}
-function matchGuestConnect(lobbyId){
-  if(NET.connected)return;
-  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
-  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
-  NET.mode="match";NET.role="guest";NET.code=null;NET.lobbyId=lobbyId;
-  NET.myName=myDisplayName();
-  netStatus(NET.inGame
-    ?"正在重新連線到對手…"
-    :"找到等待中的玩家，正在連線配對…若網路擋住直連，會自動改走中繼伺服器。","warn");
-  renderLobby();
-  var peer=new Peer(peerOptions());
-  NET.peer=peer;
-  peer.on("open",function(){
-    if(NET.peer!==peer)return;
-    NET.matchGuestAttempts++;
-    var conn=peer.connect(lobbyId,{reliable:true});
-    setupConn(conn);
-    clearTimeout(NET.joinTimer);
-    NET.joinTimer=setTimeout(function(){matchGuestFailed(lobbyId,conn)},14000);
-  });
-  peer.on("disconnected",function(){
-    if(NET.peer!==peer)return;
-    try{peer.reconnect()}catch(e){}
-  });
-  peer.on("error",function(err){
-    if(NET.peer!==peer)return;
-    if(err.type==="peer-unavailable"){
-      clearTimeout(NET.joinTimer);
-      if(NET.inGame){
-        netStatus("找不到對手了，對方可能已離開比賽。","err");
-        $("reconnectBtn").classList.remove("hidden");
-      }else if(NET.matching){
-        netStatus("配對大廳裡的人已離開（或連線已失效），換下一個大廳重新排隊…","warn");
-        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},400+Math.random()*800);
-      }
-    }else if(err.type==="network"||err.type==="server-error"||err.type==="socket-error"){
-      if(NET.matching&&!NET.inGame){
-        netStatus("配對伺服器暫時連不上，幾秒後自動換大廳重試…","err");
-        setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},2500);
-      }else{
-        netStatus("連線伺服器暫時連不上，請按重新連線再試。","err");
-        $("reconnectBtn").classList.remove("hidden");
-      }
-    }
-  });
-}
-function matchGuestFailed(lobbyId,conn){
-  if(NET.connected||NET.role!=="guest"||NET.mode!=="match")return;
-  if(conn&&NET.conn!==conn)return;
-  clearTimeout(NET.joinTimer);
-  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
-  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
-  if(NET.inGame){
-    if(NET.autoRetry<4){
-      NET.autoRetry++;
-      netStatus("重新連線沒連通，正在再試一次…","warn");
-      setTimeout(function(){if(!NET.connected&&NET.inGame)matchGuestConnect(lobbyId)},1500);
-    }else{
-      netStatus("還是連不上對手，請按重新連線再試，或換 Wi-Fi 後再試。","err");
-      $("reconnectBtn").classList.remove("hidden");
-    }
-    return;
-  }
-  if(!NET.matching)return;
-  if(NET.matchGuestAttempts<2){
-    netStatus("與對手的連線沒連通（網路可能擋住直連），正在透過中繼伺服器自動重試一次…請保持頁面開啟。","warn");
-    setTimeout(function(){if(NET.matching&&!NET.connected)matchGuestConnect(lobbyId)},600);
+    clearTimeout(NET.pairTimer);
+    NET.pairTimer=setTimeout(function(){
+      if(NET.connected||NET.mode!=="match")return;
+      netStatus("對手沒有連進來，重新配對中…","warn");
+      var name=NET.myName;
+      cleanupNet(true);
+      NET.myName=name;
+      setTimeout(function(){if(!NET.connected&&!NET.role)startMatchmaking()},500+Math.random()*700);
+    },15000);
   }else{
-    netStatus("這個配對大廳連不通，換下一個大廳重新排隊…","warn");
-    setTimeout(function(){if(NET.matching&&!NET.connected)rotateMatchLobby()},400+Math.random()*800);
+    /* 我當客方：連入對方的房間碼 */
+    enterRoom("guest",String(m.code).toUpperCase(),"match");
+    NET.matching=true;
+    netStatus("配對成功！正在與對手建立連線…","warn");
+    renderLobby();
+    clearTimeout(NET.pairTimer);
+    NET.pairTimer=setTimeout(function(){
+      if(NET.connected||NET.mode!=="match")return;
+      netStatus("與對手的連線逾時，重新配對中…","warn");
+      var name=NET.myName;
+      cleanupNet(true);
+      NET.myName=name;
+      setTimeout(function(){if(!NET.connected&&!NET.role)startMatchmaking()},500+Math.random()*700);
+    },15000);
   }
-}
-function rotateMatchLobby(){
-  var nextIdx=NET.lobbyIdx+1;
-  var name=NET.myName;
-  cleanupNet(true);
-  if(nextIdx>=MATCH_LOBBIES.length*2){
-    netStatus("試了幾個配對大廳都沒連上：可能是目前沒人在配對、配對大廳被占用，或網路擋住連線。請檢查網路（換 Wi-Fi、關 VPN）後再按自動配對，或開房間邀請朋友。","err");
-    renderLobby();
-    return;
-  }
-  NET.mode="match";NET.matching=true;NET.lobbyIdx=nextIdx;NET.matchGuestAttempts=0;NET.myName=name;
-  netStatus("正在換配對大廳重新排隊…","warn");
-  renderLobby();
-  setTimeout(function(){if(NET.matching&&NET.mode==="match")tryMatchLobby()},300+Math.random()*700);
-}
-function setupConn(conn){
-  var old=NET.conn;
-  NET.conn=conn;
-  if(old&&old!==conn){try{old.close()}catch(e){}}
-  conn.on("open",function(){
-    if(NET.conn!==conn)return;
-    clearTimeout(NET.joinTimer);
-    clearTimeout(NET.hostConnTimer);
-    clearInterval(NET.matchWaitTimer);
-    NET.connected=true;
-    NET.autoRetry=0;
-    NET.joinAttempts=0;
-    NET.matchGuestAttempts=0;
-    NET.matching=false;
-    $("reconnectBtn").classList.add("hidden");
-    $("netBanner").classList.add("hidden");
-    sendNet({t:"hello",name:NET.myName});
-    sendTeam();
-    if(NET.role==="host"){
-      sendNet({t:"settings",len:NET.gameLen});
-      netStatus(NET.mode==="match"
-        ?"配對成功！對手已進大廳，雙方組好隊、按準備，就可以開賽。"
-        :"朋友已進房！雙方組好隊、按準備，就可以開賽。","ok");
-      if(NET.inGame)sendSync();
-    }else{
-      netStatus(NET.mode==="match"
-        ?"配對成功！組好你的先發五人，按準備等房主開賽。"
-        :"已連上房主！組好你的先發五人，按準備等房主開賽。","ok");
-      if(NET.inGame)sendNet({t:"syncRequest"});
-    }
-    renderLobby();
-    if(NET.inGame)toast("連線恢復");
-  });
-  conn.on("data",function(m){
-    if(NET.conn!==conn||!m||!m.t)return;
-    handleNet(m);
-  });
-  var onGone=function(){
-    if(NET.conn!==conn)return;
-    var was=NET.connected;
-    NET.connected=false;
-    NET.oppReady=false;
-    /* 配對中連線就斷了（還沒配對成功）：客方換大廳重排，房主繼續等下一位 */
-    if(NET.mode==="match"&&!was&&!NET.inGame&&NET.matching){
-      if(NET.role==="guest"){matchGuestFailed(NET.lobbyId,conn);return}
-      if(NET.role==="host"){
-        NET.conn=null;
-        clearTimeout(NET.hostConnTimer);
-        netStatus("對手連線中斷，繼續配對中…等待下一位玩家。","warn");
-        renderLobby();
-        return;
-      }
-    }
-    if(NET.inGame){
-      netBanner("與 "+NET.oppName+" 的連線中斷，比賽暫停。對方重新連線後會自動同步繼續。");
-      netStatus("比賽中斷線，等待對方重新連線…","err");
-    }else if(was&&NET.mode==="match"&&NET.role==="host"){
-      /* 配對房主的對手離開：還佔著配對大廳，繼續等下一位自動配對 */
-      NET.conn=null;
-      NET.matching=true;
-      NET.matchConfirmed=false;
-      NET.oppTeam=[];
-      netStatus("對手已離開。你還在配對佇列中，下一位玩家加入會自動配對；不想等了就按取消配對。","warn");
-      startMatchWaitTimer();
-      renderLobby();
-      return;
-    }else if(was){
-      netStatus(NET.mode==="match"
-        ?"對手已離開。按自動配對重新找人，或開房間邀請朋友。"
-        :(NET.role==="host"
-          ?"朋友已離開或斷線。房間還在，把房間碼再給他就能重新進房。"
-          :"與房主的連線中斷，請按重新連線。"),"err");
-    }
-    $("reconnectBtn").classList.remove("hidden");
-    renderLobby();
-    /* 客方在比賽中自動重連幾次 */
-    if(NET.role==="guest"&&NET.inGame&&NET.autoRetry<4){
-      NET.autoRetry++;
-      setTimeout(function(){
-        if(NET.connected||NET.role!=="guest")return;
-        if(NET.mode==="match")matchGuestConnect(NET.lobbyId);
-        else joinRoom(NET.code,true);
-      },2500);
-    }
-  };
-  conn.on("close",onGone);
-  conn.on("error",onGone);
-  /* ICE 直接判定失敗時不用等逾時：客方立刻自動重試，房主立刻看到提示 */
-  try{
-    var pc=conn.peerConnection;
-    if(pc&&pc.addEventListener){
-      pc.addEventListener("iceconnectionstatechange",function(){
-        if(NET.conn!==conn||NET.connected)return;
-        if(pc.iceConnectionState!=="failed")return;
-        if(NET.role==="guest"){
-          guestJoinFailed(NET.code,conn);
-        }else if(NET.role==="host"){
-          clearTimeout(NET.hostConnTimer);
-          if(NET.mode==="match"){
-            try{conn.close()}catch(e){}
-            if(NET.conn===conn)NET.conn=null;
-            netStatus("與對手的連線建立失敗（網路擋住直連與中繼）。他那邊會自動重試；你還在配對佇列中，繼續等待下一位玩家。","err");
-            renderLobby();
-          }else{
-            netStatus("朋友的連線建立失敗（網路擋住直連與中繼）：他那邊會自動重試一次，請他保持頁面開啟；若還是進不來，請他換 Wi-Fi 後重新輸入房間碼——房間碼不變，不用重開房。","err");
-            $("reconnectBtn").classList.remove("hidden");
-          }
-        }
-      });
-    }
-  }catch(e){}
 }
 function cleanupNet(keepTeam){
-  if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
-  if(NET.peer){try{NET.peer.destroy()}catch(e){}NET.peer=null}
+  Object.keys(NET.topics).forEach(unsubscribeTopic);
+  stopAnnounce();
+  clearInterval(NET.heartbeatTimer);
+  clearInterval(NET.watchdogTimer);
+  clearInterval(NET.matchWaitTimer);
+  clearTimeout(NET.joinWaitTimer);
+  clearTimeout(NET.pairTimer);
   NET.connected=false;
   NET.role=null;
+  NET.oppId=null;
   NET.oppReady=false;
   NET.oppTeam=[];
   NET.myReady=false;
@@ -3444,12 +4004,11 @@ function cleanupNet(keepTeam){
   NET.mode=null;
   NET.matching=false;
   NET.matchConfirmed=false;
-  NET.lobbyId=null;
-  if(!keepTeam){NET.code=null}
-  clearTimeout(NET.joinTimer);
-  clearTimeout(NET.hostConnTimer);
-  clearInterval(NET.matchWaitTimer);
+  NET.pairingWith=null;
+  NET.matchCode=null;
+  NET.code=null;
 }
+
 
 /* ---------- 訊息處理 ---------- */
 function handleNet(m){
@@ -3464,10 +4023,14 @@ function handleNet(m){
     NET.oppReady=!!m.ready;
     renderLobby();
   }else if(m.t==="full"){
-    if(NET.mode==="match"&&!NET.matchConfirmed&&!NET.inGame){
-      /* 配對大廳裡的人已經配到別人了：換下一個大廳重新排隊 */
-      netStatus("剛好有人先配對成功，正在換配對大廳重新排隊…","warn");
-      rotateMatchLobby();
+    if(NET.mode==="match"&&!NET.inGame){
+      /* 對方已經配到別人了：重新進入配對佇列 */
+      netStatus("剛好有人先配對成功，正在重新配對…","warn");
+      var fullName=NET.myName;
+      cleanupNet(true);
+      NET.myName=fullName;
+      setTimeout(function(){if(!NET.connected&&!NET.role)startMatchmaking()},500+Math.random()*700);
+      renderLobby();
     }else{
       netStatus("這個房間已經有兩位玩家了，換一個房間碼試試。","err");
       cleanupNet(true);
@@ -3527,18 +4090,18 @@ function handleNet(m){
       $("overlay").classList.add("hidden");
       showScreen("online");
     }
-    if(NET.mode==="match"&&NET.role==="host"){
-      /* 對手離開後房主還佔著配對大廳，繼續等下一位自動配對 */
-      if(NET.conn){try{NET.conn.close()}catch(e){}NET.conn=null}
-      NET.matching=true;
-      NET.matchConfirmed=false;
-      NET.oppTeam=[];
-      netStatus(NET.oppName+" 已離開。你還在配對佇列中，下一位玩家加入會自動配對；不想等了就按取消配對。","warn");
-      startMatchWaitTimer();
+    if(NET.mode==="match"&&!NET.inGame){
+      /* 配對對手離開：自動重新進入配對佇列等下一位 */
+      netStatus(NET.oppName+" 已離開，重新配對中…不想等了就按取消配對。","warn");
+      var leaveName=NET.myName;
+      cleanupNet(true);
+      NET.myName=leaveName;
+      setTimeout(function(){if(!NET.connected&&!NET.role)startMatchmaking()},600+Math.random()*800);
     }else if(NET.mode==="match"){
       netStatus(NET.oppName+" 已離開。按自動配對重新找人，或開房間邀請朋友。","warn");
     }else{
-      netStatus(NET.oppName+" 已離開房間。"+(NET.role==="host"?"房間還在，可以再邀朋友進來。":""),"warn");
+      if(NET.role==="host"){NET.oppId=null;NET.oppTeam=[]}
+      netStatus(NET.oppName+" 已離開房間。"+(NET.role==="host"?"房間還在（房間碼 "+NET.code+"），可以再邀朋友進來。":""),"warn");
     }
     renderLobby();
   }
@@ -3712,27 +4275,28 @@ function fallbackCopy(text){
     if(e.key==="Enter")joinRoom($("roomInput").value);
   });
   $("reconnectBtn").addEventListener("click",function(){
-    if(typeof Peer==="undefined"&&NET.retryNet){NET.retryNet();return}
-    if(NET.mode==="match"&&NET.role==="guest"&&NET.inGame&&NET.lobbyId){
-      NET.autoRetry=0;
-      matchGuestConnect(NET.lobbyId);
-    }else if(NET.mode==="match"&&!NET.connected){
+    if(typeof mqtt==="undefined"||!anyBrokerConnected()){
+      if(NET.retryNet){NET.retryNet();return}
+    }
+    if(NET.mode==="match"&&!NET.connected&&!NET.inGame){
       startMatchmaking();
     }else if(NET.role==="host"){
-      if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
+      publishPresence();
       netStatus(NET.mode==="match"
         ?"你還在配對佇列中，等下一位玩家加入。"
         :"房間還在（房間碼 "+NET.code+"），等朋友重新進房。","warn");
-    }else if(NET.code){
-      joinRoom(NET.code,true);
+    }else if(NET.role==="guest"&&NET.code){
+      publishPresence();
+      publishRoom({t:"hello",name:NET.myName});
+      netStatus("正在重新連線到房間 "+NET.code+"…","warn");
+    }else if(NET.retryNet){
+      NET.retryNet();
     }
   });
   $("netBannerBtn").addEventListener("click",function(){
-    if(NET.role==="guest"&&NET.mode==="match"&&NET.lobbyId){
-      NET.autoRetry=0;
-      matchGuestConnect(NET.lobbyId);
-    }else if(NET.role==="guest"&&NET.code)joinRoom(NET.code,true);
-    else if(NET.peer&&NET.peer.disconnected)NET.peer.reconnect();
+    publishPresence();
+    if(NET.role==="guest")publishRoom({t:"syncRequest"});
+    toast("正在重新連線…對方回來後會自動同步");
   });
   $("leaveRoomBtn").addEventListener("click",function(){
     sendNet({t:"leave"});

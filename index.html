@@ -1133,9 +1133,9 @@
   <section id="screen-draft">
     <div class="hero">
       <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
-      <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>（每節 24 次進攻、總分是 NBA 真實量級的 100 分上下），不用每回合手動操作；每個回合都在<b>半場戰術板</b>上演出跑位、傳球、出手、籃板與火鍋。到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防戰術，選之前還能先預覽戰術跑位。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
+      <p>開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊是選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打電腦時比賽會<b>自動模擬算分</b>（每節 24 次進攻、總分是 NBA 真實量級的 100 分上下），不用每回合手動操作；每個回合都在<b>半場戰術板</b>上演出跑位、傳球、出手、籃板與火鍋。到<b>關鍵時刻</b>（末節膠著、氣勢滿格的王牌時刻、落後追分）才跳出來讓你親自選出手球員與攻防戰術，選之前還能先預覽戰術跑位。灌籃、大火鍋、抄截、補扣等<b>精彩好球全場都會跳熱血演出＋精彩回放</b>（後仰跳投、後撤步、飛身灌籃），比賽畫面上方也有「▶ 熱血演出」按鈕，隨時點開看。每一場打完都能賺金幣（贏多輸少，輸了也有），拿去抽卡讓收藏變深。想解任務就去<b>攻略地圖</b>，一隊一隊攻克全 NBA 30 支球隊。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>關鍵進攻防守熱血演出</span><span>精彩回放</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>自動模擬算分</span><span>NBA 量級比分</span><span>戰術板動畫</span><span>籃板與火鍋數據</span><span>關鍵時刻手動操作</span><span>精彩好球熱血演出＋回放</span><span>▶ 熱血演出按鈕隨時看</span><span>每場都能賺金幣</span><span>攻略地圖攻克 30 隊</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -1398,7 +1398,7 @@
         <div class="tacwrap" id="tacWrap">
           <div class="tacspot" id="tacSpot"></div>
           <div class="taclabel" id="tacLabel">戰術板</div>
-          <div class="tacskip hidden" id="tacSkip">點戰術板跳過演出</div>
+          <div class="tacskip hidden" id="tacSkip">點戰術板快進這一幕</div>
           <button type="button" class="tacexec hidden" id="tacExecBtn">執行</button>
           <div class="taclegend"><span><i class="lg-p"></i><span id="tacLegendP">你</span></span><span><i class="lg-c"></i><span id="tacLegendC">對手</span></span></div>
           <svg id="tacSvg" viewBox="0 0 500 400" role="img" aria-label="半場戰術板：雙方球員跑位、傳球與出手動畫">
@@ -1451,6 +1451,7 @@
           <p class="turnhint" id="turnHint"></p>
         </div>
         <div class="minibtns">
+          <button type="button" class="minibtn" id="cineDemoBtn">▶ 熱血演出</button>
           <button type="button" class="minibtn" id="soundBtn2">音效：開</button>
           <button type="button" class="minibtn" id="quitBtn">重新組隊</button>
         </div>
@@ -2869,7 +2870,8 @@ function startGame(playerTeam,cpuTeamFixed,opts){
     campaign:(opts.campaign!=null?opts.campaign:null),
     /* 打電腦/攻略：自動模擬算分，關鍵時刻才手動；即時對戰維持全手動暗選 */
     auto:!opts.online,autoPaused:false,autoTimer:null,autoToken:0,
-    clutchReason:"",acePrompted:false,silent:false,rewardPaid:false
+    clutchReason:"",acePrompted:false,silent:false,rewardPaid:false,
+    cineCount:0,lastCineAt:-999,bestPlay:null
   };
   G.oppLabel=G.online?G.oppName:(G.campaign!=null?G.oppName:"電腦");
   playerTeam.concat(cpuTeam).forEach(function(p){G.stamina[p.id]=100;G.usage[p.id]=0});
@@ -3049,7 +3051,7 @@ function cineReduced(){
   return !!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
 function cineScale(){
-  if(cineReduced())return 0.12;
+  if(cineReduced())return 0.55;
   if(G&&G.auto){
     if(autoSpeed==="fast")return 0.55;
     if(autoSpeed==="slow")return 1.15;
@@ -3061,7 +3063,7 @@ function cineShow(html,cls){
   var c=$("cine");
   c.className=cls||"";
   c.innerHTML='<div class="cine-bg"></div><div class="cine-lines"></div>'+html
-    +((cls||"").indexOf("intro")>=0?"":'<div class="cine-skip">點一下跳過演出</div>');
+    +((cls||"").indexOf("intro")>=0?"":'<div class="cine-skip">點畫面看下一幕 · 點這裡跳過全部</div>');
 }
 function cineHide(){
   var c=$("cine");
@@ -3083,9 +3085,10 @@ function cineWait(ms){
     CINE.resolveWait=finish;
   });
 }
-$("cine").addEventListener("click",function(){
+$("cine").addEventListener("click",function(e){
+  /* 點畫面只快進到下一幕；點下方藥丸才跳過整段，避免誤觸把演出全跳掉 */
+  if(e.target&&e.target.closest&&e.target.closest(".cine-skip"))CINE.skipAll=true;
   if(CINE.resolveWait){
-    CINE.skipAll=true;
     var f=CINE.resolveWait;
     CINE.resolveWait=null;
     f();
@@ -3108,7 +3111,7 @@ function sndBurstGold(){
 }
 /* 關鍵時刻觸發：大字橫幅切入 + 暗角心跳（不擋操作，自動消失） */
 async function cineIntro(reason,sub){
-  if(cineReduced()||(G&&G.silent))return;
+  if(G&&G.silent)return;
   cineShow('<div class="cine-banner"><div class="cb-big">關鍵時刻</div>'
     +'<div class="cb-sub">'+esc(reason)+(sub?"<br>"+esc(sub):"")+'</div></div>',"intro");
   sndHeartbeat();
@@ -3277,10 +3280,23 @@ function dramaticInfo(side,out,ace){
   var buzzer=made&&lastPoss&&preMargin<=0&&postMargin>0;
   var tieShot=made&&lastPoss&&preMargin<0&&postMargin===0;
   var goAhead=made&&finalQ&&G.poss>=total-8&&preMargin<=0&&postMargin>0;
-  var dramatic=!!ace||buzzer||tieShot||goAhead
+  var clutch=!!ace||buzzer||tieShot||goAhead
     ||!!G.clutchReason
     ||(G.online&&isKeyRoundState());
-  return {dramatic:dramatic,buzzer:buzzer,tieShot:tieShot,goAhead:goAhead,ace:!!ace};
+  /* 精彩好球全場觸發（不再只等末節關鍵時刻，否則前面打很久都看不到演出）：
+     大火鍋、抄截、進攻籃板補扣、切入灌籃、打三分；用間隔節流避免太頻繁。
+     開賽後若還沒演過，第 9 個回合起第一顆進球就先演一次，讓玩家馬上看到。 */
+  var globalPoss=(G.ot?G.totalQuarters*total:(G.quarter-1)*total)+G.poss;
+  var shooter=out.shooter||{};
+  var spectacular=(!!out.blocker&&!made)||!!out.stealer
+    ||out.event==="orb-make"||out.event==="andone"
+    ||(made&&(out.shotMove==="drive"||out.shotMove==="cut")
+        &&(POS_ORDER[shooter.pos]>=4||shooter.off>=90));
+  var sinceCine=globalPoss-(G.lastCineAt==null?-999:G.lastCineAt);
+  var highlight=!clutch&&spectacular&&sinceCine>=16;
+  var early=!clutch&&!highlight&&!(G.cineCount>0)&&globalPoss>=8&&made;
+  return {dramatic:clutch||highlight||early,clutch:clutch,highlight:highlight||early,
+    buzzer:buzzer,tieShot:tieShot,goAhead:goAhead,ace:!!ace,globalPoss:globalPoss};
 }
 /* ===================== 半場戰術板動畫 =====================
    SVG 半場：雙方 5 人圓點（位置+背號），依進攻戰術跑位、
@@ -3817,10 +3833,7 @@ function tacAnimate(ctx,duration,endT){
   });
 }
 $("tacWrap").addEventListener("click",function(){
-  if(TAC.dramatic&&!TAC.skip){
-    CINE.skipAll=true;
-    TAC.skip=true;
-  }
+  if(TAC.dramatic&&!TAC.skip)TAC.skip=true; /* 只快進戰術板，後面的動作演出與回放照播 */
 });
 var tacExecFn=null;
 function showTacExec(label,fn){
@@ -4019,7 +4032,7 @@ function renderTurnPanel(){
       var preview=G.selShooter||G.pTeam[0];
       renderStage(preview,"你的進攻",bestMatchup(G.cTeam,preview),G.oppLabel+"防守","p");
       $("turnTitle").textContent="自動模擬中 · 你的進攻";
-      $("turnHint").textContent="系統自動選出手球員與進攻方式並計算比分，你只要看播報。到關鍵時刻會跳出來讓你手動操作。";
+      $("turnHint").textContent="系統自動選出手球員與進攻方式並計算比分，你只要看播報。灌籃、火鍋、抄截等精彩好球會跳熱血演出＋回放（也可按上方「▶ 熱血演出」隨時看），到關鍵時刻換你手動操作。";
     }else{
       renderStage(G.selDefender||G.pTeam[0],"你的防守",G.cpuAttacker,G.oppLabel+"進攻","c");
       $("turnTitle").textContent="自動模擬中 · "+G.oppLabel+"進攻";
@@ -4429,14 +4442,25 @@ async function animatePossession(side,attacker,move,defender,schemeKey,out,ace){
   var info=dramaticInfo(side,out,ace);
   var factor=G.auto?AUTO_SPEEDS[autoSpeed].factor:1;
   var game=G;
+  var play=null;
   if(info.dramatic){
-    /* 關鍵回合完整演出：卡面切入 → 慢動作戰術板 → 動作演出 → 精彩回放。
-       點按任一階段跳過整段；速度設定（快）會縮短演出。 */
+    /* 完整演出：卡面切入 → 慢動作戰術板 → 動作演出 → 精彩回放。
+       點畫面快進下一幕、點下方藥丸跳過全部；速度設定（快）會縮短演出。 */
     CINE.skipAll=false;
+    G.cineCount=(G.cineCount||0)+1;
+    G.lastCineAt=info.globalPoss;
+    play=pickAction(side,attacker,move,defender,out,info);
+    recordBestPlay(play);
     $("stage").classList.add("clutch-mode");
     var featured,kicker,kickerCls="",fromRight=false;
     if(info.ace){
       featured=attacker;kicker="王牌時刻";kickerCls="ace";fromRight=side==="c";
+    }else if(info.highlight){
+      featured=play.hero;
+      kicker=play.tpl==="block"?"大火鍋":play.tpl==="steal"?"抄截快攻"
+        :(play.tpl==="dunk"||play.tpl==="putback")?"飛身灌籃":"精彩好球";
+      if(play.tpl==="block"||play.tpl==="steal")kickerCls="def";
+      fromRight=G.cTeam.indexOf(featured)>=0;
     }else if(side==="p"){
       featured=attacker;kicker="關鍵進攻";
     }else{
@@ -4481,8 +4505,6 @@ async function animatePossession(side,attacker,move,defender,schemeKey,out,ace){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
   });
   if(info.dramatic){
-    var play=pickAction(side,attacker,move,defender,out,info);
-    recordBestPlay(play);
     if(play.cls!=="bad")momBurn("p");
     await cineAction(play,false,1180*cineScale());
     if(G!==game)return;
@@ -4581,6 +4603,8 @@ function runAutoPossession(silent){
 function silentPossession(side,attacker,move,defender,schemeKey,ace){
   var out=resolvePossession(side,attacker,move,defender,schemeKey,ace);
   if(out.points>0)G.score[side]+=out.points;
+  /* 快轉不播動畫，但仍記錄本場最佳好球，結算時可按「重看本場最佳好球」回放 */
+  recordBestPlay(pickAction(side,attacker,move,defender,out,dramaticInfo(side,out,ace)));
   G.lastEventSide=(out.event==="steal"||out.event==="dreb"||out.event==="block")?(side==="p"?"c":"p"):"";
   out.lines.forEach(function(line){
     addLog(out.points>0?(side==="p"?"good":"bad"):(side==="p"?"bad":"good"),line);
@@ -4883,6 +4907,41 @@ $("quitBtn").addEventListener("click",function(){
     toast("已離開攻略戰（未打完不算攻克，也不發金幣）");
   }else backToDraft();
 });
+/* 「▶ 熱血演出」：隨時點開看完整演出（輪播灌籃/後仰/後撤步/大火鍋/抄截＋回放），
+   不影響比分與回合；自動模擬會先暫停、演完自動繼續。 */
+var cineDemoIdx=0;
+async function playCineDemo(){
+  if(!G){toast("先開一場比賽，就能看熱血演出");return}
+  if(G.phase==="anim"){toast("這一回合正在演出，等它演完再按");return}
+  if(!$("cine").classList.contains("hidden"))return;
+  var templates=["dunk","fadeaway","stepback","block","steal","putback"];
+  var tpl=templates[cineDemoIdx++%templates.length];
+  var myBest=G.pTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+  var myDef=G.pTeam.slice().sort(function(a,b){return b.def-a.def})[0];
+  var oppBest=G.cTeam.slice().sort(function(a,b){return b.ovr-a.ovr})[0];
+  var oppDef=G.cTeam.slice().sort(function(a,b){return b.def-a.def})[0];
+  var isDef=tpl==="block"||tpl==="steal";
+  var words={dunk:"灌籃！",fadeaway:"命中！",stepback:"三分命中！",block:"大火鍋！",steal:"抄截！",putback:"補扣！"};
+  var play={tpl:tpl,label:ACTION_LABEL[tpl],word:words[tpl],cls:"gold",
+    atk:isDef?oppBest:myBest,def:isDef?myDef:oppDef,hero:isDef?myDef:myBest,
+    atkPose:(tpl==="dunk"||tpl==="putback")?"playoff":(tpl==="steal")?"rise":"allstar",
+    defPose:"classic",made:!isDef,highlight:true,points:tpl==="stepback"?3:2,priority:68,
+    scoreText:"你 "+G.score.p+" : "+G.score.c+" "+G.oppLabel+"　熱血演出預覽"};
+  var wasAuto=G.auto&&!G.autoPaused&&!G.clutchReason
+    &&(G.phase==="attack"||G.phase==="defend");
+  if(wasAuto)cancelAutoTimer();
+  var game=G;
+  CINE.skipAll=false;
+  await cineCutIn(play.hero,isDef?"關鍵防守":"精彩好球",isDef?"def":"",
+    ACTION_LABEL[tpl]+" · "+play.hero.skill+"\n點畫面看下一幕，點下方藥丸跳過全部",
+    false,false,700);
+  if(G!==game)return;
+  await cineAction(play,false,1250);
+  if(G!==game)return;
+  if(!CINE.skipAll)await cineAction(play,true,1150,"精彩回放 · "+play.label);
+  if(G===game&&wasAuto&&!G.autoPaused&&!G.clutchReason)scheduleAuto();
+}
+$("cineDemoBtn").addEventListener("click",function(){playCineDemo()});
 $("soundBtn2").addEventListener("click",function(){
   soundOn=!soundOn;
   this.textContent="音效："+(soundOn?"開":"關");

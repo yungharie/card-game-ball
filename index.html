@@ -674,6 +674,72 @@
     background:#7a2d05;color:#ffe9d6;border:1.5px solid #ffb25e;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
   }
   .netbanner button{border:0;background:#fff;color:#7a2d05;font-weight:900;border-radius:10px;padding:8px 16px;min-height:40px}
+  /* ---------- 隨機選秀（每個位置 3 選 1，只能用已擁有的卡） ---------- */
+  .draftpanel{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow)}
+  .drafthead{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between}
+  .drafttitle{margin:0;font-size:clamp(20px,4vw,26px);font-weight:900}
+  .drafttitle .hl{color:var(--accent)}
+  .draftown{font-size:13px;font-weight:900;color:var(--muted)}
+  .draftown b{color:var(--accent)}
+  .draftsub{margin:6px 0 0;color:var(--muted);font-size:13.5px;font-weight:700;line-height:1.65}
+  .draftsteps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin-top:13px}
+  .dstep{border:1.5px solid var(--line);background:var(--surface2);border-radius:11px;padding:7px 8px;min-width:0;text-align:center}
+  .dstep .dp{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:16px;letter-spacing:.08em;color:var(--muted);line-height:1.1}
+  .dstep .dn{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .dstep.current{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 1px var(--accent)}
+  .dstep.current .dp{color:var(--accent)}
+  .dstep.current .dn{color:var(--ink)}
+  .dstep.done{border-color:var(--good)}
+  .dstep.done .dp{color:var(--good)}
+  .dstep.done .dn{color:var(--ink)}
+  .offers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+  .offer{display:flex;flex-direction:column;gap:8px;min-width:0}
+  .offer .pickbtn{width:100%;border:1.5px solid var(--accent);background:var(--surface);color:var(--accent);
+    font-weight:900;font-size:15px;border-radius:12px;padding:10px 8px;min-height:46px}
+  .offer .pickbtn:hover{background:var(--accent);color:#fff}
+  .offer .pickbtn small{display:block;font-size:11.5px;font-weight:800;opacity:.85}
+  .draftdone{margin-top:14px;background:var(--surface2);border:1.5px solid var(--good);border-radius:14px;padding:14px 16px;
+    font-weight:800;font-size:14.5px;line-height:1.8}
+  .draftdone b{color:var(--good)}
+  .starterlist{margin-top:13px;font-size:13px;font-weight:700;color:var(--muted);line-height:1.7}
+  .starterlist summary{cursor:pointer;font-weight:900;color:var(--ink);min-height:2.25rem;display:flex;align-items:center}
+  .owntag{flex:none;border-radius:999px;padding:1px 8px;font-size:10.5px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+  .owntag.yes{background:var(--good);color:#fff}
+  .owntag.no{background:var(--surface2);color:var(--muted);border:1px solid var(--line)}
+  @media(max-width:640px){
+    .hero{padding:16px 16px 14px}
+    .hero h1{font-size:25px}
+    .hero p{font-size:13px;line-height:1.55}
+    .hero .rules{display:none}
+    .modetabs{gap:6px}
+    .modetabs .mtab{padding:7px 14px;font-size:13.5px;min-height:40px}
+    .coinpill{padding:6px 13px;font-size:13px}
+    .tray{padding:9px 10px}
+    .slot{min-height:42px;padding:4px 5px}
+    .trayrow{margin-top:7px;gap:7px 10px}
+    .capwrap{flex:1 1 150px;min-width:140px}
+    .synergy{display:none}
+    .traybtns .btn{padding:8px 13px;min-height:42px;font-size:13.5px}
+    .traybtns .btn.primary{padding:8px 18px;font-size:15px}
+    .trayhint{font-size:11.5px}
+    .draftpanel{padding:13px 11px}
+    .offers{gap:7px}
+    .offers .pcard .ovr{font-size:21px;padding:3px 6px 2px;border-radius:8px}
+    .offers .pcard .toprow{padding:6px 6px}
+    .offers .pcard .yearbadge{font-size:11px;padding:1px 5px}
+    .offers .pcard .posbadge{font-size:10px;padding:1px 5px}
+    .offers .pcard .editionbadge,.offers .pcard .posetag,.offers .pcard .raritytag,
+    .offers .pcard .seriestag,.offers .pcard .teamtag,.offers .pcard .en{display:none}
+    .offers .pcard .body{padding:6px 7px 7px}
+    .offers .pcard .nm{font-size:13px}
+    .offers .pcard .salary{font-size:10px}
+    .offers .pcard .salary b{font-size:15px}
+    .offers .pcard .countbadge{top:44px;left:6px;font-size:10px;padding:1px 7px}
+    .offers .pcard .rcshield{left:6px;top:44px;width:30px;height:33px;font-size:14px;padding-top:5px}
+    .offer .pickbtn{font-size:13.5px;padding:8px 4px}
+    .dstep{padding:6px 3px}
+    .dstep .dn{font-size:11px}
+  }
   @media(max-width:640px){
     .cardmodal{padding:18px 16px}
     .cd-layout{flex-direction:column;align-items:center}
@@ -686,7 +752,7 @@
 <body>
 <main class="wrap">
   <nav class="modetabs" id="modeTabs" aria-label="遊戲模式">
-    <button type="button" class="mtab on" data-screen="draft">組隊對戰</button>
+    <button type="button" class="mtab on" data-screen="draft">隨機選秀</button>
     <button type="button" class="mtab" data-screen="gacha">抽卡模式</button>
     <button type="button" class="mtab" data-screen="collection">收藏冊 <span id="tabCollectCount"></span></button>
     <button type="button" class="mtab" data-screen="online">即時對戰</button>
@@ -696,15 +762,29 @@
   <!-- ================= DRAFT ================= -->
   <section id="screen-draft">
     <div class="hero">
-      <h1>組你的<span class="hl">先發五人</span>，打爆電腦</h1>
-      <p>卡池深達 <b>1248 張</b>：156 位球星每人 8 種版本——新秀卡、崛起、全明星、經典對決、季後賽英雄、告別球季到金閃平行版，從 1990 年排到 2026 年。其中 <b>51 位是名人堂成員</b>（卡面有金色「名人堂」標籤，篩選列也能只看名人堂），其餘是準名人堂傳奇與現役球星，伊塞亞·湯瑪斯、培頓、基德、羅德曼、穆湯波、皮爾斯、雷·艾倫、保羅·喬治、弗拉格全都入列。比照 Topps 的做法，每個版本都是<b>不同動作的照片＋不同的卡面設計</b>：新秀卡是年輕時的樣子配 RC 盾牌，全明星是跳投、經典對決是防守對位、季後賽英雄是關鍵時刻、金閃平行版是金色折射框。在薪資上限內挑 5 張組隊（同一位球員只能上一張），或先去抽卡模式開包收藏。點任一張卡會放大顯示整張卡面與數值、技能，確認後再加入先發。</p>
+      <h1>隨機選秀，組你的<span class="hl">先發五人</span>打爆電腦</h1>
+      <p>不再開放全球員自由挑選：開局只擁有 <b>13 張起始卡</b>（PG／SG／SF 各 3 張、PF／C 各 2 張），卡池共 1,248 張，其餘球員靠<b>抽卡</b>進收藏才能上場。組隊改成選秀制：PG、SG、SF、PF、C 每個位置從你<b>已擁有的卡</b>隨機給 <b>3 張選 1 張</b>（同一球員只能上一張，薪資上限 130）。打贏電腦賺金幣再抽卡，收藏越深、選秀好牌越多。點候選卡可先看數值與技能。</p>
       <div class="rules">
-        <span>1990–2026 共 1248 張</span><span>156 位球星 × 8 版本</span><span>名人堂成員 51 位</span><span>每版不同動作＋不同卡面</span><span>薪資上限 102（收藏組隊 130）</span><span>點卡看數值與技能</span><span>選 5 人</span><span>回合制攻防</span>
+        <span>起始擁有 13 張</span><span>每位置隨機 3 選 1</span><span>只能用已擁有的卡</span><span>抽卡解鎖其餘球員</span><span>薪資上限 130</span><span>同一球員只能上一張</span><span>回合制攻防</span>
       </div>
     </div>
 
+    <div class="draftpanel" id="draftPanel">
+      <div class="drafthead">
+        <h2 class="drafttitle" id="draftTitle">隨機選秀</h2>
+        <span class="draftown" id="draftOwn"></span>
+      </div>
+      <p class="draftsub" id="draftSub"></p>
+      <div class="draftsteps" id="draftSteps"></div>
+      <div id="offerArea"></div>
+      <details class="starterlist">
+        <summary>起始 13 張名單（開局就擁有）</summary>
+        PG：馬克西、懷特、鄧恩　·　SG：貝恩、里夫斯、卡魯索　·　SF：華格納、布里吉斯、阿努諾比　·　PF：戈登、八村壘　·　C：霍姆葛倫、戈貝爾。其他球員都要抽卡抽到才會進收藏、才能在選秀出現。
+      </details>
+    </div>
+
     <div class="controls">
-      <div class="ctl">
+      <div class="ctl" id="diffCtl">
         <label>電腦難度</label>
         <div class="seg" id="diffSeg" role="group" aria-label="電腦難度">
           <button type="button" data-diff="rookie">新秀<small>輕鬆練手</small></button>
@@ -712,18 +792,11 @@
           <button type="button" data-diff="allstar">全明星<small>電腦更強更聰明</small></button>
         </div>
       </div>
-      <div class="ctl">
+      <div class="ctl" id="lenCtl">
         <label>賽制</label>
         <div class="seg" id="lenSeg" role="group" aria-label="賽制">
           <button type="button" data-len="2">快速賽<small>2 節</small></button>
           <button type="button" data-len="4" class="on">標準賽<small>4 節</small></button>
-        </div>
-      </div>
-      <div class="ctl">
-        <label>卡池來源</label>
-        <div class="seg" id="sourceSeg" role="group" aria-label="卡池來源">
-          <button type="button" data-source="all" class="on">全部球員</button>
-          <button type="button" data-source="collection">我的收藏</button>
         </div>
       </div>
       <div class="ctl">
@@ -735,40 +808,18 @@
       </div>
     </div>
 
-    <div class="searchrow">
-      <input type="search" id="draftSearch" placeholder="搜尋球員、球隊、年份、版本或動作（例：喬丹、1996、新秀、灌籃、名人堂）" aria-label="搜尋球員卡">
-      <select id="raritySel" aria-label="依稀有度篩選">
-        <option value="ALL">全部稀有度</option>
-        <option value="legend">傳奇金卡</option>
-        <option value="star">明星閃卡</option>
-        <option value="elite">菁英卡</option>
-        <option value="pro">職業卡</option>
-      </select>
-      <select id="sortSel" aria-label="排序方式">
-        <option value="ovr">OVR 高→低</option>
-        <option value="yearAsc">年份 舊→新</option>
-        <option value="yearDesc">年份 新→舊</option>
-        <option value="costAsc">薪資 低→高</option>
-      </select>
-    </div>
-    <div class="filters" id="posFilters" role="group" aria-label="依位置篩選"></div>
-    <div class="filters" id="eraFilters" role="group" aria-label="依年代篩選" style="margin-top:-4px"></div>
-    <p class="gridcount" id="gridCount"></p>
-    <div class="grid" id="cardGrid"></div>
-    <div class="loadmore" id="gridLoadMore"></div>
-
     <div class="tray" id="tray">
       <div class="slots" id="slots"></div>
       <div class="trayrow">
         <div class="capwrap">
-          <div class="caplabel"><span>薪資 <b id="capNow">0</b> / <b id="capMax">102</b></span><span>團隊戰力 <b id="teamOvr">—</b></span></div>
+          <div class="caplabel"><span>薪資 <b id="capNow">0</b> / <b id="capMax">130</b></span><span>團隊戰力 <b id="teamOvr">—</b></span></div>
           <div class="capbar"><div class="capfill" id="capFill"></div></div>
           <div class="synergy" id="synergyBox">湊齊不同位置、射手或防守悍將可以觸發團隊加成。</div>
         </div>
         <div class="traybtns">
-          <button type="button" class="btn" id="autoBtn">一鍵組隊</button>
-          <button type="button" class="btn" id="clearBtn">清空</button>
-          <button type="button" class="btn hidden" id="onlineTeamBtn">用這隊打即時對戰</button>
+          <button type="button" class="btn" id="restartDraftBtn">重新選秀</button>
+          <button type="button" class="btn" id="trayGachaBtn">去抽卡</button>
+          <button type="button" class="btn hidden" id="onlineTeamBtn">用這隊回大廳</button>
           <button type="button" class="btn primary" id="startBtn">開賽</button>
         </div>
         <div class="trayhint" id="trayHint" role="status"></div>
@@ -780,7 +831,7 @@
   <section id="screen-gacha" class="hidden">
     <div class="hero">
       <h1>抽卡<span class="hl">開包</span>，收藏你的傳奇</h1>
-      <p>卡池共 <b>1248 張</b>：156 位球星每人 8 種版本，其中 51 位是名人堂成員。從 1990-91 球季的魔術強森、大鳥柏德、伊塞亞·湯瑪斯，新秀卡、經典對決、季後賽英雄，一路到 2026-27 現役球星與金閃平行版。每個版本都是不同動作的照片與不同的卡面設計，像開真的 Topps 卡包一樣。抽到的卡會進收藏冊，可以用收藏組隊打電腦；打贏比賽還能賺金幣回來再抽。翻開卡片後點它，可以放大看整張卡面、數值與技能。</p>
+      <p>卡池共 <b>1248 張</b>：156 位球星每人 8 種版本，其中 51 位是名人堂成員。從 1990-91 球季的魔術強森、大鳥柏德、伊塞亞·湯瑪斯，新秀卡、經典對決、季後賽英雄，一路到 2026-27 現役球星與金閃平行版。每個版本都是不同動作的照片與不同的卡面設計，像開真的 Topps 卡包一樣。你開局只有 13 張起始卡，抽到的卡會進收藏冊，之後隨機選秀時才有機會出現在候選名單；打贏比賽還能賺金幣回來再抽。翻開卡片後點它，可以放大看整張卡面、數值與技能。</p>
       <div class="rules">
         <span>共 1248 張</span><span>名人堂 51 位</span><span>傳奇金卡 3%</span><span>明星閃卡 12%</span><span>五連／十連保底菁英卡</span><span>30 抽保底傳奇金卡</span>
       </div>
@@ -807,7 +858,7 @@
         <div class="traybtns">
           <button type="button" class="btn" id="flipAllBtn">全部翻開</button>
           <button type="button" class="btn" id="goCollectBtn">看收藏冊</button>
-          <button type="button" class="btn primary" id="goTeamBtn">用收藏組隊</button>
+          <button type="button" class="btn primary" id="goTeamBtn">隨機選秀組隊</button>
         </div>
       </div>
       <p class="gridcount" id="revealSummary"></p>
@@ -819,25 +870,25 @@
   <section id="screen-collection" class="hidden">
     <div class="hero">
       <h1>收藏冊<span class="hl" id="collectTitleCount"></span></h1>
-      <p>1248 張球員卡依年份從 1990 年排到 2026 年：156 位球星每人 8 種版本，其中 51 位是名人堂成員（金色標籤），每版都是不同動作的照片與不同的卡面設計（新秀 RC 盾牌、全明星星點框、季後賽金框、告別版復古米邊、金閃折射框）。還沒抽到的卡是灰色的，抽到後照片就會亮起來；重複抽到的卡會自動換成金幣返還。集齊同一位球員的 8 個版本是終極挑戰。點任一張卡可以放大看整張卡面、數值與技能，還沒抽到的只會看到剪影。</p>
+      <p>1248 張球員卡依年份從 1990 年排到 2026 年：156 位球星每人 8 種版本，其中 51 位是名人堂成員（金色標籤），每版都是不同動作的照片與不同的卡面設計（新秀 RC 盾牌、全明星星點框、季後賽金框、告別版復古米邊、金閃折射框）。開局的 13 張起始卡已經是你的；還沒抽到的卡是灰色的、標著「未擁有」，不能在選秀上場，抽到後照片就會亮起來並標上「已擁有」；重複抽到的卡會自動換成金幣返還。集齊同一位球員的 8 個版本是終極挑戰。點任一張卡可以放大看整張卡面、數值與技能，還沒抽到的只會看到剪影。</p>
       <div class="rules"><span>共 1248 張</span><span>名人堂成員 51 位</span><span>1990s 傳奇</span><span>2000s 黃金世代</span><span>2010s 球星</span><span>2020s 現役</span></div>
     </div>
     <div class="collecthead">
       <div class="prog">
-        <div class="caplabel"><span>收藏進度 <b id="collectProgText">0 / 1248</b></span><span id="collectPct">0%</span></div>
+        <div class="caplabel"><span>收藏進度 <b id="collectProgText">13 / 1248</b></span><span id="collectPct">1%</span></div>
         <div class="capbar"><div class="capfill" id="collectProgFill" style="width:0%"></div></div>
       </div>
       <div class="traybtns">
         <button type="button" class="btn" id="collectDrawBtn">去抽卡</button>
-        <button type="button" class="btn primary" id="collectTeamBtn">用收藏組隊</button>
+        <button type="button" class="btn primary" id="collectTeamBtn">隨機選秀組隊</button>
       </div>
     </div>
     <div class="searchrow">
       <input type="search" id="collectSearch" placeholder="搜尋收藏：球員、球隊、年份、版本或名人堂" aria-label="搜尋收藏冊">
       <select id="collectOwnedSel" aria-label="依收藏狀態篩選">
         <option value="ALL">全部卡片</option>
-        <option value="owned">只看已收藏</option>
-        <option value="missing">只看未收藏</option>
+        <option value="owned">只看已擁有</option>
+        <option value="missing">只看未擁有</option>
       </select>
     </div>
     <div class="filters" id="collectEraFilters" role="group" aria-label="收藏冊依年代篩選"></div>
@@ -851,9 +902,9 @@
   <section id="screen-online" class="hidden">
     <div class="hero">
       <h1>即時對戰：<span class="hl">開房間</span>，朋友進來同步打</h1>
-      <p>你開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自組好先發五人、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
+      <p>你開房間拿到房間碼，把這一頁分享給朋友、再把房間碼給他（或在分享連結後面加上 <b>?room=房間碼</b>，他點開就會自動進房）。兩個人各自用自己擁有的卡隨機選秀（每個位置 3 選 1；開局只有 13 張起始卡，其餘靠抽卡解鎖）、按下準備，房主開賽後每一回合雙方<b>同時暗選</b>：進攻方選出手球員與進攻方式，防守方選防守者與防守策略，兩邊都送出後立刻揭曉結果，比分、體力、氣勢即時同步。連線是瀏覽器對瀏覽器的點對點連線（WebRTC），兩個人都要保持頁面開啟。</p>
       <div class="rules">
-        <span>1. 開房間拿房間碼</span><span>2. 朋友輸入房間碼進房</span><span>3. 各自組隊按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
+        <span>1. 開房間拿房間碼</span><span>2. 朋友輸入房間碼進房</span><span>3. 各自隨機選秀按準備</span><span>4. 同時暗選攻防</span><span>薪資上限 130</span>
       </div>
     </div>
 
@@ -899,8 +950,7 @@
         <div class="lobbyrow" id="myTeamRow"></div>
         <p class="turnhint" id="myTeamInfo"></p>
         <div class="netbtns">
-          <button type="button" class="btn" id="netAutoBtn">一鍵組隊</button>
-          <button type="button" class="btn" id="netDraftBtn">手動組隊</button>
+          <button type="button" class="btn" id="netDraftBtn">隨機選秀組隊</button>
           <button type="button" class="btn primary" id="readyBtn">準備好了</button>
         </div>
 
@@ -1391,8 +1441,8 @@ PLAYERS.forEach(function(p){if(HOF_NAMES[p.name])p.hof=true});
   });
 })();
 var POS_ORDER={PG:1,SG:2,SF:3,PF:4,C:5};
-var CAP=102;
-function capLimit(){return sourceMode==="collection"?130:CAP}
+var CAP=130;
+function capLimit(){return CAP}
 var MOVES={
   drive:{label:"突破上籃",pts:2,base:.585,stam:13,foul:.15,to:.05,desc:"殺進禁區終結，容易製造犯規，但怕護框高手。"},
   mid:{label:"中距離",pts:2,base:.465,stam:8,foul:.06,to:.035,desc:"穩定的跳投選擇，體力消耗最低。"},
@@ -1463,6 +1513,19 @@ function sndBuzzer(){beep(196,.7,"sawtooth",.1)}
 
 /* ===================== gacha + collection ===================== */
 var coins=5000, collection={}, totalPulls=0, pity=0;
+/* 起始 13 張：位置齊全、強度中等（PG/SG/SF 各 3、PF/C 各 2），其餘球員靠抽卡解鎖 */
+var STARTER_NAMES=[
+  "Tyrese Maxey","Derrick White","Kris Dunn",
+  "Desmond Bane","Austin Reaves","Alex Caruso",
+  "Franz Wagner","Mikal Bridges","OG Anunoby",
+  "Aaron Gordon","Rui Hachimura",
+  "Chet Holmgren","Rudy Gobert"
+];
+STARTER_NAMES.forEach(function(n){
+  var card=PLAYERS.filter(function(x){return x.name===n&&x.edKey==="base"})[0];
+  if(card)collection[card.id]=1;
+});
+function ownedCards(){return PLAYERS.filter(function(p){return collection[p.id]})}
 var packType="all", collectEra="ALL", lastPull=[], flippedCount=0;
 var PACKS={
   all:{name:"全年代包",years:"1990–2026",one:100,five:450,ten:850,
@@ -1501,23 +1564,18 @@ function showScreen(name){
   });
   if(name==="collection")renderCollection();
   if(name==="gacha")renderGachaInfo();
-  if(name==="draft")renderDraft();
+  if(name==="draft"){
+    draftContext=(typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame)?"online":"cpu";
+    renderDraft();
+  }
   if(name==="online")renderLobby();
   window.scrollTo({top:0});
 }
 function useCollectionTeam(){
-  if(ownedCount()<5){
-    toast("收藏還不到 5 張（目前 "+ownedCount()+" 張），先抽幾包再組隊");
-    showScreen("gacha");
-    return;
-  }
-  sourceMode="collection";
-  Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(x){
-    x.classList.toggle("on",x.getAttribute("data-source")==="collection");
-  });
-  picked=picked.filter(function(p){return collection[p.id]});
+  var ctx=(typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame)?"online":"cpu";
+  startDraft(ctx);
   showScreen("draft");
-  if(picked.length<5)autoTeam();
+  toast("隨機選秀開始：每個位置從你擁有的卡抽 3 張選 1 張");
 }
 function renderPacks(){
   $("packGrid").innerHTML=Object.keys(PACKS).map(function(k){
@@ -1678,18 +1736,18 @@ function renderCollection(){
       return true;
     }).slice().sort(function(a,b){return a.yearStart-b.yearStart||b.ovr-a.ovr});
   var shown=Math.min(collectLimit,list.length);
-  $("collectCount").textContent="符合 "+list.length+" 張，已顯示 "+shown+" 張（依年份由舊到新）· 點卡片看數值與技能";
+  $("collectCount").textContent="已擁有 "+owned+" 張、未擁有 "+(total-owned)+" 張 · 符合 "+list.length+" 張，已顯示 "+shown+" 張（依年份由舊到新）· 只有已擁有的卡能在選秀上場，點卡片看數值與技能";
   $("collectGrid").innerHTML=list.length?list.slice(0,shown).map(function(p){
     var count=collection[p.id]||0;
     if(!count){
       return '<button type="button" class="pcard-wrap" data-collect-view="'+esc(p.id)+'" '
         +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看未收藏卡片 '+esc(p.year)+' '+esc(p.edition||"")+'">'
-        +cardHTML(p,"",{locked:true})+'</button>';
+        +cardHTML(p,"",{locked:true,own:false})+'</button>';
     }
     var isPicked=picked.indexOf(p)>=0;
     return '<button type="button" class="pcard-wrap" data-collect-pick="'+esc(p.id)+'" aria-pressed="'+isPicked+'" '
       +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看 '+esc(p.year)+' '+esc(p.cn)+' 的數值與技能">'
-      +cardHTML(p,isPicked?"picked":"",{count:count})+'</button>';
+      +cardHTML(p,isPicked?"picked":"",{count:count,own:true})+'</button>';
   }).join(""):'<div class="emptybox">找不到符合的卡，換個關鍵字或篩選看看。</div>';
   $("collectLoadMore").innerHTML=list.length>shown
     ? '<button type="button" class="btn" id="collectMoreBtn">載入更多（還有 '+(list.length-shown)+' 張）</button>'
@@ -1754,11 +1812,14 @@ function renderCollection(){
   updateCoins();
 })();
 
-/* ===================== draft state ===================== */
-var picked=[];               // player objects
-var difficulty="starter", gameLen=4, posFilter="ALL", eraFilter="ALL", sourceMode="all";
-var draftQuery="", rarityFilter="ALL", sortMode="ovr", gridLimit=48;
+/* ===================== draft state：隨機選秀（只能用已擁有的卡） ===================== */
+var picked=[];               // 已選入先發的卡，依 PG/SG/SF/PF/C 順序
+var difficulty="starter", gameLen=4;
 var collectQuery="", collectOwned="ALL", collectLimit=48;
+var DRAFT_POS=["PG","SG","SF","PF","C"];
+var POS_CN={PG:"控球後衛",SG:"得分後衛",SF:"小前鋒",PF:"大前鋒",C:"中鋒"};
+var draftContext="cpu";      // "cpu" 打電腦 / "online" 即時對戰大廳
+var draftStep=0, draftOffers=[], draftDone=false;
 function matchesQuery(p,q){
   if(!q)return true;
   q=q.trim().toLowerCase();
@@ -1773,8 +1834,6 @@ function matchesQuery(p,q){
     ||p.pos.toLowerCase()===q
     ||(p.hof&&("名人堂".indexOf(q)>=0||q.indexOf("名人堂")>=0||q==="hof"));
 }
-var DEFAULT_TEAM=["Stephen Curry","Anthony Edwards","Franz Wagner","Aaron Gordon","Rudy Gobert"];
-picked=DEFAULT_TEAM.map(function(n){return PLAYERS.filter(function(p){return p.name===n})[0]});
 
 var SERIES_TAG={base:"Flagship",origin:"Rookie Card",rise:"Stadium Rising",allstar:"All-Star",
   classic:"Classic Matchup",playoff:"Playoff Hero",late:"Heritage",parallel:"Gold Refractor"};
@@ -1805,7 +1864,9 @@ function cardHTML(p,extraClass,opts){
     +(count>1?'<div class="countbadge">持有 x'+count+'</div>':"")
     +'</div>'
     +'<div class="body">'
-    +'<div class="seriesrow"><span class="seriestag">'+(ed==="origin"&&!p.rc?"90s Classic":(SERIES_TAG[ed]||""))+'</span>'+(p.hof?'<span class="hoftag">名人堂</span>':"")+'<span class="teamtag">'+p.team+'</span></div>'
+    +'<div class="seriesrow"><span class="seriestag">'+(ed==="origin"&&!p.rc?"90s Classic":(SERIES_TAG[ed]||""))+'</span>'+(p.hof?'<span class="hoftag">名人堂</span>':"")
+    +(opts.own===true?'<span class="owntag yes">已擁有</span>':opts.own===false?'<span class="owntag no">未擁有</span>':"")
+    +'<span class="teamtag">'+p.team+'</span></div>'
     +'<div class="namerow"><span class="nm">'+(locked?"？？？":esc(p.cn))+'</span>'
     +(locked?"":'<span class="salary">薪資 <b>'+p.cost+'</b></span>')+'</div>'
     +'<div class="en">'+(locked?"尚未收藏":esc(p.name)+' · #'+p.num)+'</div>'
@@ -1824,7 +1885,7 @@ function openCardDetail(p,mode){
   var locked=(mode==="locked");
   var owned=collection[p.id]||0;
   var isPicked=picked.indexOf(p)>=0;
-  var canPick=(mode==="draft"||mode==="collection");
+  var canPick=(mode==="draftpick");
   var chips=[p.year,p.pos+" · "+p.team,"背號 #"+p.num,rarity(p)[1],esc(p.edition||""),esc(p.pose||"")];
   if(p.hof)chips.push("名人堂成員");
   if(owned)chips.push("持有 x"+owned);
@@ -1834,7 +1895,7 @@ function openCardDetail(p,mode){
     +'<div class="cd-card reveal-card">'+cardHTML(p,isPicked?"picked":"",{locked:locked,count:owned})+'</div>'
     +'<div class="cd-info">'
     +'<h2 class="cd-name">'+(locked?"？？？":esc(p.cn))+'</h2>'
-    +'<p class="cd-en">'+(locked?"尚未收藏，抽卡包有機會獲得":esc(p.name))+'</p>'
+    +'<p class="cd-en">'+(locked?"未擁有，抽卡包有機會獲得，抽到後才能在選秀上場":esc(p.name))+'</p>'
     +'<div class="cd-chips">'+chips.map(function(c){return '<span>'+c+'</span>'}).join("")+'</div>'
     +'<div class="cd-ovrrow"><div class="cd-ovr"><b>'+(locked?"?":p.ovr)+'</b><small>OVR 總評</small></div>'
     +'<div class="cd-ovr"><b>'+(locked?"?":p.cost)+'</b><small>薪資</small></div></div>'
@@ -1844,7 +1905,9 @@ function openCardDetail(p,mode){
     +statBar("防守",p.def,locked)+statBar("籃板",p.reb,locked)
     +'</div>'
     +'<div class="cd-btns">'
-    +(canPick?'<button type="button" class="btn primary" id="cdPickBtn">'+(isPicked?"移出先發":"加入先發")+'</button>':"")
+    +(canPick?'<button type="button" class="btn primary" id="cdPickBtn">選這張加入先發（'+p.pos+'）</button>':"")
+    +(mode==="collection"?'<button type="button" class="btn primary" id="cdDraftBtn">隨機選秀組隊</button>':"")
+    +(locked?'<button type="button" class="btn primary" id="cdGachaBtn">去抽卡解鎖</button>':"")
     +'<button type="button" class="btn" id="cdDoneBtn">關閉</button>'
     +'</div>'
     +'</div></div>';
@@ -1855,12 +1918,19 @@ function openCardDetail(p,mode){
   $("cdDoneBtn").addEventListener("click",closeCardDetail);
   var pickBtn=$("cdPickBtn");
   if(pickBtn)pickBtn.addEventListener("click",function(){
-    togglePick(detailP.id);
-    if(detailMode==="collection")renderCollection();
-    var now=picked.indexOf(detailP)>=0;
-    pickBtn.textContent=now?"移出先發":"加入先發";
-    var cardEl=document.querySelector("#cardModal .pcard");
-    if(cardEl)cardEl.classList.toggle("picked",now);
+    var id=detailP.id;
+    closeCardDetail();
+    chooseDraftCard(id);
+  });
+  var cdDraftBtn=$("cdDraftBtn");
+  if(cdDraftBtn)cdDraftBtn.addEventListener("click",function(){
+    closeCardDetail();
+    useCollectionTeam();
+  });
+  var cdGachaBtn=$("cdGachaBtn");
+  if(cdGachaBtn)cdGachaBtn.addEventListener("click",function(){
+    closeCardDetail();
+    showScreen("gacha");
   });
   $("cdCloseBtn").focus();
 }
@@ -1897,86 +1967,123 @@ function inEra(p,era){
   var d=parseInt(era,10);
   return p.yearStart>=d&&p.yearStart<d+10;
 }
-function renderGrid(){
-  var list=PLAYERS.filter(function(p){
-      if(posFilter!=="ALL"&&p.pos!==posFilter)return false;
-      if(!inEra(p,eraFilter))return false;
-      if(rarityFilter!=="ALL"&&tierOf(p)!==rarityFilter)return false;
-      if(!matchesQuery(p,draftQuery))return false;
-      if(sourceMode==="collection"&&!collection[p.id])return false;
-      return true;
-    });
-  if(sortMode==="yearAsc")list.sort(function(a,b){return a.yearStart-b.yearStart||b.ovr-a.ovr});
-  else if(sortMode==="yearDesc")list.sort(function(a,b){return b.yearStart-a.yearStart||b.ovr-a.ovr});
-  else if(sortMode==="costAsc")list.sort(function(a,b){return a.cost-b.cost||b.ovr-a.ovr});
-  else list.sort(function(a,b){return b.ovr-a.ovr||a.yearStart-b.yearStart});
-  var shown=Math.min(gridLimit,list.length);
-  $("gridCount").textContent=(sourceMode==="collection"?"我的收藏":"全部球員")
-    +" · 符合 "+list.length+" 張（卡池共 "+PLAYERS.length+" 張），已顯示 "+shown+" 張"
-    +(eraFilter!=="ALL"?" · "+eraFilter+" 年代":"")
-    +(posFilter!=="ALL"?" · "+posFilter:"")
-    +(draftQuery?" · 搜尋「"+draftQuery+"」":"")+" · 點卡片看數值與技能";
-  if(!list.length){
-    $("cardGrid").innerHTML='<div class="emptybox">'
-      +(sourceMode==="collection"
-        ? "這個篩選下還沒有收藏的卡。<br>先去抽卡模式開幾包，抽到的球員就會出現在這裡。"
-        : "找不到符合的球員卡，換個關鍵字、年代或位置看看。")
-      +'<br><button type="button" class="btn primary" id="emptyDrawBtn" style="margin-top:12px">去抽卡</button></div>';
-    $("gridLoadMore").innerHTML="";
-    $("emptyDrawBtn").addEventListener("click",function(){showScreen("gacha")});
-    return;
-  }
-  $("cardGrid").innerHTML=list.slice(0,shown).map(function(p){
-    var isPicked=picked.indexOf(p)>=0;
-    return '<button type="button" class="pcard-wrap" data-pick="'+esc(p.id)+'" aria-pressed="'+isPicked+'" '
-      +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看 '+esc(p.year)+' '+esc(p.cn)+' '+esc(p.edition||"")+' 的數值與技能">'
-      +cardHTML(p,isPicked?"picked":"",{count:collection[p.id]||0})+'</button>';
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"),function(btn){
-    btn.addEventListener("click",function(){
-      var p=PLAYERS.filter(function(x){return x.id===btn.getAttribute("data-pick")})[0];
-      if(p)openCardDetail(p,"draft");
-    });
-  });
-  $("gridLoadMore").innerHTML=list.length>shown
-    ? '<button type="button" class="btn" id="gridMoreBtn">載入更多（還有 '+(list.length-shown)+' 張）</button>'
-    : "";
-  var moreBtn=$("gridMoreBtn");
-  if(moreBtn)moreBtn.addEventListener("click",function(){gridLimit+=48;renderGrid()});
+function teamCost(team){return team.reduce(function(s,p){return s+p.cost},0)}
+function ownedAtPos(pos){
+  var pickedNames={};
+  picked.forEach(function(p){pickedNames[p.name]=1});
+  return ownedCards().filter(function(p){return p.pos===pos&&!pickedNames[p.name]});
 }
-function togglePick(id){
-  var p=PLAYERS.filter(function(x){return x.id===id})[0];
-  if(!p)return;
-  var i=picked.indexOf(p);
-  if(i>=0){picked.splice(i,1);beep(420,.07,"triangle",.06)}
-  else{
-    if(picked.length>=5){toast("已經選滿 5 人，先點掉一位再換人");return}
-    if(picked.some(function(x){return x.name===p.name})){
-      toast("先發裡已經有"+p.cn+"的另一張卡，同一位球員只能上一張");return;
-    }
-    picked.push(p);beep(660,.08,"triangle",.08);
+function rollOffers(){
+  var pool=shuffle(ownedAtPos(DRAFT_POS[draftStep]));
+  var offers=[],seen={};
+  /* 先抽不同球員，湊不滿 3 張才用同一球員的其他版本補 */
+  pool.forEach(function(p){
+    if(offers.length<3&&!seen[p.name]){offers.push(p);seen[p.name]=1}
+  });
+  pool.forEach(function(p){
+    if(offers.length<3&&offers.indexOf(p)<0)offers.push(p);
+  });
+  draftOffers=offers;
+}
+function startDraft(context){
+  if(context)draftContext=context;
+  picked=[];draftStep=0;draftDone=false;
+  rollOffers();
+  renderDraft();
+}
+function chooseDraftCard(id){
+  if(draftDone)return;
+  var p=draftOffers.filter(function(x){return x.id===id})[0];
+  if(!p||!collection[p.id])return;
+  if(picked.some(function(x){return x.name===p.name})){
+    toast("先發裡已經有"+p.cn+"的另一張卡，同一位球員只能上一張");return;
+  }
+  picked.push(p);
+  beep(660,.09,"triangle",.09);
+  draftStep++;
+  if(draftStep>=5){
+    draftDone=true;draftOffers=[];
+    toast("選秀完成！先發五人組好了");
+    setTimeout(function(){beep(880,.14,"triangle",.1)},120);
+  }else{
+    rollOffers();
   }
   renderDraft();
 }
-function teamCost(team){return team.reduce(function(s,p){return s+p.cost},0)}
+function renderDraftPanel(){
+  var owned=ownedCount();
+  $("draftOwn").innerHTML="你擁有 <b>"+owned+"</b> / "+PLAYERS.length+" 張";
+  $("draftSteps").innerHTML=DRAFT_POS.map(function(pos,i){
+    var cls=picked[i]?"done":(!draftDone&&i===draftStep?"current":"");
+    var nm=picked[i]?esc(picked[i].cn):(!draftDone&&i===draftStep?"選這位":"待選");
+    return '<div class="dstep '+cls+'"><div class="dp">'+pos+'</div><div class="dn">'+nm+'</div></div>';
+  }).join("");
+  if(draftDone){
+    var cost=teamCost(picked);
+    $("draftTitle").innerHTML='選秀完成：你的<span class="hl">先發五人</span>';
+    $("draftSub").textContent=draftContext==="online"
+      ?"按下方「用這隊回大廳」，回到房間按準備，等朋友也選完就能開賽。不滿意可以重新選秀。"
+      :"按下方「開賽」打電腦。不滿意可以重新選秀，或去抽卡擴充收藏，讓下次選秀有更多好牌。";
+    $("offerArea").innerHTML='<div class="draftdone">'
+      +picked.map(function(p){return "<b>"+p.pos+"</b> "+esc(p.cn)+"（OVR "+p.ovr+" · 薪資 "+p.cost+"）"}).join("<br>")
+      +"<br>團隊戰力 "+avg(picked,"ovr").toFixed(1)+" · 總薪資 "+cost+" / "+capLimit()
+      +(cost>capLimit()?"（超出上限，請重新選秀挑便宜一點的組合）":"")
+      +"</div>";
+    return;
+  }
+  var pos=DRAFT_POS[draftStep];
+  var poolCount=ownedAtPos(pos).length;
+  $("draftTitle").innerHTML='第 '+(draftStep+1)+' 順位 · <span class="hl">'+pos+' '+POS_CN[pos]+'</span>';
+  $("draftSub").textContent="從你擁有的 "+poolCount+" 張 "+pos+" 卡裡隨機抽出 "
+    +draftOffers.length+" 張，選 1 張加入先發。"
+    +(poolCount<3?"你這個位置的卡還不到 3 張，先全部列出；去抽卡抽到更多 "+pos+"，下次選秀選擇就更多。":"")
+    +"點卡片可以先看數值與技能。";
+  if(!draftOffers.length){
+    $("offerArea").innerHTML='<div class="emptybox" style="margin-top:14px">你還沒有任何 '+pos+' 卡可以選。<br>'
+      +'<button type="button" class="btn primary" id="draftEmptyGachaBtn" style="margin-top:12px">去抽卡</button></div>';
+    $("draftEmptyGachaBtn").addEventListener("click",function(){showScreen("gacha")});
+    return;
+  }
+  $("offerArea").innerHTML='<div class="offers">'+draftOffers.map(function(p){
+    return '<div class="offer">'
+      +'<button type="button" class="pcard-wrap" data-offer-view="'+esc(p.id)+'" '
+      +'style="border:0;background:none;padding:0;text-align:left" aria-label="查看 '+esc(p.year)+' '+esc(p.cn)+' '+esc(p.edition||"")+' 的數值與技能">'
+      +cardHTML(p,"",{count:collection[p.id]||0,own:true})+'</button>'
+      +'<button type="button" class="pickbtn" data-offer-pick="'+esc(p.id)+'">選這張'
+      +'<small>'+esc(p.cn)+' · OVR '+p.ovr+' · 薪資 '+p.cost+'</small></button>'
+      +'</div>';
+  }).join("")+"</div>";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-offer-view]"),function(b){
+    b.addEventListener("click",function(){
+      var p=PLAYERS.filter(function(x){return x.id===b.getAttribute("data-offer-view")})[0];
+      if(p)openCardDetail(p,"draftpick");
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-offer-pick]"),function(b){
+    b.addEventListener("click",function(){chooseDraftCard(b.getAttribute("data-offer-pick"))});
+  });
+}
 function renderDraft(){
-  renderGrid();
+  renderDraftPanel();
   var slotsHtml="";
   for(var i=0;i<5;i++){
     var p=picked[i];
     if(p){
-      slotsHtml+='<button type="button" class="slot filled" data-slot="'+esc(p.id)+'" style="--c1:'+p.c1+'" aria-label="移除 '+esc(p.cn)+'">'
+      slotsHtml+='<button type="button" class="slot filled" data-slot="'+esc(p.id)+'" style="--c1:'+p.c1+'" aria-label="查看 '+esc(p.cn)+' 的數值與技能">'
         +'<img class="sph" src="'+p.img+'" alt="" onerror="this.style.display=\'none\'">'
-        +'<span class="stx"><span class="spos">'+p.pos+' · '+p.ovr+' · '+p.yearStart+'</span>'
+        +'<span class="stx"><span class="spos">'+p.pos+' · OVR '+p.ovr+'</span>'
         +'<span class="snm">'+esc(p.cn)+'</span>'
         +'<span class="scost">薪資 '+p.cost+'</span></span></button>';
     }else{
-      slotsHtml+='<div class="slot"><span class="stx"><span class="spos">空位 '+(i+1)+'</span><span class="snm">尚未選人</span></span></div>';
+      slotsHtml+='<div class="slot"><span class="stx"><span class="spos">'+DRAFT_POS[i]+' 待選</span><span class="snm">'+POS_CN[DRAFT_POS[i]]+'</span></span></div>';
     }
   }
   $("slots").innerHTML=slotsHtml;
   Array.prototype.forEach.call(document.querySelectorAll("[data-slot]"),function(b){
-    b.addEventListener("click",function(){togglePick(b.getAttribute("data-slot"))});
+    b.addEventListener("click",function(){
+      var p=PLAYERS.filter(function(x){return x.id===b.getAttribute("data-slot")})[0];
+      if(p)openCardDetail(p,"view");
+    });
   });
   var cost=teamCost(picked);
   $("capNow").textContent=cost;
@@ -1990,84 +2097,21 @@ function renderDraft(){
     ? "團隊加成："+syn.map(function(s){return "<b>"+s.name+"</b>（"+s.desc+"）"}).join("、")
     : "湊齊不同位置、射手或防守悍將可以觸發團隊加成。";
   var hint="";
-  if(picked.length<5)hint="還需要選 "+(5-picked.length)+" 位球員才能開賽。";
-  else if(cost>capLimit())hint="薪資超出上限 "+(cost-capLimit())+"，換一位便宜一點的球員吧。";
+  if(!draftDone)hint="選秀進行中：第 "+(draftStep+1)+" 順位（"+DRAFT_POS[draftStep]+"），還要選 "+(5-picked.length)+" 位。";
+  else if(cost>capLimit())hint="薪資超出上限 "+(cost-capLimit())+"，請重新選秀，挑便宜一點的組合。";
   $("trayHint").textContent=hint;
-  $("startBtn").disabled=!(picked.length===5&&cost<=capLimit());
+  var online=draftContext==="online"&&typeof NET!=="undefined"&&NET&&NET.role&&!NET.inGame;
+  $("diffCtl").classList.toggle("hidden",online);
+  $("lenCtl").classList.toggle("hidden",online);
+  $("startBtn").classList.toggle("hidden",online);
+  $("startBtn").disabled=!(draftDone&&picked.length===5&&cost<=capLimit());
   var otb=$("onlineTeamBtn");
-  if(otb){
-    var inLobby=typeof NET!=="undefined"&&NET.role&&!NET.inGame;
-    otb.classList.toggle("hidden",!inLobby);
-    otb.disabled=!(picked.length===5&&cost<=130);
-  }
-}
-function autoTeam(){
-  var pool=sourceMode==="collection"
-    ? PLAYERS.filter(function(p){return collection[p.id]})
-    : PLAYERS;
-  if(pool.length<5){
-    toast("收藏還不到 5 張，先去抽卡模式開包吧");
-    return;
-  }
-  var byPos={};
-  pool.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
-  var balanced=["PG","SG","SF","PF","C"].every(function(pos){return byPos[pos]&&byPos[pos].length});
-  var best=null,bestScore=-1e9;
-  for(var t=0;t<4000;t++){
-    var team;
-    if(balanced){
-      team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
-    }else{
-      team=shuffle(pool).slice(0,5);
-    }
-    var cost=teamCost(team);
-    if(cost>capLimit())continue;
-    var score=avg(team,"ovr")+synergies(team).length*0.7+Math.random()*2.2;
-    if(score>bestScore){bestScore=score;best=team}
-  }
-  if(best){picked=best.slice();beep(740,.1,"triangle",.09);renderDraft();toast("已幫你組好一隊，可以直接開賽")}
-  else toast("目前的卡湊不出薪資上限內的 5 人，再抽幾張便宜一點的卡吧");
+  otb.classList.toggle("hidden",!online);
+  otb.disabled=!(draftDone&&picked.length===5&&cost<=capLimit());
 }
 
 /* draft controls */
 (function(){
-  var filters=["ALL","PG","SG","SF","PF","C"];
-  $("posFilters").innerHTML=filters.map(function(f){
-    return '<button type="button" data-pos="'+f+'" class="'+(f==="ALL"?"on":"")+'">'+(f==="ALL"?"全部位置":f)+'</button>';
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"),function(b){
-    b.addEventListener("click",function(){
-      posFilter=b.getAttribute("data-pos");
-      gridLimit=48;
-      Array.prototype.forEach.call(document.querySelectorAll("[data-pos]"),function(x){x.classList.toggle("on",x===b)});
-      renderGrid();
-    });
-  });
-  var eras=[["ALL","全部年代"],["HOF","名人堂"],["1990","1990s 傳奇"],["2000","2000s"],["2010","2010s"],["2020","2020s 現役"]];
-  $("eraFilters").innerHTML=eras.map(function(e){
-    return '<button type="button" data-era="'+e[0]+'" class="'+(e[0]==="ALL"?"on":"")+'">'+e[1]+'</button>';
-  }).join("");
-  Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(b){
-    b.addEventListener("click",function(){
-      eraFilter=b.getAttribute("data-era");
-      gridLimit=48;
-      Array.prototype.forEach.call(document.querySelectorAll("[data-era]"),function(x){x.classList.toggle("on",x===b)});
-      renderGrid();
-    });
-  });
-  Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(b){
-    b.addEventListener("click",function(){
-      sourceMode=b.getAttribute("data-source");
-      gridLimit=48;
-      Array.prototype.forEach.call(document.querySelectorAll("#sourceSeg button"),function(x){x.classList.toggle("on",x===b)});
-      if(sourceMode==="collection"){
-        var before=picked.length;
-        picked=picked.filter(function(p){return collection[p.id]});
-        if(picked.length<before)toast("已移除尚未收藏的球員，先抽卡或用一鍵組隊");
-      }
-      renderDraft();
-    });
-  });
   Array.prototype.forEach.call(document.querySelectorAll("#diffSeg button"),function(b){
     b.addEventListener("click",function(){
       difficulty=b.getAttribute("data-diff");
@@ -2088,28 +2132,28 @@ function autoTeam(){
       if(soundOn)beep(660,.08,"triangle",.08);
     });
   });
-  $("draftSearch").addEventListener("input",function(){
-    draftQuery=this.value;gridLimit=48;renderGrid();
+  $("restartDraftBtn").addEventListener("click",function(){
+    startDraft(draftContext);
+    beep(560,.08,"triangle",.08);
+    toast("重新選秀：每個位置再隨機抽 3 張選 1 張");
+    $("draftPanel").scrollIntoView({behavior:"smooth",block:"start"});
   });
-  $("raritySel").addEventListener("change",function(){
-    rarityFilter=this.value;gridLimit=48;renderGrid();
+  $("trayGachaBtn").addEventListener("click",function(){showScreen("gacha")});
+  $("startBtn").addEventListener("click",function(){
+    if(draftDone&&picked.length===5)startGame(picked.slice());
   });
-  $("sortSel").addEventListener("change",function(){
-    sortMode=this.value;gridLimit=48;renderGrid();
-  });
-  $("autoBtn").addEventListener("click",autoTeam);
-  $("clearBtn").addEventListener("click",function(){picked=[];renderDraft()});
-  $("startBtn").addEventListener("click",function(){startGame(picked.slice())});
-  renderDraft();
+  startDraft("cpu");
 })();
 
 /* ===================== battle state ===================== */
 var G=null;
 function cpuDraft(playerTeam){
-  var pool=PLAYERS.filter(function(p){return playerTeam.indexOf(p)<0});
+  var playerNames={};
+  playerTeam.forEach(function(p){playerNames[p.name]=1});
+  var pool=PLAYERS.filter(function(p){return !playerNames[p.name]});
   var byPos={};
   pool.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
-  var target=clamp(teamCost(playerTeam)+DIFF[difficulty].cpuCost,62,118);
+  var target=clamp(teamCost(playerTeam)+DIFF[difficulty].cpuCost,62,130);
   var best=null,bestErr=1e9;
   for(var t=0;t<1400;t++){
     var team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
@@ -2149,7 +2193,7 @@ function startGame(playerTeam,cpuTeamFixed,opts){
   $("sbNameC").textContent=G.online?G.oppName:"電腦隊";
   $("sbTagC").textContent=G.online?"對手":"CPU";
   $("oppTitle").textContent=G.online?G.oppName+" 的陣容":"電腦陣容";
-  $("quitBtn").textContent=G.online?"離開對戰":"重新組隊";
+  $("quitBtn").textContent=G.online?"離開對戰":"重新選秀";
   $("netBanner").classList.add("hidden");
   $("modeTabs").classList.add("hidden");
   $("screen-battle").classList.remove("hidden");
@@ -2751,7 +2795,7 @@ function gameOver(){
     +'<div class="modalbtns">'
     +'<button type="button" class="btn primary" id="rematchBtn">'
     +(G.online&&NET.role!=="host"?"請求原陣容再戰":"原陣容再戰")+'</button>'
-    +'<button type="button" class="btn" id="redraftBtn">'+(G.online?"回房間大廳":"重新組隊")+'</button>'
+    +'<button type="button" class="btn" id="redraftBtn">'+(G.online?"回房間大廳":"重新選秀")+'</button>'
     +'</div>');
   $("rematchBtn").addEventListener("click",function(){
     if(G.online){
@@ -2902,7 +2946,7 @@ function renderLobby(){
   $("myTeamInfo").textContent=NET.myTeam.length===5
     ?"薪資 "+teamCost(NET.myTeam)+" / "+ONLINE_CAP+" · 團隊戰力 "+avg(NET.myTeam,"ovr").toFixed(1)
       +(teamCost(NET.myTeam)>ONLINE_CAP?"（超出上限，請換人）":"")
-    :"還沒組隊：按一鍵組隊，或手動組隊挑 5 人。";
+    :"還沒組隊：按「隨機選秀組隊」，用你擁有的卡每個位置 3 選 1。";
   $("myReadyBadge").textContent=NET.myReady?"已準備":"未準備";
   $("myReadyBadge").className="readybadge"+(NET.myReady?" on":"");
   $("readyBtn").textContent=NET.myReady?"取消準備":"準備好了";
@@ -3155,7 +3199,7 @@ function handleNet(m){
     if(rb)rb.textContent="對方想再戰，點我原陣容再戰";
   }else if(m.t==="toLobby"){
     toLobbyLocal();
-    toast(NET.oppName+" 回到大廳，重新組隊再打一場吧");
+    toast(NET.oppName+" 回到大廳，重新選秀再打一場吧");
   }else if(m.t==="leave"){
     NET.connected=false;
     NET.oppReady=false;
@@ -3315,24 +3359,6 @@ function applyResult(m){
 }
 
 /* ---------- 大廳操作 ---------- */
-function netAutoTeam(){
-  var byPos={};
-  PLAYERS.forEach(function(p){(byPos[p.pos]=byPos[p.pos]||[]).push(p)});
-  var best=null,bestScore=-1e9;
-  for(var t=0;t<4000;t++){
-    var team=["PG","SG","SF","PF","C"].map(function(pos){return rnd(byPos[pos])});
-    var names={},dup=false;
-    team.forEach(function(p){if(names[p.name])dup=true;names[p.name]=1});
-    if(dup||teamCost(team)>ONLINE_CAP)continue;
-    var score=avg(team,"ovr")+synergies(team).length*0.7+Math.random()*2.2;
-    if(score>bestScore){bestScore=score;best=team}
-  }
-  if(best){
-    setMyTeam(best);
-    beep(740,.1,"triangle",.09);
-    toast("已幫你組好即時對戰的先發五人");
-  }
-}
 function copyText(text,okMsg){
   var done=function(){toast(okMsg)};
   if(navigator.clipboard&&navigator.clipboard.writeText){
@@ -3389,15 +3415,15 @@ function fallbackCopy(text){
       renderLobby();
     });
   });
-  $("netAutoBtn").addEventListener("click",netAutoTeam);
   $("netDraftBtn").addEventListener("click",function(){
-    picked=NET.myTeam.slice();
+    startDraft("online");
     showScreen("draft");
-    toast("挑好 5 人後，按「用這隊打即時對戰」回到大廳");
+    toast("隨機選秀：每個位置從你擁有的卡抽 3 張選 1 張，選完按「用這隊回大廳」");
   });
   $("onlineTeamBtn").addEventListener("click",function(){
-    if(picked.length!==5||teamCost(picked)>ONLINE_CAP){
-      toast("即時對戰需要 5 人、薪資不超過 "+ONLINE_CAP);
+    if(!draftDone||picked.length!==5||teamCost(picked)>ONLINE_CAP
+      ||picked.some(function(p){return !collection[p.id]})){
+      toast("先完成隨機選秀：5 人、薪資不超過 "+ONLINE_CAP+"，且只能用你擁有的卡");
       return;
     }
     setMyTeam(picked);
